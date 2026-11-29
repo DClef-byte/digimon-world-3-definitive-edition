@@ -29,6 +29,9 @@
 extern int is_portmaster, is_android;
 static int kind_open = -1;
 const char *plat_shot_dir = ".";
+char plat_key_name[64];
+static int key_capture;
+void plat_key_capture(int on) { key_capture = on; }
 static int desk_w = 1280, desk_h = 720;
 
 void plat_desktop_size(int *w, int *h) {
@@ -706,6 +709,15 @@ int plat_poll(Ev *ev, int timeout_ms) {
                 }
                 continue;
             }
+            if (strncmp(tok, "key:", 4) == 0) {
+                /* a keyboard key by its SDL name, '_' for its spaces ("key:Right_Shift") */
+                snprintf(plat_key_name, sizeof(plat_key_name), "%.63s", tok + 4);
+                for (char *u = plat_key_name; *u; u++) if (*u == '_') *u = ' ';
+                ev->code = K_KEY;
+                ev->down = 1;
+                ev->x = ev->y = 0;
+                return 1;
+            }
             if (strncmp(tok, "hold:", 5) == 0 || strncmp(tok, "release:", 8) == 0) {
                 int down = tok[0] == 'h';
                 ev->code = code_of(tok + (down ? 5 : 8));
@@ -818,6 +830,12 @@ int plat_poll(Ev *ev, int timeout_ms) {
                 plat_toggle_fullscreen();
                 return 0;
             }
+            if (key_capture && e.type == SDL_KEYDOWN) {
+                snprintf(plat_key_name, sizeof(plat_key_name), "%s", SDL_GetScancodeName(e.key.keysym.scancode));
+                ev->code = K_KEY;
+                ev->down = 1;
+                return plat_key_name[0] != 0; /* a scancode without a name cannot be written down */
+            }
             ev->code = key_code(e.key.keysym.sym);
             ev->down = e.type == SDL_KEYDOWN;
             return ev->code != 0;
@@ -896,6 +914,12 @@ int plat_poll(Ev *ev, int timeout_ms) {
             if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_F11) {
                 plat_toggle_fullscreen();
                 return 0;
+            }
+            if (key_capture && e.type == SDL_EVENT_KEY_DOWN) {
+                snprintf(plat_key_name, sizeof(plat_key_name), "%s", SDL_GetScancodeName(e.key.scancode));
+                ev->code = K_KEY;
+                ev->down = 1;
+                return plat_key_name[0] != 0; /* a scancode without a name cannot be written down */
             }
             ev->code = is_android && e.key.key == SDLK_AC_BACK ? K_BACK : key_code(e.key.key);
             ev->down = e.type == SDL_EVENT_KEY_DOWN;

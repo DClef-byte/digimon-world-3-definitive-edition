@@ -23,6 +23,10 @@ void plat_toggle_fullscreen(void);
 int plat_open_url(const char *url);            /* the system's browser on an https:// page; 0 on success */
 int plat_pref_dir(char *out, size_t n);         /* the per-user settings directory (SDL's pref path); 0 on success */
 extern const char *plat_shot_dir;
+/* While on, a keyboard key's press is not a button: it comes as K_KEY, its SDL3 scancode name (SDL_GetScancodeName)
+ * in plat_key_name. The KEYBOARD screen turns it on while it waits for a key. */
+void plat_key_capture(int on);
+extern char plat_key_name[64];
 void plat_shot(const char *name);              /* the canvas as <plat_shot_dir>/<name>.ppm */
 
 #define K_SOUTH 304
@@ -45,4 +49,5 @@ void plat_shot(const char *name);              /* the canvas as <plat_shot_dir>/
 #define K_TOUCH_MOVE 0x1002
 #define K_TOUCH_UP 0x1003
 #define K_BACK 0x1004 /* Android's system Back (the key, the gesture); never bindable */
+#define K_KEY 0x1005  /* a keyboard key while plat_key_capture is on: plat_key_name */
 #endif
