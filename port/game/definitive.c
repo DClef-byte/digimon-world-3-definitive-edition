@@ -1762,7 +1762,7 @@ void def_action_resolved(u8 side, s32 id, s32 value) {
         blast_add(def_blast_gain(weak, was, overfinish_hit, chain.cur_extra), "hit");
     }
     def_chain_player_hit(&chain, target, value > 0, weak ? hit_elem : -1, weak);
-    if (value > 0 && hit_id == id && (hit_class == 1 || hit_class == 3)) { /* a weakness or a resistance found out */
+    if (value > 0 && hit_id == id && hit_class != 0) { /* a weakness, a resistance or a neutral found out: the panel stops saying ??? */
         if (def_persona_hides_species(persona_at(target % 3))) { /* an encounter's own map: learnt for it alone */
             def_persona_learn(target % 3, def_family_bits(hit_elem));
         } else {
