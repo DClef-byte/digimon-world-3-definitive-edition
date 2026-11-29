@@ -7,6 +7,10 @@
 enum { A_CROSS, A_SQUARE, A_CIRCLE, A_TRIANGLE, A_L1, A_R1, A_START, A_SELECT, A_COUNT };
 enum { H_FIGHT, H_TECH, H_DV, H_TAG, H_ITEM, H_RUN, H_INSPECT, H_BLAST, H_COUNT };
 enum { LAYOUT_PS1, LAYOUT_XBOX, LAYOUT_NINTENDO, LAYOUT_CUSTOM };
+/* The KEYBOARD screen's keys, in its order (and keys.map's): the d-pad, then the PS1 buttons as CONTROLS lists them. */
+enum { KB_UP, KB_DOWN, KB_LEFT, KB_RIGHT, KB_CROSS, KB_CIRCLE, KB_TRIANGLE, KB_SQUARE, KB_L1, KB_R1, KB_L2, KB_R2,
+       KB_START, KB_SELECT, KB_COUNT };
+#define KB_NAME_MAX 40
 
 typedef struct Bind {
     int code;    /* evdev code of the button (the handheld's vocabulary) */
@@ -42,6 +46,9 @@ typedef struct Cfg {
     int update_check;        /* 1: the Android launcher asks GitHub for a newer release (update.h) */
     int hud[H_COUNT];        /* evdev code of each battle action's button */
     Bind pad[A_COUNT];
+    int hide_cursor;         /* video.hide_cursor: no mouse cursor over the fullscreen game (PC) */
+    int kb_hints;            /* the game's button hints: 0 the pad's glyphs (BUTTON GLYPHS), 1 the keyboard's keys */
+    char keys[KB_COUNT][KB_NAME_MAX]; /* each button's key, SDL3's scancode name; "" bound to nothing */
 } Cfg;
 
 extern int is_pc, is_portmaster, is_android;
@@ -60,7 +67,7 @@ typedef struct {
 
 void cfg_defaults(Cfg *c);
 void cfg_load(Cfg *c);
-int cfg_save(const Cfg *c);          /* tui.state, pad.map and (with a disc) settings.json; 0 on success */
+int cfg_save(const Cfg *c);          /* tui.state, pad.map, keys.map and (with a disc) settings.json; 0 on success */
 int cfg_auto_scale(const Cfg *c);    /* integer game scale fitting the detected monitor */
 int browse_disc(void);               /* opens OS file picker on PC; 0 when disc_path updated */
 int browse_read(const char *dir, BrowseItem *out, int max_items);
@@ -81,6 +88,14 @@ const char *code_name(int code);      /* the kernel's name for it (settings.json
 int dup_actions(const Cfg *c, unsigned *mask_out);   /* pad rows sharing a button: count; mask of the rows */
 int dup_hud(const Cfg *c, unsigned *mask_out);       /* battle actions sharing a button */
 int hud_cycle(int code, int dir);     /* the next place in the HUD's cycle */
+/* The keyboard (KEYBOARD screen, keys.map). kb_button: the PS1 button names of pad.map and settings.json's input. */
+extern const char *const kb_button[KB_COUNT];
+const char *kb_default(int key);      /* the runtime's default key (psxstack runtime/input.c input_map_defaults) */
+void cfg_set_key(Cfg *c, int key, const char *name);
+void cfg_reset_keys(Cfg *c);
+int kb_changed(const Cfg *c);         /* how many keys differ from the defaults */
+int dup_keys(const Cfg *c, unsigned *mask_out); /* key rows sharing a key: count; mask of the rows (KB_*) */
+int key_reserved(const char *name);   /* a key the game keeps for itself (turbo, pause, fullscreen): never bindable */
 void find_disc(void);
 int cfg_confirm_code(const Cfg *c);
 int cfg_back_code(const Cfg *c);

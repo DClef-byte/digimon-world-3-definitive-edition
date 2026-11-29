@@ -186,6 +186,7 @@ void cfg_defaults(Cfg *c) {
     c->pad[A_R1].letter = 'R';
     c->pad[A_START].letter = 'S';
     c->pad[A_SELECT].letter = 'E';
+    cfg_reset_keys(c);
 }
 
 int cfg_confirm_code(const Cfg *c) { return c->pad[A_CROSS].code; }
@@ -213,6 +214,61 @@ int dup_hud(const Cfg *c, unsigned *mask_out) {
     unsigned m = dup_mask(c->hud, H_COUNT);
     if (mask_out) *mask_out = m;
     return __builtin_popcount(m);
+}
+
+/* ---- the keyboard ---- */
+const char *const kb_button[KB_COUNT] = {"up", "down", "left", "right", "cross", "circle", "triangle", "square",
+                                         "l1", "r1", "l2", "r2", "start", "select"};
+/* The runtime's first key of each button (psxstack runtime/input.c input_map_defaults), the names as SDL3's
+ * SDL_GetScancodeName prints them. */
+static const char *const kb_defaults[KB_COUNT] = {"Up", "Down", "Left", "Right", "X", "C", "S", "Z",
+                                                  "Q", "E", "1", "3", "Return", "Right Shift"};
+/* The runtime's second keys: they stay on their button while settings.json's input.keyboard does not name it, which
+ * it does only once the button's own key changed (write_settings), so another row cannot take them meanwhile. */
+static const struct { int key; const char *name; } kb_extra[] = {{KB_START, "Keypad Enter"}, {KB_SELECT, "Backspace"}};
+
+const char *kb_default(int key) { return key >= 0 && key < KB_COUNT ? kb_defaults[key] : ""; }
+
+void cfg_set_key(Cfg *c, int key, const char *name) {
+    if (key < 0 || key >= KB_COUNT) return;
+    memset(c->keys[key], 0, sizeof(c->keys[key])); /* the whole field: the self-test compares Cfgs bytewise */
+    snprintf(c->keys[key], sizeof(c->keys[key]), "%s", name ? name : "");
+}
+
+void cfg_reset_keys(Cfg *c) {
+    for (int i = 0; i < KB_COUNT; i++) cfg_set_key(c, i, kb_defaults[i]);
+}
+
+/* SDL reads key names without regard to case: "x" is the X key. */
+static int key_same(const char *a, const char *b) { return a[0] && strcasecmp(a, b) == 0; }
+
+int kb_changed(const Cfg *c) {
+    int n = 0;
+    for (int i = 0; i < KB_COUNT; i++) n += strcmp(c->keys[i], kb_defaults[i]) != 0;
+    return n;
+}
+
+int dup_keys(const Cfg *c, unsigned *mask_out) {
+    unsigned m = 0;
+    for (int i = 0; i < KB_COUNT; i++) {
+        for (int j = i + 1; j < KB_COUNT; j++)
+            if (key_same(c->keys[i], c->keys[j])) m |= 1u << i | 1u << j;
+        for (size_t e = 0; e < sizeof(kb_extra) / sizeof(kb_extra[0]); e++) {
+            int k = kb_extra[e].key;
+            if (k != i && !strcmp(c->keys[k], kb_defaults[k]) && key_same(c->keys[i], kb_extra[e].name)) m |= 1u << i | 1u << k;
+        }
+    }
+    if (mask_out) *mask_out = m;
+    return __builtin_popcount(m);
+}
+
+int key_reserved(const char *name) {
+    /* Tab toggles turbo (write_settings), P and F11 are the runtime's pause and fullscreen hotkeys: a button on one of
+     * them would fire both. Escape cancels the KEYBOARD screen's capture. */
+    static const char *const r[] = {"Tab", "P", "F11", "Escape"};
+    for (size_t i = 0; i < sizeof(r) / sizeof(r[0]); i++)
+        if (key_same(name, r[i])) return 1;
+    return 0;
 }
 
 /* ---- files ---- */
@@ -396,6 +452,7 @@ static void cfg_read_settings(Cfg *c, const char *j) {
     c->fullscreen = j_bool(j, "video/fullscreen", c->fullscreen);
     c->fill = j_bool(j, "video/fill", c->fill);
     c->fmv_autocrop = j_bool(j, "video/fmv_autocrop", c->fmv_autocrop);
+    c->hide_cursor = j_bool(j, "video/hide_cursor", c->hide_cursor);
     if (j_str(j, "video/renderer", s, sizeof(s))) c->renderer_pc = !strcmp(s, "software");
     if (j_str(j, "video/filter", s, sizeof(s))) c->filter = idx_of(filter_names, 5, s, c->filter);
     c->iscale = j_int(j, "video/internal_scale", c->iscale);
@@ -424,6 +481,32 @@ static void cfg_read_settings(Cfg *c, const char *j) {
         else snprintf(full, sizeof(full), "%s/%s", game_dir, s);
         if (access(full, F_OK) == 0) snprintf(disc_path, sizeof(disc_path), "%s", full);
     }
+}
+
+/* keys.map over tui.state's copy: "hints controller|keyboard", then "<button> <key name to the end of the line>".
+ * A name SDL does not know is kept as it is (the screen shows it); a button alone is bound to nothing; any other
+ * line (an unknown button, a bare word) is skipped. Without the file: tui.state's keys, else the defaults. */
+static void read_keys_map(Cfg *c) {
+    char path[600], line[400];
+    path_of(path, sizeof(path), "keys.map");
+    FILE *f = fopen(path, "r");
+    while (f && fgets(line, sizeof(line), f)) {
+        size_t n = strcspn(line, "\r\n");
+        while (n && (line[n - 1] == ' ' || line[n - 1] == '\t')) n--;
+        line[n] = 0;
+        if (line[0] == '#') continue;
+        char *v = line + strcspn(line, " \t");
+        if (*v) *v++ = 0;
+        v += strspn(v, " \t");
+        if (!strcmp(line, "hints")) {
+            if (!strcmp(v, "keyboard")) c->kb_hints = 1;
+            else if (!strcmp(v, "controller")) c->kb_hints = 0;
+            continue;
+        }
+        for (int i = 0; i < KB_COUNT; i++)
+            if (!strcmp(line, kb_button[i])) cfg_set_key(c, i, v);
+    }
+    if (f) fclose(f);
 }
 
 void cfg_load(Cfg *c) {
@@ -476,6 +559,12 @@ void cfg_load(Cfg *c) {
         else if (!strcmp(line, "backup_max")) c->backup_max = n < 1 ? 1 : n > 100 ? 100 : n;
         else if (!strcmp(line, "sync_enabled")) c->sync_enabled = n != 0;
         else if (!strcmp(line, "update_check")) c->update_check = n != 0;
+        else if (!strcmp(line, "hide_cursor")) c->hide_cursor = n != 0;
+        else if (!strcmp(line, "kb_hints")) c->kb_hints = n != 0;
+        else if (!strncmp(line, "key_", 4)) {
+            for (int i = 0; i < KB_COUNT; i++)
+                if (!strcmp(line + 4, kb_button[i])) cfg_set_key(c, i, v);
+        }
         else if (!strcmp(line, "sync_interval")) {
             static const int ivs[] = {0, 5, 10, 15, 20, 30};
             c->sync_interval_min = 10;
@@ -516,6 +605,7 @@ void cfg_load(Cfg *c) {
         }
     }
     if (f) fclose(f);
+    read_keys_map(c);
     /* Migration: the Android launcher's remap stored a row's new button without its letter, so the pad read
      * as LAYOUT_CUSTOM and every glyph fell back to the PS1 shapes. No screen reaches LAYOUT_CUSTOM on purpose (cycling
      * the glyphs leaves it for PS1), so a pad.map in it is that bug's: keep every button, and give the letters back from
@@ -563,6 +653,25 @@ static int write_settings(const Cfg *c) {
         strcat(pads, one);
     }
     strcat(pads, " }");
+    /* input.keyboard names only the buttons whose key changed: each named button loses all its default keys in the
+     * runtime, so the others keep their second keys (Keypad Enter, Backspace). Nothing changed, no object. */
+    char kbd[1400] = "";
+    if (kb_changed(c)) {
+        strcat(kbd, ", \"keyboard\": { ");
+        for (int i = 0, n = 0; i < KB_COUNT; i++) {
+            if (!strcmp(c->keys[i], kb_default(i))) continue;
+            char esc[2 * KB_NAME_MAX + 1], one[2 * KB_NAME_MAX + 32];
+            size_t k = 0;
+            for (const char *q = c->keys[i]; *q && k + 2 < sizeof(esc); q++) {
+                if (*q == '"' || *q == '\\') esc[k++] = '\\';
+                if ((unsigned char)*q >= 0x20) esc[k++] = *q;
+            }
+            esc[k] = 0;
+            snprintf(one, sizeof(one), "%s\"%s\": \"%s\"", n++ ? ", " : "", kb_button[i], esc);
+            strcat(kbd, one);
+        }
+        strcat(kbd, " }");
+    }
     char disc_json[1400], disc_esc[2400];
     char gpref[600];
     snprintf(gpref, sizeof(gpref), "%s/game/", game_dir);
@@ -594,10 +703,10 @@ static int write_settings(const Cfg *c) {
         snprintf(ff_pads, sizeof(ff_pads), "[\"pad:%s\", \"pad:%s\"]", code_name(c->ff_btns[0]), code_name(c->ff_btns[1]));
     /* TAB on a PC keyboard and the pad's turbo buttons both toggle fast-forward; nothing is a hold. */
     snprintf(ff_toggle, sizeof(ff_toggle), "%s%s%s", is_pc ? "\"Tab\"" : "", is_pc && ff_pads[0] ? ", " : "", ff_pads);
-    char text[6400];
+    char text[8000];
     snprintf(text, sizeof(text),
         "{\n  \"schema\": 1,\n  \"disc\": { \"path\": \"%s\" },\n"
-        "  \"video\": { \"window\": true, \"scale\": %d, \"fullscreen\": %s, \"fill\": %s,%s \"refresh\": %d, \"renderer\": \"%s\", \"filter\": \"%s\"%s },\n"
+        "  \"video\": { \"window\": true, \"scale\": %d, \"fullscreen\": %s, \"fill\": %s,%s%s \"refresh\": %d, \"renderer\": \"%s\", \"filter\": \"%s\"%s },\n"
         "  \"audio\": { \"mute\": false },\n  \"memcard1\": \"card1.mcd\",\n  \"memcard2\": \"card2.mcd\",\n"
         "  \"watchdog\": 0,\n  \"debug\": { \"logs\": \"%s\" },\n  \"mods\": {\n"
         "    \"fast_forward\": { \"enabled\": %s, \"speed\": \"%s\", \"mute\": true, \"hold\": \"\", "
@@ -610,9 +719,10 @@ static int write_settings(const Cfg *c) {
         "    \"widescreen\": { \"enabled\": %s },\n"
         "    \"battle_menu\": { \"enabled\": true, \"fight\": \"%s\", \"tech\": \"%s\", \"digivolve\": \"%s\", \"tag\": \"%s\", "
         "\"item\": \"%s\", \"run\": \"%s\", \"inspect\": \"%s\", \"blast\": \"%s\", \"remember_cursor\": %s, \"buffer_input\": \"%s\" },\n"
-        "    \"led_bar\": { \"enabled\": %s }\n  },\n  \"input\": { \"gamepad\": %s }\n}\n",
+        "    \"led_bar\": { \"enabled\": %s }\n  },\n  \"input\": { \"gamepad\": %s%s }\n}\n",
         disc_esc, vscale, vfull ? "true" : "false", vfill ? "true" : "false",
-        (is_pc || is_android) && c->fmv_autocrop ? " \"fmv_autocrop\": true," : "", c->hz, renderer, vfilt, vres,
+        (is_pc || is_android) && c->fmv_autocrop ? " \"fmv_autocrop\": true," : "",
+        is_pc && c->hide_cursor ? " \"hide_cursor\": true," : "", c->hz, renderer, vfilt, vres,
         log_names[c->logs], c->ff ? "true" : "false", ff_names[c->ff ? c->ff : 3],
         /* Hold Tab on a PC keyboard; the pad's turbo buttons (CONTROLS) toggle it, or hold it, on every build. Both are
          * the runtime's bindings: a chord of two buttons, so neither reaches the game once both are down. */
@@ -623,7 +733,7 @@ static int write_settings(const Cfg *c) {
         lang_names[c->lang < 0 || c->lang > 6 ? 0 : c->lang], vw ? "true" : "false",
         hud_name(c->hud[H_FIGHT]), hud_name(c->hud[H_TECH]), hud_name(c->hud[H_DV]),
         hud_name(c->hud[H_TAG]), hud_name(c->hud[H_ITEM]), hud_name(c->hud[H_RUN]), hud_name(c->hud[H_INSPECT]), hud_name(c->hud[H_BLAST]),
-        c->bmem ? "true" : "false", bbuf_names[c->bbuf], (!is_pc && !is_android && c->led) ? "true" : "false", pads);
+        c->bmem ? "true" : "false", bbuf_names[c->bbuf], (!is_pc && !is_android && c->led) ? "true" : "false", pads, kbd);
     return write_atomic(path, text);
 }
 
@@ -650,7 +760,7 @@ void cfg_ff_cycle(Cfg *c, int dir) {
 }
 
 int cfg_save(const Cfg *c) {
-    char path[600], text[3600] = "", line[1400];
+    char path[600], text[4600] = "", line[1400];
     int rc = 0;
     char ff_pad_str[64] = "none";
     if (c->ff_n == 1) snprintf(ff_pad_str, sizeof(ff_pad_str), "%s", code_name(c->ff_btns[0]));
@@ -671,6 +781,12 @@ int cfg_save(const Cfg *c) {
     snprintf(line, sizeof(line), "logs=%d\nlang=%d\nlang_on=1\nbackup_max=%d\nsync_enabled=%d\nsync_interval=%d\nupdate_check=%d\n",
              c->logs, c->lang, c->backup_max, c->sync_enabled, c->sync_interval_min, c->update_check);
     strcat(text, line);
+    snprintf(line, sizeof(line), "hide_cursor=%d\nkb_hints=%d\n", c->hide_cursor, c->kb_hints);
+    strcat(text, line);
+    for (int i = 0; i < KB_COUNT; i++) {
+        snprintf(line, sizeof(line), "key_%s=%s\n", kb_button[i], c->keys[i]);
+        strcat(text, line);
+    }
     path_of(path, sizeof(path), "tui.state");
     /* A tui.state of a newer launcher (a downgrade) is not rewritten: its keys are not ours to drop, and stamping it
      * schema=1 would run the newer file through the old steps again on the way back up. */
@@ -682,6 +798,14 @@ int cfg_save(const Cfg *c) {
     }
     path_of(path, sizeof(path), "pad.map");
     rc |= write_atomic(path, pm);
+    char km[1024];
+    snprintf(km, sizeof(km), "# keys-map\nhints %s\n", c->kb_hints ? "keyboard" : "controller");
+    for (int i = 0; i < KB_COUNT; i++) {
+        snprintf(line, sizeof(line), c->keys[i][0] ? "%s %s\n" : "%s\n", kb_button[i], c->keys[i]);
+        strcat(km, line);
+    }
+    path_of(path, sizeof(path), "keys.map");
+    rc |= write_atomic(path, km);
     if (disc_path[0]) rc |= write_settings(c);
     return rc;
 }
