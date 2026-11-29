@@ -60,6 +60,6 @@
 <text x="146" y="120.5" font-size="13" fill="#9a9a94">HUD and keyboard</text>
 <rect x="24" y="146" width="196" height="8" rx="4" fill="#0f121a" stroke="#3a4257"/>
 <rect class="bar" x="24" y="146" width="120" height="8" rx="4" fill="#3fcf98"/>
-<text x="232" y="154" font-size="12" fill="#9a9a94">too fast?</text>
+<text x="232" y="154" font-size="12" fill="#9a9a94">tell me what feels off</text>
 </g>
 </svg>
