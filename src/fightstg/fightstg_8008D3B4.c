@@ -4026,9 +4026,15 @@ static void fightstg_p4_keys_init_text(void) {
         return;
     }
     if (dw3_feat_icons) {
-        cbuf[0] = 0x0E; /* A */
+        /* the letter pad.map gives the confirm and cancel buttons (a Nintendo layout swaps them), A and B without one.
+         * In the game's own texts the confirm hint is the cross (bit 14) and the cancel one the circle (bit 13): the
+         * face buttons are rotated for the other languages, so the logical 13 and 14 are not those bits. */
+        s16 gc = dw3_button_glyph(port_face_symbol_code(14));
+        s16 gb = dw3_button_glyph(port_face_symbol_code(13));
+
+        cbuf[0] = (u8)(gc != 0 ? gc : 0x0E);
         cbuf[1] = 0;
-        bbuf[0] = 0x0F; /* B */
+        bbuf[0] = (u8)(gb != 0 ? gb : 0x0F);
         bbuf[1] = 0;
     } else {
         u8 cc = port_face_text_code(13);

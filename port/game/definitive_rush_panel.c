@@ -441,9 +441,15 @@ static void ra_keys_open(void) {
     s32 dummy;
 
     if (dw3_feat_icons) {
-        rush_panel.sym_yes[0] = 0x0E; /* A */
+        /* the letter pad.map gives the answers' buttons (a Nintendo layout swaps them), A and B without one. In the
+         * game's own texts the confirm hint is the cross (bit 14) and the cancel one the circle (bit 13): the face
+         * buttons are rotated for the other languages, so the logical 13 and 14 are not those bits. */
+        s16 gy = dw3_button_glyph(port_face_symbol_code(14));
+        s16 gn = dw3_button_glyph(port_face_symbol_code(13));
+
+        rush_panel.sym_yes[0] = (u8)(gy != 0 ? gy : 0x0E);
         rush_panel.sym_yes[1] = 0;
-        rush_panel.sym_no[0] = 0x0F; /* B */
+        rush_panel.sym_no[0] = (u8)(gn != 0 ? gn : 0x0F);
         rush_panel.sym_no[1] = 0;
     } else {
         u8 cy = port_face_text_code(pad_state.get_button_map(0, 13));
