@@ -536,7 +536,8 @@ static void hex(const unsigned char *t, char *out, int cap) {
     }
 }
 
-void port_button_dump_case(FILE *f, const char *title, const PortButtonCtx *c) {
+void port_button_dump_case(void *file, const char *title, const PortButtonCtx *c) {
+    FILE *f = file;
     int a;
 
     fprintf(f, "== %s (source %s, icons %s%s)\n", title, c->src != NULL ? c->src->name : "none", c->icons ? "on" : "off",
@@ -610,7 +611,8 @@ const char *port_button_sheet_case(int i, PortButtonSource *s, PortButtonCtx *c)
     return sheet[i].title;
 }
 
-void port_button_dump_sheet(FILE *f) {
+void port_button_dump_sheet(void *file) {
+    FILE *f = file;
     PortButtonSource s;
     PortButtonCtx c;
     const char *title;

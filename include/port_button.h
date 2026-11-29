@@ -13,7 +13,6 @@
  * B) is rewriting the source's place / at / key for the rows it moves: screens ask again each time they open.
  *
  * Self-contained (standard C only) so tests/port/port_button.py compiles it alone. */
-#include <stdio.h>
 
 typedef enum PortButton {
     PORT_BUTTON_CONFIRM,
@@ -110,7 +109,9 @@ int port_button_symbol(unsigned char code, unsigned char *ext);
 /* Every action x every built-in case (port_button.c's sheet table) x every form, then the context in use.
  * port_button_sheet_case fills case i's source and context and returns its title (NULL past the last). */
 const char *port_button_sheet_case(int i, PortButtonSource *s, PortButtonCtx *c);
-void port_button_dump_case(FILE *f, const char *title, const PortButtonCtx *c);
-void port_button_dump_sheet(FILE *f);
+/* `file` is a FILE *: the header takes no system include, because the Android build's table generator parses it without the
+ * NDK's headers. */
+void port_button_dump_case(void *file, const char *title, const PortButtonCtx *c);
+void port_button_dump_sheet(void *file);
 
 #endif
