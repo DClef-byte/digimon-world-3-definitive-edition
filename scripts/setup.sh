@@ -181,6 +181,9 @@ step_mkpsxiso() {
 # scripts/setup.sh sdl3-desktop
 SDL3_VER=3.4.18
 SDL3_SHA256=9c75cf16330322c217dedd2e0609f1124f1b54b8633e763467b4684d0f4334a3
+# scripts/sdl3-d3d12-descriptor-overflow.patch is applied to the unpacked source (a pin too: bump it with the patch, so
+# installed copies and CI caches rebuild). It fixes the D3D12 backend copying past the sampler heap (crash, issue #29).
+SDL3_PATCH_REV=1
 # The drivers a desktop SDL must have: each one's bootstrap symbol in libSDL3.a.
 SDL3_DESKTOP_DRIVERS=(X11_bootstrap Wayland_bootstrap PIPEWIRE_bootstrap PULSEAUDIO_bootstrap ALSA_bootstrap)
 # Ubuntu 24.04's -dev packages for them and SDL's other desktop features (XInput2, Xrandr, libdecor, IBus, udev, KMSDRM).
@@ -211,12 +214,14 @@ sdl3_fetch() {
     rm -rf "$dir"
     mkdir -p "$dir"
     tar -C "$dir" --strip-components=1 -xzf "$tarball"
+    patch -d "$dir" -p1 --quiet <"$ROOT/scripts/sdl3-d3d12-descriptor-overflow.patch" ||
+        die "$name: the D3D12 descriptor patch does not apply"
 }
 
 # sdl3_build NAME PREFIX DESKTOP(0|1)
 sdl3_build() {
     local name="$1" prefix="$2" desktop="$3" tarball="$SRC/SDL3-$SDL3_VER.tar.gz" dir="$SRC/SDL3-$SDL3_VER-$1"
-    if [[ -f "$prefix/lib/libSDL3.a" && -f "$prefix/.sha256" && "$(cat "$prefix/.sha256")" == "$SDL3_SHA256" ]] &&
+    if [[ -f "$prefix/lib/libSDL3.a" && -f "$prefix/.sha256" && "$(cat "$prefix/.sha256")" == "$SDL3_SHA256+p$SDL3_PATCH_REV" ]] &&
         { [[ $desktop -eq 0 ]] || [[ -z "$(sdl3_missing_drivers "$prefix/lib/libSDL3.a")" ]]; }; then
         log "$name: $SDL3_VER already installed ($prefix)"
         return
@@ -261,7 +266,7 @@ sdl3_build() {
         missing="$(sdl3_missing_drivers "$prefix/lib/libSDL3.a" | tr '\n' ' ')"
         [[ -z "$missing" ]] || die "$name: built without ${missing}(Ubuntu: apt-get install $(echo $SDL3_DESKTOP_APT))"
     fi
-    echo "$SDL3_SHA256" > "$prefix/.sha256"
+    echo "$SDL3_SHA256+p$SDL3_PATCH_REV" > "$prefix/.sha256"
     log "$name: installed $SDL3_VER to $prefix"
 }
 step_sdl3() { sdl3_build sdl3 "$INSTALL/sdl3" 0; }
@@ -307,7 +312,7 @@ step_llvm-mingw() {
 step_sdl3-windows() {
     local name=sdl3-windows prefix="$INSTALL/sdl3-windows" dir="$SRC/SDL3-$SDL3_VER-sdl3-windows"
     local toolchain="$ROOT/psxstack/cmake/windows-x86_64.cmake"   # psxstack's, as .ci-cd/windows/build_windows.sh uses it
-    if [[ -f "$prefix/lib/libSDL3.a" && -f "$prefix/.sha256" && "$(cat "$prefix/.sha256")" == "$SDL3_SHA256" ]]; then
+    if [[ -f "$prefix/lib/libSDL3.a" && -f "$prefix/.sha256" && "$(cat "$prefix/.sha256")" == "$SDL3_SHA256+p$SDL3_PATCH_REV" ]]; then
         log "$name: $SDL3_VER already installed ($prefix)"
         return
     fi
@@ -328,7 +333,7 @@ step_sdl3-windows() {
     cmake --install "$dir/build" >/dev/null
     rm -rf "$dir"
     [[ -f "$prefix/lib/libSDL3.a" && -f "$prefix/lib/cmake/SDL3/SDL3Config.cmake" ]] || die "$name: install incomplete"
-    echo "$SDL3_SHA256" > "$prefix/.sha256"
+    echo "$SDL3_SHA256+p$SDL3_PATCH_REV" > "$prefix/.sha256"
     log "$name: installed $SDL3_VER to $prefix"
 }
 
