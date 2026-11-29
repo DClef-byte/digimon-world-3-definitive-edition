@@ -11,7 +11,7 @@ one launcher, the C99 `launcher/`, with the same screens and options everywhere;
   The settings directory has one rule, the game's too (`psxstack/runtime/main.c`) and `recomplauncher.json`'s: a
   `portable.txt` beside the launcher keeps everything in the launcher's folder, else the per-user folder
   (`~/.local/share/dw2003/`, `%APPDATA%\dw2003\`). In it: `tui.state` (the launcher's settings), `pad.map` (its
-  controls), `settings.json` (the game's, written by the launcher; its VIDEO, GAME and DEBUG LOGS values are read
+  controls), `keys.map` (its keyboard, "Keyboard" below), `settings.json` (the game's, written by the launcher; its VIDEO, GAME and DEBUG LOGS values are read
   back, so what RecompLauncher changed shows in the launcher), the memory cards, `logs/`. `--self-test DIR` checks the
   rule, the files' round trip, settings.json's read-back and every screen, headless; with `DW3_SELFTEST_GAME=beside`
   also PLAY with an image the game refuses (the disc screen), and with `DW3_SELFTEST_DISC` the game started from
@@ -375,6 +375,34 @@ writes the layout's letter for the place the row is on), else the PS1 symbol of 
 Without `pad.map`: the Xbox letters. `DW3_FEAT_ICONS=0`: the PS1 symbols only. `DW3_BUTTON_SHEET=1` prints the whole
 table (every built-in case, then the one in use) to stderr; `tests/port/port_button.py --sheet` prints it without the
 game.
+
+### Keyboard
+The PC launcher's KEYBOARD screen (HOME, under CONTROLS): HINTS (`CONTROLLER`, the default: the glyphs of CONTROLS'
+BUTTON GLYPHS; `KEYBOARD`: the keys; the player picks, nothing switches by itself), HIDE CURSOR (off by default: no
+mouse cursor over the fullscreen game, `video.hide_cursor`), one row per PS1 button in two columns (the D-pad, then
+CONFIRM, BACK, MENU, CARD, L1, R1, L2, R2, START, SELECT; CONFIRM on a row, then the new key; ESC cancels) and RESET
+KEYS (every key back to the defaults; HINTS and HIDE CURSOR stay). The defaults are the runtime's
+(`psxstack/runtime/input.c` `input_map_defaults`): arrows, X cross, C circle, S triangle, Z square, Q L1, E R1, 1 L2,
+3 R2, Return start (and Keypad Enter), Right Shift select (and Backspace). As on CONTROLS, one key on two rows turns
+them red and BACK does not leave; the second keys count while their button keeps its default key. Tab (turbo), P
+(pause) and F11 (fullscreen) are the game's and are refused. TURBO stays on CONTROLS (Tab on the keyboard).
+
+Every save writes `keys.map` beside `pad.map`, every button, the key as SDL3's `SDL_GetScancodeName` prints it (spaces
+included, to the end of the line):
+
+```
+# keys-map
+hints controller
+up Up
+...
+select Right Shift
+```
+
+A button alone on its line has no key; a name SDL does not know is kept and shown as it is; other lines are skipped.
+`settings.json` gets `input.keyboard` only when a key differs from the defaults, and names only those buttons (a named
+button loses all its default keys in the runtime: `{ "cross": "Space" }`, `""` for none), and `"hide_cursor": true`
+in `video` when HIDE CURSOR is on. `tui.state` keeps the same three (`hide_cursor`, `kb_hints`, `key_<button>`);
+`keys.map` wins over it, and without either the defaults hold (an older `tui.state` needs no migration step).
 
 ## 50/60 Hz
 
