@@ -169,8 +169,8 @@ s32 port_party_xp_share(s32 slot, s32 took_part, s32 exp);
 /* port_mod_battle_menu: battle_menu is on ("Battle menu"): FIGHTSTG's main command menu (fightstg_command_menu_create)
  * becomes a menu with one pad button per action, drawn where the list was (docs/LAUNCHER.md "Battle menu"). The
  * buttons are chosen by the place on the player's pad, so the menu follows pad.map (dw3_pad_permute, below): the bit an
- * action listens to is the one the player's button delivers, and its icon is that bit's own glyph (dw3_button_glyph),
- * which is the player's letter.
+ * action listens to is the one the player's button delivers, and its chip is what is printed on that button
+ * (port_button_place_text, include/port_button.h).
  * port_battle_menu_bit: the PS1 pad bit (0..15) that triggers action `action` (0 Fight, 1 Tech, 2 Digivolve, 3 Tag,
  * 4 Item, 5 Run: the order of the original list and of its result).
  * port_battle_menu_place: where that bit sits on the player's pad: 12 north, 15 west, 13 east, 14 south for the face
@@ -179,11 +179,8 @@ extern int port_mod_battle_menu;
 int port_battle_menu_bit(int action);
 int port_battle_menu_place(int bit);
 int port_battle_menu_pressed(int action);
-char port_battle_menu_letter(int action);
-int port_battle_menu_symbol_bit(int action); /* the PS1 button pad.map puts at the action's place (its symbol) */
+int port_battle_menu_symbol_bit(int action); /* the PS1 bit of the action's physical place */
 int port_battle_menu_screen_place(int action); /* where the menu draws it: 0 south 1 west 2 north 3 east 4 l1 5 r1 6 l2 7 r2 */
-u8 port_face_symbol_code(int bit); /* the extra glyph of a face button's symbol; 0 for a shoulder or trigger */
-u8 port_face_text_code(int bit); /* the same, as a text the port writes has to spell it (message.c swaps circle and triangle) */
 void port_battle_menu_chosen(int action, int bit, int refused); /* logs a press on the menu (tests/port/mods.py) */
 /* battle_menu's remember_cursor and buffer_input (port/game/game_mods.c, "battle_menu's two helpers"):
  * port_mod_bm_remember: the technique and item menus open on the member's last choice (port_bm_recall/_remember: kind 0
@@ -218,10 +215,6 @@ void dw3_feats_arm(void);
  * DW3_PAD_REMAP is set - the handheld's SDL2 runtime maps the pad itself and ignores input.gamepad, the SDL3 builds
  * apply it there and must not be permuted twice. */
 u16 dw3_pad_permute(u16 buttons, int rotated);
-/* Face-button text code (1, then 0x1B/0x2F/0x32/0x34) as a main-font letter, or 0. */
-s16 dw3_button_glyph(u8 code);
-/* The ASCII hint label of the game's face button 12..15 (13 confirm, 14 cancel): pad.map's letter or the PS1 name. */
-const char *port_face_label(int button);
 /* Every button hint (glyph, label, mini character) comes from include/port_button.h's actions. */
 #include "port_button.h"
 /* The Guardromon network (port/game/definitive_travel.c): talking to a Guardromon (the inn's event script leaving `map`
