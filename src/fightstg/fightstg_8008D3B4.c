@@ -4018,33 +4018,15 @@ static void fightstg_p4_keys_hide(void) {
     }
 }
 
-/* `out` (4 bytes): the text of face button `bit`'s hint, its pad.map letter or its symbol. */
-static void fightstg_p4_key_text(u8 *out, int bit) {
-    s16 glyph = dw3_button_glyph(port_face_symbol_code(bit));
-
-    if (glyph != 0) {
-        out[0] = (u8)glyph;
-        out[1] = 0;
-    } else {
-        out[0] = 1;
-        out[1] = port_face_text_code(bit);
-        out[2] = 0;
-    }
-}
-
 static void fightstg_p4_keys_init_text(void) {
     FightstgHudData *d = fightstg_p4.hud_data;
-    u8 cbuf[4], bbuf[4];
+    u8 cbuf[PORT_BUTTON_TEXT], bbuf[PORT_BUTTON_TEXT];
 
     if (d == NULL || fightstg_p4.keys_inited) {
         return;
     }
-    /* The letter pad.map gives the confirm and cancel buttons (a Nintendo layout swaps them); with none (the PS1
-     * layout, or the icons off) the button's own symbol. In the game's own texts the confirm hint is the cross (bit
-     * 14) and the cancel one the circle (bit 13): the face buttons are rotated for the other languages, so the logical
-     * 13 and 14 are not those bits. */
-    fightstg_p4_key_text(cbuf, 14);
-    fightstg_p4_key_text(bbuf, 13);
+    port_button_text(PORT_BUTTON_CONFIRM, cbuf, sizeof(cbuf));
+    port_button_text(PORT_BUTTON_BACK, bbuf, sizeof(bbuf));
     if (d->p4_confirm_key != NULL) {
         d->p4_confirm_key->set_palette(d->p4_confirm_key, 0);
         d->p4_confirm_key->set_text(d->p4_confirm_key, cbuf, -1);
@@ -4652,22 +4634,11 @@ static const char *fightstg_p4_status_key_label(void) {
     s32 bit = port_battle_menu_bit(6);
 
     if (bit >= 0 && bit < 16 && !(((0x0400 | 0x0800 | 0x2000 | 0x4000 | 0x00F0 | 0x0008) >> bit) & 1)) {
-        switch (bit) {
-        case 0:
-            return "SELECT";
-        case 8:
-            return "L2";
-        case 9:
-            return "R2";
-        case 12:
-            return "Y";
-        case 15:
-            return "X";
-        default:
-            return "L2";
-        }
+        s32 action = port_button_of_row(bit); /* Inspect's row: L2 by default, a face or SELECT once remapped */
+
+        return port_button_label(action >= 0 ? (PortButton)action : PORT_BUTTON_L2);
     }
-    return "START";
+    return port_button_label(PORT_BUTTON_START);
 }
 
 static void fightstg_p4_status_draw(s32 member, s32 form_idx, s32 digimon_id, s32 can_cancel) {
@@ -5170,8 +5141,8 @@ void fightstg_command_menu_update(FightstgCommandMenu *obj, FightstgCommandMenuD
 /* battle_menu (docs/LAUNCHER.md "Battle menu"): the command menu with one button per action instead of the list and
  * its cursor. It keeps the original's contract: *result is -1, then the chosen entry (0 Fight, 1 Tech, 2 Digivolve,
  * 3 Tag, 4 Item, 5 Run), and the same refusals (a Digimon with status 8 cannot Fight, Tech or Digivolve; with 0x20 it
- * cannot Digivolve). Each action is an icon window (the button's glyph, which dw3_button_glyph turns into the player's
- * own letter) and the entry's label window, placed where the button is on the player's pad. */
+ * cannot Digivolve). Each action is an icon window (what is printed on the player's button: port_button_place_text)
+ * and the entry's label window, placed where the button is on the player's pad. */
 /* The actions: the game's six (0 Fight, 1 Tech, 2 Digivolve, 3 Tag, 4 Item, 5 Run), 6 Inspect and 7 Blast (definitive
  * combat; DEF_BLAST_COMMAND_ID is its result). */
 #define FIGHTSTG_BMENU_ACTIONS 8
@@ -5304,36 +5275,10 @@ static const char *fightstg_bmenu_word(s32 action) {
 /* Tag's picture while the swap is free (the enemy is open): the red disc after the word. */
 static const u8 fightstg_bmenu_tag_free_glyph[3] = { 1, 0x2F, 0 };
 
-/* The game's text for the button of an action: direct letter from the configured place if mapped,
- * else the face buttons' own glyphs (01 xx, the symbol), else its name in the main font (L1, R1...). */
+/* The chip of an action: what is printed on the button at its place (`buf`: 4 bytes, the sheet's and the INFO tab's
+ * size; a letter, a symbol or L1..R2 fit). */
 static void fightstg_battle_menu_icon_text(u8 *buf, s32 action) {
-    char letter = port_battle_menu_letter(action);
-    /* The symbol follows pad.map's row at the action's place, as the letter does; the input bit is unrelated. */
-    s32 bit = port_battle_menu_symbol_bit(action);
-    u8 code = port_face_symbol_code(bit);
-
-    if (letter >= 'A' && letter <= 'Z') {
-        buf[0] = (u8)(0x0E + (letter - 'A'));
-        buf[1] = 0;
-        return;
-    }
-    if (code != 0) {
-        extern int port_script_active;
-        if (!port_script_active) {
-            if (code == 0x2F) {
-                code = 0x34;
-            } else if (code == 0x34) {
-                code = 0x2F;
-            }
-        }
-        buf[0] = 1;
-        buf[1] = code;
-        buf[2] = 0;
-        return;
-    }
-    buf[0] = (bit == 10 || bit == 8) ? 0x19 : (bit == 11 || bit == 9) ? 0x1F : 0x25; /* L, R, else X */
-    buf[1] = (bit == 10 || bit == 11) ? 5 : (bit == 8 || bit == 9) ? 6 : 0;
-    buf[2] = 0;
+    port_button_place_text(port_battle_menu_symbol_bit(action), buf, 4);
 }
 
 /* A flat quad on the menu's layer, behind the text: `abr` 2 subtracts the colour from the scene (the dark panel, which
@@ -8545,6 +8490,25 @@ void fightstg_info_sheet_input(u32 pad) {
     }
 }
 
+/* The tab's word: INFO, or START INFO when INFO's button is taken (START's name as the player's pad shows it). */
+static const char *fightstg_sheet_info_word(s32 bit) {
+    static char word[PORT_BUTTON_LABEL + 8];
+    const char *start = port_button_label(PORT_BUTTON_START), *info = " INFO";
+    s32 n = 0;
+
+    if (bit >= 0) {
+        return "INFO";
+    }
+    while (*start != 0 && n < PORT_BUTTON_LABEL) {
+        word[n++] = *start++;
+    }
+    while (*info != 0) {
+        word[n++] = *info++;
+    }
+    word[n] = 0;
+    return word;
+}
+
 /* The sheet's INFO tab, hanging under its bottom right corner like a bookmark: INFO's chip and word (or the word
  * START when INFO's button is taken), lit as INFO's tab is in the battle menu when the panel leaves or comes back.
  * The panel's trace starts at its right end. */
@@ -8556,7 +8520,7 @@ static void fightstg_sheet_info_tab(s32 right, s32 y) {
     FightstgHudData *data = fightstg_info_windows();
     MessageWindow *key;
     s32 bit = fightstg_info_key_bit();
-    const char *word = bit >= 0 ? "INFO" : "START INFO";
+    const char *word = fightstg_sheet_info_word(bit);
     s32 size = FIGHTSTG_BMENU_SIZE_TAB;
     s32 ww = def_poly_text_width(size, word);
     s32 chip_w;

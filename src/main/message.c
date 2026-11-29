@@ -707,24 +707,19 @@ s32 message_handle_char(MessageWindow *obj, MessageLine *line, MessageDrawState 
         font = obj->font;
         n = (u8)state->code;
 #ifdef PC_PORT
-        /* Face buttons are 2 bytes. Swap the picture, keep the advance. */
+        /* Face buttons are 2 bytes: the player's letter or the symbol printed on their button (port_button_symbol, which
+         * also undoes the languages' circle / triangle swap). Swap the picture, keep the advance. */
         {
-            extern int port_script_active;
-            if (!port_script_active) {
-                if (n == 0x2F) {
-                    n = 0x34;
-                } else if (n == 0x34) {
-                    n = 0x2F;
-                }
-            }
-            s16 letter = dw3_button_glyph((u8)n); /* 0 when icons are off (DW3_FEAT_ICONS) or no letter is set */
+            u8 ext;
+            s16 letter = (s16)port_button_symbol((u8)n, &ext);
             /* A font's glyphs cover codes 4..glyph_end - 1. The main font has the letters, but a smaller overlay font
-             * may not; keep the character's own symbol when the letter is outside this font's table. */
+             * may not; keep the symbol when the letter is outside this font's table. */
             if (letter >= 4 && letter < obj->font->glyph_end) {
                 state->glyph = &obj->font->glyphs[letter - 4];
                 *pos += 2;
                 break;
             }
+            n = ext;
         }
 #endif
         if (n <= font->ext_count && n > 0) {

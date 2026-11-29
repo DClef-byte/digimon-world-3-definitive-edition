@@ -435,31 +435,14 @@ void def_rush_panel_frame(void) {
     rp_box(layer, x, y, cur_w, cur_h, RP_RULE_Y);
 }
 
-/* `out` (4 bytes): the text of face button `bit`'s hint, its pad.map letter or its symbol. */
-static void ra_key_text(unsigned char *out, int bit) {
-    s16 glyph = dw3_button_glyph(port_face_symbol_code(bit));
-
-    if (glyph != 0) {
-        out[0] = (u8)glyph;
-        out[1] = 0;
-    } else {
-        out[0] = 1;
-        out[1] = port_face_text_code(bit);
-        out[2] = 0;
-    }
-}
-
 /* The question's answers split into separate windows so the green Confirm badge pulses independently while the rest
  * stays rock-steady for instant reading. */
 static void ra_keys_open(void) {
     s32 dummy;
 
-    /* The letter pad.map gives the answers' buttons (a Nintendo layout swaps them); with none (the PS1 layout, or the
-     * icons off) the button's own symbol. In the game's own texts the confirm hint is the cross (bit 14) and the cancel
-     * one the circle (bit 13): the face buttons are rotated for the other languages, so the logical 13 and 14 are not
-     * those bits. */
-    ra_key_text(rush_panel.sym_yes, 14);
-    ra_key_text(rush_panel.sym_no, 13);
+    /* 4 bytes each (the panel is in the save state as it is): a letter, a symbol or a two-letter name fits */
+    port_button_text(PORT_BUTTON_CONFIRM, rush_panel.sym_yes, sizeof(rush_panel.sym_yes));
+    port_button_text(PORT_BUTTON_BACK, rush_panel.sym_no, sizeof(rush_panel.sym_no));
     rush_panel.key_yes = rp_window(rush_panel.sym_yes, RP_PAL_TEXT, &dummy);
     rush_panel.key_no = rp_window(rush_panel.sym_no, RP_PAL_TEXT, &dummy);
     rush_panel.lbl_yes = rp_window(def_str_RushAskYes, RP_PAL_TEXT, &rush_panel.lbl_yes_w);
