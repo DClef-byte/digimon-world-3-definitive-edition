@@ -711,6 +711,7 @@ static struct {
     u16 perm[16];    /* by PS1 button: the bit the runtime delivers when it is pressed */
     u8 at[BM_PLACE_COUNT]; /* by place (pad.map's name for it): the PS1 button whose row sits there */
 } dw3_pad;
+static PortButtonSource dw3_pad_glyphs; /* the button hints' source: pad.map's, or the Xbox layout without one */
 
 static int dw3_pad_bit_of_name(const char *name) {
     int i;
@@ -769,9 +770,11 @@ static void dw3_pad_load(void) {
     }
     f = fopen("pad.map", "r");
     if (f == NULL) {
+        port_button_source_layout(&dw3_pad_glyphs, "xbox"); /* the launcher's default layout */
         return;
     }
     dw3_pad.has_file = 1;
+    port_button_source_pad_map_begin(&dw3_pad_glyphs);
     {
         char line[128];
         while (fgets(line, sizeof(line), f) != NULL) {
@@ -781,6 +784,7 @@ static void dw3_pad_load(void) {
             if (sscanf(line, "%15s %15s %c", name, place, &letter) != 3) {
                 continue;
             }
+            port_button_source_pad_map_line(&dw3_pad_glyphs, line);
             bit = dw3_pad_bit_of_name(name);
             if (letter >= 'a' && letter <= 'z') {
                 letter = (char)(letter - 'a' + 'A');
@@ -917,6 +921,25 @@ const char *port_face_label(int button) {
     buf[next][0] = letter;
     buf[next][1] = 0;
     return buf[next];
+}
+
+/* The button hints' context (include/port_button.h): pad.map's source, the icons feature, a replay script. A debug run
+ * with DW3_BUTTON_SHEET set prints the whole sheet once, the context in use last. */
+const PortButtonCtx *port_button_ctx(void) {
+    static PortButtonCtx ctx;
+    static int sheet;
+
+    dw3_pad_load();
+    ctx.src = &dw3_pad_glyphs;
+    ctx.icons = dw3_feat_icons;
+    ctx.script = port_script_active;
+    if (!sheet) {
+        sheet = 1;
+        if (getenv("DW3_BUTTON_SHEET") != NULL) {
+            port_button_dump_sheet(stderr);
+        }
+    }
+    return &ctx;
 }
 
 /* Where a PS1 bit sits on the player's pad: the bit the runtime delivers for it (pad.map's middle column; the identity

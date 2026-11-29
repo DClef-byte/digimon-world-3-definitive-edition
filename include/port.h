@@ -222,6 +222,8 @@ u16 dw3_pad_permute(u16 buttons, int rotated);
 s16 dw3_button_glyph(u8 code);
 /* The ASCII hint label of the game's face button 12..15 (13 confirm, 14 cancel): pad.map's letter or the PS1 name. */
 const char *port_face_label(int button);
+/* Every button hint (glyph, label, mini character) comes from include/port_button.h's actions. */
+#include "port_button.h"
 /* The Guardromon network (port/game/definitive_travel.c): talking to a Guardromon (the inn's event script leaving `map`
  * for its 0xC.. save screen `next`) offers SAVE or TELEPORT. dw3_travel_leave returns 1 when the screen takes that
  * transition over (the map is kept until the player picks); dw3_travel_frame runs the screen from FIELDSTG's idle step
