@@ -352,8 +352,9 @@ the mod off nothing runs: the dispatch is one `#ifdef PC_PORT` test where the me
 
 - **It follows the button mapping.** The options name a *place* on the player's pad, not a PS1 button. `pad.map`
   (`dw3_pad_permute`) says which PS1 bit the player's button at that place delivers (`port_battle_menu_bit`), so
-  remapping the pad moves the action with the button, and the icon beside each label is that button's glyph, which
-  `dw3_button_glyph` already turns into the player's own letter (A/B/X/Y on the handhelds). L1/R1/L2/R2 are drawn as text.
+  remapping the pad moves the action with the button, and the icon beside each label is what is printed on that button
+  (`port_button_place_text`, see "Button hints" below): the layout's letter, else the PS1 symbol. L1/R1/L2/R2 are drawn
+  as text.
   The symbol uses the 9-pixel font, the pictures the 14-pixel one.
 - **Same contract as the list:** the menu's `result` is -1, then 0-5 (Fight, Tech, Digivolve, Tag, Item, Run); a Digimon
   that cannot Fight, Tech or Digivolve (status 8) or Digivolve (0x20) gets those labels greyed and the press refused, as
@@ -364,6 +365,16 @@ the mod off nothing runs: the dispatch is one `#ifdef PC_PORT` test where the me
 
 `tests/port/mods.py` (headless): the mod on, each button opens its submenu and nothing else does, a refused action does
 nothing, the mod off gives the original's frame log.
+
+### Button hints
+Every button glyph the game shows (its own texts' symbols, the port's key windows, the ASCII hints, the bestiary's
+mini font, the battle menu's chips) comes from `port/game/port_button.c` (`include/port_button.h`). A screen asks for
+an action (`PORT_BUTTON_CONFIRM`, `BACK`, `MENU`, `CARD`, the shoulders, `START`, `SELECT`, `TURBO`, the D-pad), never a
+pad bit or a letter. The glyph is what is printed on the player's button: `pad.map`'s letter for its row (the launcher
+writes the layout's letter for the place the row is on), else the PS1 symbol of that place, else its name (`L1`).
+Without `pad.map`: the Xbox letters. `DW3_FEAT_ICONS=0`: the PS1 symbols only. `DW3_BUTTON_SHEET=1` prints the whole
+table (every built-in case, then the one in use) to stderr; `tests/port/port_button.py --sheet` prints it without the
+game.
 
 ## 50/60 Hz
 

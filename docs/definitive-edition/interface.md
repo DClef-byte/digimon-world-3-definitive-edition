@@ -84,7 +84,7 @@ the button. Two actions on one button fall back to the defaults with a log line.
 - **Place names:** the battle menu's places are the physical buttons (the launcher's names) and `pad.map` uses the
   game's names. `bm_place`, `dw3_pad_permute` and `port_battle_menu_symbol_bit`
   (`port/game/game_mods.c`) translate; `fightstg_battle_menu_icon_text` shows the `pad.map` button in the action's
-  place.
+  place (`port_button_place_text`).
 
 ## Launcher design rules
 
