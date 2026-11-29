@@ -447,3 +447,5 @@ written to `settings.json` on every start; the launcher does not read it back fr
 To add a migration: raise
 `SCHEMA_*` in `migrate.h`, append the step function to the file's table in `migrate.c`, raise the game's own number when
 it writes the file (`DEF_EXPANSION_VERSION`), and add the case to the launcher's `--self-test`.
+
+A key name SDL does not know (a `keys.map` edited by hand) stays in `keys.map` as read, but is not written to `settings.json`: the game stops with an error on a name it cannot find, so that button keeps its default key.

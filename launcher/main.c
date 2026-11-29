@@ -2708,8 +2708,9 @@ static int self_test(const char *root) {
         check(t && strstr(t, "\ncircle\n") && strstr(t, "\nr1 Hyper Key 9\n"), "keyboard: ... and written back as read");
         free(t);
         t = read_text(sp);
-        check(t && strstr(t, "\"circle\": \"\"") && strstr(t, "\"r1\": \"Hyper Key 9\""),
-              "keyboard: an unbound button is an empty name in settings.json");
+        check(t && strstr(t, "\"circle\": \"\"") && strstr(t, "\"square\": \"Keypad 5\"") &&
+                  strstr(t, "\"triangle\": \"Left Alt\"") && !strstr(t, "Hyper Key 9"),
+              "keyboard: an unbound button is an empty name in settings.json; a name SDL does not know stays out of it");
         free(t);
         snprintf(q, sizeof(q), "%s.selftest", kp);
         rename(kp, q);
@@ -2720,13 +2721,13 @@ static int self_test(const char *root) {
 
         /* all fourteen changed, odd names escaped for JSON */
         static const char *const all[KB_COUNT] = {"Keypad 8", "Keypad 2", "Keypad 4", "Keypad 6", "Space", "Left Ctrl",
-                                                  "\\", "'", "Left Shift", "Left Alt", "Home", "End", "Page Up", "Page Down"};
+                                                  "\\", "'", "Left Shift", "Left Alt", "Home", "End", "PageUp", "PageDown"};
         for (int i = 0; i < KB_COUNT; i++) cfg_set_key(&k, i, all[i]);
         cfg_save(&k);
         cfg_load(&r);
         t = read_text(sp);
         check(kb_changed(&k) == KB_COUNT && !dup_keys(&k, NULL) && !memcmp(&k, &r, sizeof(k)) && t &&
-                  strstr(t, "\"triangle\": \"\\\\\"") && strstr(t, "\"select\": \"Page Down\" }"),
+                  strstr(t, "\"triangle\": \"\\\\\"") && strstr(t, "\"select\": \"PageDown\" }"),
               "keyboard: all fourteen keys changed: read back, every one in settings.json");
         free(t);
 

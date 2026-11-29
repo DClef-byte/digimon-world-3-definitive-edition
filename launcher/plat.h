@@ -26,6 +26,8 @@ extern const char *plat_shot_dir;
 /* While on, a keyboard key's press is not a button: it comes as K_KEY, its SDL3 scancode name (SDL_GetScancodeName)
  * in plat_key_name. The KEYBOARD screen turns it on while it waits for a key. */
 void plat_key_capture(int on);
+/* A key name the game's runtime will accept (SDL_GetScancodeFromName knows it). Without SDL every name passes. */
+int plat_key_known(const char *name);
 extern char plat_key_name[64];
 void plat_shot(const char *name);              /* the canvas as <plat_shot_dir>/<name>.ppm */
 

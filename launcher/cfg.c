@@ -659,7 +659,9 @@ static int write_settings(const Cfg *c) {
     if (kb_changed(c)) {
         strcat(kbd, ", \"keyboard\": { ");
         for (int i = 0, n = 0; i < KB_COUNT; i++) {
-            if (!strcmp(c->keys[i], kb_default(i))) continue;
+            /* the runtime stops with an error on a key name it does not know: a hand-edited keys.map must not
+             * reach settings.json that way (the name stays in keys.map, shown as read) */
+            if (!strcmp(c->keys[i], kb_default(i)) || (c->keys[i][0] && !plat_key_known(c->keys[i]))) continue;
             char esc[2 * KB_NAME_MAX + 1], one[2 * KB_NAME_MAX + 32];
             size_t k = 0;
             for (const char *q = c->keys[i]; *q && k + 2 < sizeof(esc); q++) {

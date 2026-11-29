@@ -32,6 +32,15 @@ const char *plat_shot_dir = ".";
 char plat_key_name[64];
 static int key_capture;
 void plat_key_capture(int on) { key_capture = on; }
+
+int plat_key_known(const char *name) {
+#if defined(HAVE_SDL2) || defined(HAVE_SDL3)
+    return SDL_GetScancodeFromName(name) != SDL_SCANCODE_UNKNOWN;
+#else
+    (void)name;
+    return 1;
+#endif
+}
 static int desk_w = 1280, desk_h = 720;
 
 void plat_desktop_size(int *w, int *h) {
