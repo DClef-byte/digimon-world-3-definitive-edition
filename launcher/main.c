@@ -31,11 +31,11 @@
 #include "win32.h"
 
 enum {
-    S_SPLASH, S_HOME, S_GAME, S_VIDEO, S_HUD, S_CONTROLS, S_SAVES, S_BACKUPS, S_BACKUP_CONFIRM,
+    S_SPLASH, S_HOME, S_GAME, S_VIDEO, S_HUD, S_CONTROLS, S_KEYBOARD, S_SAVES, S_BACKUPS, S_BACKUP_CONFIRM,
     S_CLOUD, S_PAIR_HOST, S_PAIR_ENTER, S_DEVICES, S_REVOKE_CONFIRM, S_CONFLICT, S_CONFLICT_CONFIRM,
     S_DEBUG, S_BROWSE, S_LED, S_LED1, S_LED2, S_RESET, S_CLEAN, S_LOADING, S_DISC, S_ERROR, S_UPDATING, S_UPDATE_ASK
 };
-enum { HI_PLAY, HI_GAME, HI_VIDEO, HI_HUD, HI_CONTROLS, HI_SAVES, HI_LED, HI_DEBUG, HI_RESET, HI_COUNT };
+enum { HI_PLAY, HI_GAME, HI_VIDEO, HI_HUD, HI_CONTROLS, HI_KEYBOARD, HI_SAVES, HI_LED, HI_DEBUG, HI_RESET, HI_COUNT };
 
 static Cfg c;
 static CloudState cloud;
@@ -113,6 +113,7 @@ static void build_home_list(void) {
     home_items[home_n++] = HI_VIDEO; /* the PC's full screen, the handheld's three rows */
     home_items[home_n++] = HI_HUD;
     home_items[home_n++] = HI_CONTROLS;
+    if (is_pc) home_items[home_n++] = HI_KEYBOARD;
     home_items[home_n++] = HI_SAVES;
     if (!is_pc) home_items[home_n++] = HI_LED;
     home_items[home_n++] = HI_DEBUG;
@@ -201,6 +202,20 @@ static void foot_back(const char *lb) {
 #define VIDEO_STEP 25 /* the PC's ten rows */
 static int video_step(void) { return is_pc ? VIDEO_STEP : 44; } /* a handheld has three */
 #define CTRL_STEP 31 /* the glyph row, eight buttons and TURBO: ten rows above the footer */
+/* The KEYBOARD rows: HINTS, HIDE CURSOR, the fourteen keys in two columns of seven (sel 2 + KB_*), RESET KEYS. */
+#define KB_ROWS (2 + KB_COUNT + 1)
+#define KB_RESET_ROW (KB_ROWS - 1)
+#define KB_COL 7
+static int kb_row_y(int idx) {
+    if (idx < 2) return 78 + idx * 26;
+    if (idx < KB_RESET_ROW) return 142 + (idx - 2) % KB_COL * 24;
+    return 142 + KB_COL * 24 + 8;
+}
+static int kb_row_x(int idx, int *w) {
+    int key = idx >= 2 && idx < KB_RESET_ROW;
+    *w = key ? 276 : W - 80;
+    return key && (idx - 2) >= KB_COL ? 324 : 40;
+}
 static int row_target_y(int s, int idx) {
     switch (s) {
     case S_HOME: return 92 + idx * home_step() - 4;
@@ -215,6 +230,7 @@ static int row_target_y(int s, int idx) {
     case S_BROWSE: return 114 + (idx - b_scroll) * 36 - 4;
     case S_HUD: return 180 + idx * 23 - 3; /* 23, not 25: the eleventh row (Fight button) clears the footer */
     case S_CONTROLS: return idx == 0 ? 74 : 124 + (idx - 1) * CTRL_STEP;
+    case S_KEYBOARD: return kb_row_y(idx) - 3;
     }
     return -1;
 }
@@ -257,12 +273,13 @@ static void modal(const char *title, const char *l1, const char *l2, const char 
 
 /* ---- screens ---- */
 static const char *home_name[HI_COUNT] = {
-    "PLAY", "GAME", "VIDEO", "BATTLE HUD", "CONTROLS", "SAVES & CLOUD", "LED BAR", "DEBUG", "RESET SETTINGS"
+    "PLAY", "GAME", "VIDEO", "BATTLE HUD", "CONTROLS", "KEYBOARD", "SAVES & CLOUD", "LED BAR", "DEBUG", "RESET SETTINGS"
 };
 static const char *home_hint[HI_COUNT] = {
     "Start Digimon World 3 with your saved settings.", "Language, fast-forward, faster loading and skipping.",
     "Widescreen battles, monitor scale, fullscreen and filter.",
     "Where each battle action sits on your pad.", "Your buttons, and the letters the game shows.",
+    "Your keyboard keys, and whether the game shows them.",
     "Cloud cross-play sync, 1-100 local save rotation and backup restore.",
     "The handheld's LED bar follows your Digimon's HP.", "Logs for the people who help you fix a crash.",
     "Put every setting back to the tuned defaults."};
@@ -275,6 +292,7 @@ static const char *home_value(int id, int *on) {
     case HI_VIDEO: *on = c.widescreen; return c.widescreen ? "AUTO" : "SETTINGS";
     case HI_HUD: return "CUSTOMIZE";
     case HI_CONTROLS: return "REMAP";
+    case HI_KEYBOARD: return "REMAP";
     case HI_SAVES:
         if (cloud.revoked) return "REVOKED";
         if (cloud.registered && c.sync_enabled) { *on = 1; return "CLOUD ON"; }
@@ -346,6 +364,11 @@ static void draw_home(void) {
         case HI_VIDEO: rect(ix - 11, iy - 7, 22, 14, ic, 256); rect(ix - 8, iy - 4, 16, 8, C_BG0, 256); break;
         case HI_HUD: ring(ix, iy, 9, 2, ic); line(ix - 12, iy, ix + 12, iy, ic); line(ix, iy - 12, ix, iy + 12, ic); break;
         case HI_CONTROLS: rect(ix - 10, iy - 3, 20, 6, ic, 256); rect(ix - 3, iy - 10, 6, 20, ic, 256); break;
+        case HI_KEYBOARD:
+            rrect(ix - 12, iy - 8, 24, 16, 3, ic, 256);
+            for (int k = 0; k < 4; k++) rect(ix - 9 + k * 5, iy - 5, 3, 3, C_BG0, 256);
+            rect(ix - 7, iy + 2, 14, 3, C_BG0, 256);
+            break;
         case HI_SAVES:
             rrect(ix - 10, iy - 9, 20, 18, 3, ic, 256);
             rect(ix - 6, iy - 7, 12, 6, C_BG0, 256);
@@ -576,6 +599,68 @@ static void draw_controls(void) {
     glyph(btn_start(), gst); glyph(btn_select(), gsel); glyph(btn_back(), gb);
     const char *k[] = {gst, "<>", gsel, gb}, *w[] = {"REBIND", "GLYPHS", "RESET", "SAVE"};
     footer(k, w, 4);
+}
+
+static const char *const kb_label[KB_COUNT] = {"UP", "DOWN", "LEFT", "RIGHT", "CONFIRM", "BACK", "MENU", "CARD",
+                                              "L1", "R1", "L2", "R2", "START", "SELECT"};
+static char kb_note[96]; /* the KEYBOARD screen's last word: keys reset, a key refused */
+static int kb_col;       /* the key column the cursor was last in (UP from RESET KEYS goes back to it) */
+
+static int kb_prompt_fits(int k) { return text_w(kb_label[k], 17) + text_w("PRESS A KEY...", 17) <= 276 - 60; }
+
+static void kb_line(int idx, const char *label, const char *val, int bad, int on) {
+    int w, x = kb_row_x(idx, &w), y = kb_row_y(idx), isel = idx == sel;
+    char v[KB_NAME_MAX + 8];
+    snprintf(v, sizeof(v), "%s", val ? val : "");
+    /* a name from keys.map can be anything: cut it to what the column holds */
+    while (strlen(v) > 4 && text_w(v, 17) > w - 48 - text_w(label, 17) - 12) memcpy(v + strlen(v) - 4, "...", 4);
+    text(x + 24, y, label, 17, bad ? C_RED : isel ? C_GOLD : C_TEXT);
+    if (val) text_r(x + w - 24, y, v, 17, bad ? C_RED : on ? C_GREEN : isel ? C_GOLD : C_NOTE);
+}
+
+static void draw_keyboard(void) {
+    header("DIGIMON WORLD 3", "KEYBOARD");
+    unsigned dm = 0;
+    int bad = dup_keys(&c, &dm), fw, fx = kb_row_x(sel, &fw), key = sel >= 2 && sel < KB_RESET_ROW;
+    int gy = (int)(cur_y >= 0 && cur_screen == S_KEYBOARD ? cur_y : row_target_y(S_KEYBOARD, sel));
+    draw_focus(fx, gy, fw, 24, 6, key && (dm >> (sel - 2) & 1));
+    kb_line(0, "HINTS", c.kb_hints ? "KEYBOARD" : "CONTROLLER", 0, c.kb_hints);
+    kb_line(1, "HIDE CURSOR", c.hide_cursor ? "ON" : "OFF", 0, c.hide_cursor);
+    rect(60, 134, W - 120, 1, C_EDGE, 256);
+    for (int k = 0; k < KB_COUNT; k++) {
+        const char *v = c.keys[k][0] ? c.keys[k] : "NONE";
+        /* the prompt where it fits beside the label (English); else dots, the line below says the rest */
+        if (capture && sel == k + 2) v = kb_prompt_fits(k) ? "PRESS A KEY..." : "...";
+        kb_line(k + 2, kb_label[k], v, dm >> k & 1, strcmp(c.keys[k], kb_default(k)) != 0);
+    }
+    kb_line(KB_RESET_ROW, "RESET KEYS", NULL, 0, 0);
+    static const char *const desc[] = {
+        "What the game's button hints show: BUTTON GLYPHS (CONTROLS) or your keys.",
+        "Hides the mouse cursor while the game is fullscreen.",
+        "Choose a row, then press its new key.",
+        "Every key back to the game's defaults.",
+    };
+    rect(40, 346, W - 80, 1, C_EDGE, 256);
+    const char *d = capture ? "Press the new key. ESC cancels." : desc[sel < 2 ? sel : key ? 2 : 3];
+    text(44, 358, d, 15, C_NOTE);
+    if (kb_note[0] && !bad) text(44, 380, kb_note, 15, C_GOLD);
+    if (bad) {
+        rrect(40, H - 80, W - 80, 26, 8, RGB(70, 22, 28), 256);
+        text(56, H - 76, "SAME KEY ON TWO ROWS - FIX IT BEFORE LEAVING", 16, C_RED);
+    }
+    foot_2("CHANGE", "SAVE");
+}
+
+/* UP and DOWN on the KEYBOARD screen: down each column of keys, then RESET KEYS; LEFT and RIGHT cross the columns. */
+static int kb_move(int at, int dir) {
+    if (at >= 2 && at < KB_RESET_ROW) {
+        int k = at - 2, r = k % KB_COL;
+        kb_col = k / KB_COL;
+        if (dir > 0) return r == KB_COL - 1 ? KB_RESET_ROW : at + 1;
+        return r == 0 ? 1 : at - 1;
+    }
+    if (dir > 0) return at == KB_RESET_ROW ? 0 : at == 1 ? 2 + kb_col * KB_COL : at + 1;
+    return at == 0 ? KB_RESET_ROW : at == KB_RESET_ROW ? 2 + kb_col * KB_COL + KB_COL - 1 : at - 1;
 }
 
 static void draw_saves(void) {
@@ -1192,6 +1277,7 @@ static void draw_screen(void) {
     case S_VIDEO: draw_video(); break;
     case S_HUD: draw_hud(); break;
     case S_CONTROLS: draw_controls(); break;
+    case S_KEYBOARD: draw_keyboard(); break;
     case S_SAVES: draw_saves(); break;
     case S_BACKUPS: draw_backups(); break;
     case S_BACKUP_CONFIRM: draw_backups();
@@ -1820,6 +1906,7 @@ static void leave_edit(int home_id) {
     int back_sel = home_index(home_id);
     if (screen == S_HUD && dup_hud(&c, NULL)) return;
     if (screen == S_CONTROLS && dup_actions(&c, NULL)) return;
+    if (screen == S_KEYBOARD && dup_keys(&c, NULL)) return;
     cfg_save(&c);
     go(S_HOME, back_sel, -1, 92 + back_sel * home_step() + 14);
 }
@@ -1832,6 +1919,7 @@ static void home_enter(void) {
     case HI_VIDEO: go(S_VIDEO, 0, 1, fy); return;
     case HI_HUD: go(S_HUD, 0, 1, fy); return;
     case HI_CONTROLS: go(S_CONTROLS, 0, 1, fy); return;
+    case HI_KEYBOARD: kb_note[0] = 0; kb_col = 0; go(S_KEYBOARD, 0, 1, fy); return;
     case HI_SAVES: go(S_SAVES, 0, 1, fy); return;
     case HI_LED:
         if (led_state(&c) == LED_NONE) {
@@ -1848,6 +1936,7 @@ static void on_press(int code) {
     int d = code == K_LEFT ? -1 : code == K_RIGHT ? 1 : 0;
     int ok = code == btn_ok(), back = code == btn_back();
     int is_start = code == btn_start(), is_select = code == btn_select();
+    if (code == K_KEY && !(screen == S_KEYBOARD && capture)) return; /* a key's name only matters while one is awaited */
     if (screen == S_SPLASH) { go(S_HOME, 0, 1, H / 2); return; }
     if (screen == S_LOADING) { load_press(code); return; }
 #ifdef DW3_TARGET_PC
@@ -1911,6 +2000,22 @@ static void on_press(int code) {
             capture = 0;
             return;
         }
+        return;
+    }
+    if (screen == S_KEYBOARD && capture) {
+        /* The keyboard sends K_KEY now (plat_key_capture): any key but ESC is the row's; a pad's UP, DOWN or back
+         * cancels. A key the game keeps is refused. */
+        if (code == K_KEY) {
+            capture = 0;
+            if (!strcasecmp(plat_key_name, "Escape")) return;
+            if (key_reserved(plat_key_name)) {
+                snprintf(kb_note, sizeof(kb_note), "%s", "TAB, P AND F11 ARE THE GAME'S (TURBO, PAUSE, FULLSCREEN)");
+                return;
+            }
+            cfg_set_key(&c, sel - 2, plat_key_name);
+            return;
+        }
+        if (code == K_UP || code == K_DOWN || back) capture = 0;
         return;
     }
     int n = 0;
@@ -2035,6 +2140,20 @@ static void on_press(int code) {
             for (; i < 3; i++) if (cyc[i] == cur) break;
             cfg_set_layout(&c, cyc[(i + s + 3) % 3]);
         } else if (sel > 0 && is_start) capture = 1;
+        break;
+    case S_KEYBOARD:
+        if (ok || d || back || code == K_UP || code == K_DOWN) kb_note[0] = 0;
+        if (back) { leave_edit(HI_KEYBOARD); break; }
+        if (code == K_UP || code == K_DOWN) { sel = kb_move(sel, code == K_DOWN ? 1 : -1); break; }
+        if (sel == 0 && (ok || d)) c.kb_hints = !c.kb_hints;
+        else if (sel == 1 && (ok || d)) c.hide_cursor = !c.hide_cursor;
+        else if (sel == KB_RESET_ROW && ok) {
+            cfg_reset_keys(&c);
+            snprintf(kb_note, sizeof(kb_note), "%s", "EVERY KEY IS BACK TO ITS DEFAULT");
+        } else if (sel >= 2 && sel < KB_RESET_ROW) {
+            if (ok) capture = 1;
+            else if (d) { sel = 2 + (sel - 2 + KB_COL) % KB_COUNT; kb_col = (sel - 2) / KB_COL; }
+        }
         break;
     case S_SAVES:
         if (is_start) start_game();
@@ -2510,6 +2629,226 @@ static int self_test(const char *root) {
     cfg_load(&b);
     check(!memcmp(&a, &b, sizeof(a)), "settings: read back as written");
     check(!strcmp(disc_path, p), "settings: the disc read back");
+    {
+        /* The KEYBOARD screen's files: keys.map, settings.json's input.keyboard and video.hide_cursor, tui.state. */
+        char kp[1400], sp[1400], tp[1400];
+        char *t;
+        Cfg k, r;
+        snprintf(kp, sizeof(kp), "%s/keys.map", game_dir);
+        snprintf(sp, sizeof(sp), "%s/settings.json", game_dir);
+        snprintf(tp, sizeof(tp), "%s/tui.state", game_dir);
+        cfg_defaults(&k);
+        int def_ok = !k.kb_hints && !k.hide_cursor && !kb_changed(&k) && !dup_keys(&k, NULL);
+        static const char *const rt[KB_COUNT] = {"Up", "Down", "Left", "Right", "X", "C", "S", "Z", "Q", "E", "1", "3",
+                                                 "Return", "Right Shift"}; /* psxstack runtime/input.c input_map_defaults */
+        for (int i = 0; i < KB_COUNT; i++) def_ok &= !strcmp(k.keys[i], rt[i]);
+        check(def_ok, "keyboard: the defaults are the runtime's keys, controller hints, the cursor shown");
+        cfg_save(&k);
+        t = read_text(kp);
+        check(t && !strcmp(t, "# keys-map\nhints controller\nup Up\ndown Down\nleft Left\nright Right\ncross X\ncircle C\n"
+                              "triangle S\nsquare Z\nl1 Q\nr1 E\nl2 1\nr2 3\nstart Return\nselect Right Shift\n"),
+              "keyboard: keys.map written on every save, every button and the hints");
+        free(t);
+        t = read_text(sp);
+        check(t && !strstr(t, "\"keyboard\"") && !strstr(t, "hide_cursor") && strstr(t, "\"input\": { \"gamepad\": {"),
+              "keyboard: settings.json has no input.keyboard nor hide_cursor on the defaults");
+        free(t);
+
+        /* a rebind, names with spaces, the hints and the cursor */
+        cfg_set_key(&k, KB_CROSS, "Space");
+        cfg_set_key(&k, KB_L2, "Right Ctrl");
+        k.kb_hints = 1;
+        k.hide_cursor = 1;
+        cfg_save(&k);
+        cfg_load(&r);
+        check(!memcmp(&k, &r, sizeof(k)), "keyboard: a rebind, the hints and the cursor read back as written");
+        t = read_text(kp);
+        check(t && strstr(t, "\nhints keyboard\n") && strstr(t, "\ncross Space\n") && strstr(t, "\nl2 Right Ctrl\n") &&
+                  strstr(t, "\nstart Return\n"),
+              "keyboard: keys.map has the hints and the new keys, spaces kept");
+        free(t);
+        t = read_text(sp);
+        check(t && strstr(t, ", \"keyboard\": { \"cross\": \"Space\", \"l2\": \"Right Ctrl\" } }") &&
+                  strstr(t, "\"hide_cursor\": true,") && strstr(t, "\"input\": { \"gamepad\": { \"cross\": \"south\""),
+              "keyboard: settings.json names only the changed keys, and hides the cursor");
+        free(t);
+        k.hide_cursor = 0;
+        cfg_save(&k);
+        t = read_text(sp);
+        check(t && !strstr(t, "hide_cursor"), "keyboard: HIDE CURSOR off leaves hide_cursor out of settings.json");
+        free(t);
+        t = read_text(tp);
+        check(t && strstr(t, "\nhide_cursor=0\n") && strstr(t, "\nkb_hints=1\n") && strstr(t, "\nkey_l2=Right Ctrl\n"),
+              "keyboard: tui.state keeps the three settings");
+        free(t);
+
+        /* without keys.map: tui.state's copy; a tui.state from before the KEYBOARD screen: the defaults */
+        snprintf(q, sizeof(q), "%s.selftest", kp);
+        rename(kp, q);
+        cfg_load(&r);
+        check(!memcmp(&k, &r, sizeof(k)), "keyboard: without keys.map, tui.state's keys");
+        write_text(tp, "schema=2\nhz=50\nbm_fight=south\n");
+        cfg_load(&r);
+        check(r.hz == 50 && !kb_changed(&r) && !r.kb_hints && !r.hide_cursor,
+              "keyboard: an older tui.state and no keys.map load the default keys, hints and cursor");
+        rename(q, kp);
+        cfg_load(&r);
+        check(!strcmp(r.keys[KB_CROSS], "Space") && r.kb_hints, "keyboard: keys.map over an older tui.state");
+
+        /* a keys.map edited by hand: garbled lines skipped, a button alone bound to nothing, unknown names kept */
+        write_text(kp, "# keys-map\n\n   \nhints sideways\nbogus Z\ncrossX\ntriangle    Left Alt  \r\nsquare\tKeypad 5\n"
+                       "circle\nr1 Hyper Key 9\nhints keyboard\n");
+        cfg_load(&r);
+        check(!strcmp(r.keys[KB_TRIANGLE], "Left Alt") && !strcmp(r.keys[KB_SQUARE], "Keypad 5") && !r.keys[KB_CIRCLE][0] &&
+                  !strcmp(r.keys[KB_R1], "Hyper Key 9") && !strcmp(r.keys[KB_CROSS], "X") && !strcmp(r.keys[KB_UP], "Up") &&
+                  r.kb_hints == 1,
+              "keyboard: a hand-edited keys.map: bad lines skipped, a bare button unbound, an unknown name kept");
+        cfg_save(&r);
+        t = read_text(kp);
+        check(t && strstr(t, "\ncircle\n") && strstr(t, "\nr1 Hyper Key 9\n"), "keyboard: ... and written back as read");
+        free(t);
+        t = read_text(sp);
+        check(t && strstr(t, "\"circle\": \"\"") && strstr(t, "\"r1\": \"Hyper Key 9\""),
+              "keyboard: an unbound button is an empty name in settings.json");
+        free(t);
+        snprintf(q, sizeof(q), "%s.selftest", kp);
+        rename(kp, q);
+        write_text(tp, "schema=2\n");
+        cfg_load(&r);
+        check(!kb_changed(&r) && !r.kb_hints, "keyboard: no keys.map, no keys in tui.state: the defaults");
+        remove(q);
+
+        /* all fourteen changed, odd names escaped for JSON */
+        static const char *const all[KB_COUNT] = {"Keypad 8", "Keypad 2", "Keypad 4", "Keypad 6", "Space", "Left Ctrl",
+                                                  "\\", "'", "Left Shift", "Left Alt", "Home", "End", "Page Up", "Page Down"};
+        for (int i = 0; i < KB_COUNT; i++) cfg_set_key(&k, i, all[i]);
+        cfg_save(&k);
+        cfg_load(&r);
+        t = read_text(sp);
+        check(kb_changed(&k) == KB_COUNT && !dup_keys(&k, NULL) && !memcmp(&k, &r, sizeof(k)) && t &&
+                  strstr(t, "\"triangle\": \"\\\\\"") && strstr(t, "\"select\": \"Page Down\" }"),
+              "keyboard: all fourteen keys changed: read back, every one in settings.json");
+        free(t);
+
+        /* the screen: rebind, refuse a key on two rows, cancel, reset, leave */
+        Cfg keep = c;
+        c = k;
+        c.kb_hints = c.hide_cursor = 0;
+        cfg_reset_keys(&c);
+        build_home_list();
+        screen = S_KEYBOARD;
+        sel = 0;
+        capture = 0;
+        kb_col = 0;
+        int nav = 1;
+        static const int downs[] = {1, 2, 3, 4, 5, 6, 7, 8, KB_RESET_ROW, 0};
+        for (size_t i = 0; i < sizeof(downs) / sizeof(downs[0]); i++) { on_press(K_DOWN); nav &= sel == downs[i]; }
+        on_press(K_UP);
+        nav &= sel == KB_RESET_ROW;
+        on_press(K_UP);
+        nav &= sel == 2 + KB_COL - 1;
+        on_press(K_RIGHT);
+        nav &= sel == 2 + 2 * KB_COL - 1;
+        on_press(K_DOWN);
+        on_press(K_UP);
+        nav &= sel == 2 + 2 * KB_COL - 1;
+        check(nav, "keyboard screen: UP and DOWN go down each column to RESET KEYS, LEFT and RIGHT cross the columns");
+        sel = 2 + KB_CIRCLE;
+        on_press(btn_ok());
+        snprintf(plat_key_name, sizeof(plat_key_name), "Right Alt");
+        on_press(K_KEY);
+        check(!capture && !strcmp(c.keys[KB_CIRCLE], "Right Alt"), "keyboard screen: CONFIRM, then a key, rebinds the row");
+        on_press(btn_ok());
+        snprintf(plat_key_name, sizeof(plat_key_name), "Escape");
+        on_press(K_KEY);
+        int ok1 = !capture && !strcmp(c.keys[KB_CIRCLE], "Right Alt");
+        on_press(btn_ok());
+        on_press(K_DOWN);
+        check(ok1 && !capture && sel == 2 + KB_CIRCLE && !strcmp(c.keys[KB_CIRCLE], "Right Alt"),
+              "keyboard screen: ESC or the pad's DOWN cancels, the key stays");
+        on_press(btn_ok());
+        snprintf(plat_key_name, sizeof(plat_key_name), "Tab");
+        on_press(K_KEY);
+        check(!strcmp(c.keys[KB_CIRCLE], "Right Alt") && kb_note[0], "keyboard screen: TAB (turbo) is refused, with a note");
+        on_press(btn_ok());
+        snprintf(plat_key_name, sizeof(plat_key_name), "x");
+        on_press(K_KEY);
+        unsigned dm = 0;
+        on_press(btn_back());
+        check(dup_keys(&c, &dm) == 2 && dm == (1u << KB_CROSS | 1u << KB_CIRCLE) && screen == S_KEYBOARD,
+              "keyboard screen: the same key on two rows (any case) is red, and BACK will not leave");
+        snprintf(q, sizeof(q), "%s/screens", root);
+        mkdir(q, 0755);
+        const char *shot_dir = plat_shot_dir;
+        plat_shot_dir = q;
+        draw_screen();
+        plat_shot("keyboard_dup");
+        c.lang = 3; /* German: the prompt does not fit beside BESTÄTIGEN */
+        ui_set_lang(c.lang);
+        sel = 2 + KB_CROSS;
+        capture = 1;
+        draw_screen();
+        plat_shot("keyboard_capture_l3");
+        capture = 0;
+        c.lang = k.lang;
+        ui_set_lang(c.lang);
+        plat_shot_dir = shot_dir;
+        cfg_set_key(&c, KB_CIRCLE, "Backspace");
+        check(dup_keys(&c, NULL) == 2, "keyboard screen: Backspace stays SELECT's while SELECT keeps Right Shift");
+        cfg_set_key(&c, KB_SELECT, "Right Ctrl");
+        check(!dup_keys(&c, NULL), "keyboard screen: ... and is free once SELECT has another key");
+        cfg_set_key(&c, KB_SELECT, "Right Shift");
+        cfg_set_key(&c, KB_CIRCLE, "C");
+        cfg_set_key(&c, KB_SQUARE, "Z");
+        cfg_set_key(&c, KB_R1, "W");
+        cfg_set_key(&c, KB_R2, "R");
+        check(!dup_keys(&c, NULL), "keyboard screen: two keys with the same first letter are fine");
+        cfg_set_key(&c, KB_CROSS, "C");
+        sel = KB_RESET_ROW;
+        on_press(btn_ok());
+        check(!kb_changed(&c) && !dup_keys(&c, NULL) && kb_note[0], "keyboard screen: RESET KEYS puts every key back");
+        sel = 0;
+        on_press(btn_ok());
+        on_press(K_DOWN);
+        on_press(K_RIGHT);
+        on_press(btn_back());
+        cfg_load(&r);
+        check(screen == S_HOME && r.kb_hints && r.hide_cursor && !kb_changed(&r),
+              "keyboard screen: BACK saves the hints, the cursor and the reset keys");
+        /* the words fit: every label and value in its column, the notes in the panel, every language */
+        int fits = 1;
+        char worst[160] = "";
+        static const char *const notes[] = {
+            "What the game's button hints show: BUTTON GLYPHS (CONTROLS) or your keys.",
+            "Hides the mouse cursor while the game is fullscreen.", "Choose a row, then press its new key.",
+            "Every key back to the game's defaults.", "Press the new key. ESC cancels.",
+            "TAB, P AND F11 ARE THE GAME'S (TURBO, PAUSE, FULLSCREEN)", "EVERY KEY IS BACK TO ITS DEFAULT"};
+        for (int lang = 0; lang < 6; lang++) {
+            ui_set_lang(lang);
+            for (size_t i = 0; i < sizeof(notes) / sizeof(notes[0]); i++)
+                if (text_w(notes[i], 15) > W - 88) { fits = 0; snprintf(worst, sizeof(worst), ": l%d %.60s", lang, notes[i]); }
+            if (text_w("SAME KEY ON TWO ROWS - FIX IT BEFORE LEAVING", 16) > W - 112) { fits = 0; snprintf(worst, sizeof(worst), ": l%d dup", lang); }
+            if (text_w("HIDE CURSOR", 17) + text_w("CONTROLLER", 17) > W - 128 || text_w("HINTS", 17) + text_w("KEYBOARD", 17) > W - 128) {
+                fits = 0;
+                snprintf(worst, sizeof(worst), ": l%d hints", lang);
+            }
+            for (int i = 0; i < KB_COUNT; i++)
+                if (lang == 0 && !kb_prompt_fits(i)) {
+                    fits = 0;
+                    snprintf(worst, sizeof(worst), ": the prompt beside %s", kb_label[i]);
+                }
+        }
+        ui_set_lang(c.lang);
+        snprintf(what, sizeof(what), "keyboard screen: its words fit in every language%s", worst);
+        check(fits, what);
+        c = keep;
+        screen = S_HOME;
+        sel = 0;
+        kb_note[0] = 0;
+        cur_screen = -1; /* no glide left over for the screens drawn below */
+        cur_y = -1.0f;
+        cfg_save(&a); /* the files as the rest of the self-test expects them */
+    }
     {
         /* SEND LOGS's zip: a crash report beside the settings and one in crashes/ (where the game writes when
          * RecompLauncher started it) both go in. The zip is stored, so the names are in its bytes. */
@@ -3206,6 +3545,7 @@ int main(int argc, char **argv) {
         int cursor_moving = ty >= 0 && cur_screen == screen && (cur_y - ty > 0.5f || ty - cur_y > 0.5f);
         int animating = trans_active || cursor_moving || screen == S_SPLASH || screen == S_LOADING || screen == S_UPDATING || screen == S_CONFLICT_CONFIRM;
         Ev ev = {0};
+        plat_key_capture(capture && screen == S_KEYBOARD);
         int r = plat_poll(&ev, animating ? 16 : 33);
         if (r < 0) break;
         if (r > 0 && ev.code) {
