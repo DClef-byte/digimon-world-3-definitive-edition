@@ -5188,7 +5188,7 @@ typedef struct FightstgBattleMenu {
     s16 word_size[FIGHTSTG_BMENU_ACTIONS]; /* 8.8 of the callouts' 16-pixel letters */
     s16 plate_x[FIGHTSTG_BMENU_ACTIONS]; /* from x: the plate behind chip and word */
     s16 plate_w[FIGHTSTG_BMENU_ACTIONS];
-    s32 tag_free; /* the Tag tab shows the free swap's picture (an enemy is open and the window's swap is unspent) */
+    s32 tag_free; /* the Tag tab blinks: the free swap (an enemy is open and the window's swap is unspent) */
     s32 tempt;    /* a full gauge at a critical moment: the Blast tab turns bright and shakes (def_blast_tempt) */
     s32 notice;   /* the refusal's box is open (above the menu) */
     u8 spot[FIGHTSTG_BMENU_ACTIONS]; /* where each action is drawn (fightstg_bmenu_place's index) */
@@ -5271,9 +5271,6 @@ static const char *fightstg_bmenu_word(s32 action) {
 
     return action >= 0 && action < FIGHTSTG_BMENU_ACTIONS ? words[action] : "BLAST";
 }
-
-/* Tag's picture while the swap is free (the enemy is open): the red disc after the word. */
-static const u8 fightstg_bmenu_tag_free_glyph[3] = { 1, 0x2F, 0 };
 
 /* The chip of an action: what is printed on the button at its place (`buf`: 4 bytes, the sheet's and the INFO tab's
  * size; a letter, a symbol or L1..R2 fit). */
@@ -5546,7 +5543,7 @@ static s32 fightstg_battle_menu_gauge(void) {
 static void fightstg_battle_menu_show(FightstgBattleMenu *obj, FightstgBattleMenuData *data, s32 i, s32 dx, s32 dy,
                                       s32 glow) {
     static const u8 white[3] = { 236, 242, 255 }, warm[3] = { 255, 214, 120 }, grey[3] = { 112, 116, 130 },
-                    cyan[3] = { 170, 240, 255 }, green[3] = { 150, 255, 170 },
+                    cyan[3] = { 170, 240, 255 },
                     shadow[3] = { 6, 10, 34 };
     GfxLayer *layer = gfx_module.funcs.get_layer(0x1005);
     s32 x = obj->x[i] + dx - port_video_widescreen_pad() * FIGHTSTG_BMENU_WIDE_SHIFT / 100;
@@ -5562,17 +5559,19 @@ static void fightstg_battle_menu_show(FightstgBattleMenu *obj, FightstgBattleMen
     /* lit: full AND spendable. A full gauge the battle refuses (no TP, a status, a purification) keeps the charging
      * blue and only turns its word white: the amber and the buzz mean "you can spend it now" */
     s32 lit = full && !obj->grey[i];
+    /* Tag's free swap (Baton Pass) says so the way a ready Blast does: the tab blinks between the same two looks, and
+     * no extra glyph is drawn after the word (the red disc was a face symbol that message.c turned into a pad letter) */
+    s32 swap = i == FIGHTSTG_BMENU_TAG && obj->tag_free && !obj->grey[i];
     /* the full tab alternates between its two looks: the dark amber with the word white, then the pale
      * straw with the word dark, so the word keeps its contrast on whichever fill is showing */
     s32 blink = (obj->age / FIGHTSTG_BMENU_BLINK) % 2;
     const u8 *rgb = glow == 4                                       ? shadow
-                    : lit                                           ? (blink ? shadow : white)
+                    : lit || swap                                   ? (blink ? shadow : white)
                     : full                                          ? white
                     : glow == 2 && i == obj->refused                 ? white
                     : dim                                           ? grey
                     : i == FIGHTSTG_BMENU_FIGHT                     ? warm
                     : i == FIGHTSTG_BMENU_BLAST                     ? cyan
-                    : i == FIGHTSTG_BMENU_TAG && obj->tag_free      ? green
                                                                     : white;
     const u8 *tint = fightstg_bmenu_tints[obj->tint[i]];
     const char *word = fightstg_bmenu_word(i);
@@ -5582,9 +5581,6 @@ static void fightstg_battle_menu_show(FightstgBattleMenu *obj, FightstgBattleMen
     def_poly_text(layer, 0, x + obj->word_x[i], wy, size, word, rgb);
     def_poly_text(layer, 0, x + obj->word_x[i] + 1, wy + 1, size, word, glow == 4 ? white : shadow);
     data->icons[i]->set_pos(data->icons[i], x + (obj->chip_w[i] - obj->sym_w[i]) / 2, y + 1);
-    if (data->labels[i] != NULL) { /* Tag's free swap: the red disc after the word */
-        data->labels[i]->set_pos(data->labels[i], x + obj->word_x[i] + obj->word_w[i] + 3, y);
-    }
     /* the chip: opaque, dark, outlined in the button's colour (one quad on another) */
     fightstg_battle_menu_plate(x + 1, y + 1, obj->chip_w[i] - 2, h - 2, 0, -1, dim ? 26 : 16, dim ? 26 : 18, dim ? 30 : 30);
     if (dim) {
@@ -5622,6 +5618,11 @@ static void fightstg_battle_menu_show(FightstgBattleMenu *obj, FightstgBattleMen
                                        lit ? (blink ? 250 : 230) : 80, lit ? (blink ? 225 : 160) : 230,
                                        lit ? (blink ? 160 : 40) : 255);
         }
+    }
+    if (swap) { /* the Blast's ready look on Tag's tab, under the word and the chip like the gauge's fill. Only the plate
+                 * buzzes: the word and the chip stay put, so they read while it moves */
+        fightstg_battle_menu_plate(x + obj->plate_x[i] + ((obj->age & 1) ? 1 : -1), y - 1, obj->plate_w[i], h + 2, FIGHTSTG_BMENU_SKEW, 0,
+                                   blink ? 250 : 230, blink ? 225 : 160, blink ? 160 : 40);
     }
     /* the dark plate: darkens the arena so the word reads over any stage */
     /* Three weights by PLACE, not by action: the bottom and left arms carry the diamond's own
@@ -6532,11 +6533,8 @@ void fightstg_battle_menu_update(FightstgBattleMenu *obj, FightstgBattleMenuData
                 obj->refused = -1;
             }
         }
-        if (obj->tag_free != def_swap_free()) { /* the free swap came or went: Tag's word and disc follow */
+        if (obj->tag_free != def_swap_free()) { /* the free swap came or went: Tag's tab starts or stops blinking */
             obj->tag_free = def_swap_free();
-            data->labels[FIGHTSTG_BMENU_TAG]->set_text(data->labels[FIGHTSTG_BMENU_TAG],
-                                                       (u8 *)(obj->tag_free ? fightstg_bmenu_tag_free_glyph
-                                                                            : fightstg_inspect_empty), -1);
         }
         x = fightstg_sheet_action(); /* the sheet's tab follows this menu's: the slide-in, a remap, widescreen */
         if (x >= 0) {
