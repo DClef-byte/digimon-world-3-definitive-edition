@@ -142,20 +142,16 @@ static int btn_select(void);
 static void glyph(int code, char *out) {
     int lay = cfg_layout(&c);
 #ifdef DW3_TARGET_PC
-    if (c.kb_hints) { /* the footer's keycaps are the launcher's own keys (plat.c key_code) */
-        const char *k = code == btn_ok() ? "Z" : code == btn_back() ? "X" : code == btn_start() ? "SPACE" :
-                        code == btn_select() ? "TAB" : NULL;
-        switch (code) {
-        case K_SOUTH: if (!k) k = "Z"; break;
-        case K_EAST: if (!k) k = "X"; break;
-        case K_WEST: if (!k) k = "S"; break;
-        case K_NORTH: if (!k) k = "A"; break;
-        case K_L1: if (!k) k = "Q"; break;
-        case K_R1: if (!k) k = "E"; break;
-        case K_L2: if (!k) k = "1"; break;
-        case K_R2: if (!k) k = "3"; break;
+    if (c.kb_hints) { /* the footer's keycaps are the keys the launcher answers to (plat_key_map), the game's own */
+        static const int by_code[] = {K_L1, K_R1, K_L2, K_R2, K_UP, K_DOWN, K_LEFT, K_RIGHT};
+        static const int by_key[] = {KB_L1, KB_R1, KB_L2, KB_R2, KB_UP, KB_DOWN, KB_LEFT, KB_RIGHT};
+        int k = code == btn_ok() ? KB_CROSS : code == btn_back() ? KB_CIRCLE : code == btn_start() ? KB_START :
+                code == btn_select() ? KB_SELECT : -1;
+
+        for (unsigned i = 0; k < 0 && i < sizeof(by_code) / sizeof(by_code[0]); i++) {
+            if (code == by_code[i]) k = by_key[i];
         }
-        if (k) { strcpy(out, k); return; }
+        if (k >= 0 && c.keys[k][0]) { snprintf(out, 16, "%s", c.keys[k]); return; }
     }
 #endif
     if (lay == LAYOUT_PS1) {
@@ -3569,6 +3565,16 @@ int main(int argc, char **argv) {
         int animating = trans_active || cursor_moving || screen == S_SPLASH || screen == S_LOADING || screen == S_UPDATING || screen == S_CONFLICT_CONFIRM;
         Ev ev = {0};
         plat_key_capture(capture && screen == S_KEYBOARD);
+        {
+            /* the launcher answers to the keys the player set for the game (the KEYBOARD page): its confirm is the
+             * CONFIRM key, its back the BACK key, PLAY the START key */
+            const char *const kn[] = {c.keys[KB_CROSS], c.keys[KB_CIRCLE], c.keys[KB_START], c.keys[KB_SELECT], c.keys[KB_UP],
+                                      c.keys[KB_DOWN], c.keys[KB_LEFT], c.keys[KB_RIGHT], c.keys[KB_L1], c.keys[KB_R1],
+                                      c.keys[KB_L2], c.keys[KB_R2]};
+            const int kc[] = {btn_ok(), btn_back(), btn_start(), btn_select(), K_UP, K_DOWN, K_LEFT, K_RIGHT, K_L1, K_R1,
+                              K_L2, K_R2};
+            plat_key_map(kn, kc, 12);
+        }
         int r = plat_poll(&ev, animating ? 16 : 33);
         if (r < 0) break;
         /* The pad's confirm and back follow the player's pad.map (the east button confirms on a Nintendo layout); the

@@ -30,6 +30,25 @@ extern int is_portmaster, is_android;
 static int kind_open = -1;
 const char *plat_shot_dir = ".";
 char plat_key_name[64];
+#define KMAP_MAX 16
+static struct { char name[64]; int code; } kmap[KMAP_MAX];
+static int kmap_n;
+
+void plat_key_map(const char *const *names, const int *codes, int n) {
+    kmap_n = 0;
+    for (int i = 0; i < n && kmap_n < KMAP_MAX; i++) {
+        if (!names[i][0]) continue;
+        snprintf(kmap[kmap_n].name, sizeof(kmap[kmap_n].name), "%s", names[i]);
+        kmap[kmap_n++].code = codes[i];
+    }
+}
+
+static int kmap_code(const char *name) {
+    for (int i = 0; i < kmap_n; i++) {
+        if (!strcmp(kmap[i].name, name)) return kmap[i].code;
+    }
+    return 0;
+}
 static int key_capture;
 void plat_key_capture(int on) { key_capture = on; }
 
@@ -349,16 +368,8 @@ static int sdl_open(void) {
 
 static int key_code(SDL_Keycode k) {
     switch (k) {
-    case SDLK_RETURN: case SDLK_z: return K_SOUTH;
-    case SDLK_x: case SDLK_BACKSPACE: case SDLK_ESCAPE: return K_EAST;
-    case SDLK_s: return K_WEST;
-    case SDLK_a: return K_NORTH;
-    case SDLK_q: return K_L1;
-    case SDLK_e: return K_R1;
-    case SDLK_1: return K_L2;
-    case SDLK_3: return K_R2;
-    case SDLK_TAB: return K_SELECT;
-    case SDLK_SPACE: return K_START;
+    case SDLK_RETURN: return K_SOUTH;
+    case SDLK_BACKSPACE: case SDLK_ESCAPE: return K_EAST;
     case SDLK_UP: return K_UP;
     case SDLK_DOWN: return K_DOWN;
     case SDLK_LEFT: return K_LEFT;
@@ -459,16 +470,8 @@ static int sdl_open(void) {
 
 static int key_code(SDL_Keycode k) {
     switch (k) {
-    case SDLK_RETURN: case SDLK_Z: return K_SOUTH;
-    case SDLK_X: case SDLK_BACKSPACE: case SDLK_ESCAPE: return K_EAST;
-    case SDLK_S: return K_WEST;
-    case SDLK_A: return K_NORTH;
-    case SDLK_Q: return K_L1;
-    case SDLK_E: return K_R1;
-    case SDLK_1: return K_L2;
-    case SDLK_3: return K_R2;
-    case SDLK_TAB: return K_SELECT;
-    case SDLK_SPACE: return K_START;
+    case SDLK_RETURN: return K_SOUTH;
+    case SDLK_BACKSPACE: case SDLK_ESCAPE: return K_EAST;
     case SDLK_UP: return K_UP;
     case SDLK_DOWN: return K_DOWN;
     case SDLK_LEFT: return K_LEFT;
@@ -846,6 +849,11 @@ int plat_poll(Ev *ev, int timeout_ms) {
                 return plat_key_name[0] != 0; /* a scancode without a name cannot be written down */
             }
             ev->key = 1;
+            if ((ev->code = kmap_code(SDL_GetScancodeName(e.key.keysym.scancode))) != 0) {
+                ev->key = 0; /* already the launcher's button: no further remap */
+                ev->down = e.type == SDL_KEYDOWN;
+                return 1;
+            }
             ev->code = key_code(e.key.keysym.sym);
             ev->down = e.type == SDL_KEYDOWN;
             return ev->code != 0;
@@ -932,6 +940,11 @@ int plat_poll(Ev *ev, int timeout_ms) {
                 return plat_key_name[0] != 0; /* a scancode without a name cannot be written down */
             }
             ev->key = 1;
+            if ((ev->code = kmap_code(SDL_GetScancodeName(e.key.scancode))) != 0) {
+                ev->key = 0; /* already the launcher's button: no further remap */
+                ev->down = e.type == SDL_EVENT_KEY_DOWN;
+                return 1;
+            }
             ev->code = is_android && e.key.key == SDLK_AC_BACK ? K_BACK : key_code(e.key.key);
             ev->down = e.type == SDL_EVENT_KEY_DOWN;
             return ev->code != 0;

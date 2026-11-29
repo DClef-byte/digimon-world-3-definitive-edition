@@ -30,6 +30,10 @@ void plat_key_capture(int on);
 /* A key name the game's runtime will accept (SDL_GetScancodeFromName knows it). Without SDL every name passes. */
 int plat_key_known(const char *name);
 extern char plat_key_name[64];
+/* The keyboard keys the launcher answers to, as the player set them on the KEYBOARD page (the game's keys: keys.map):
+ * names[i] (an SDL3 scancode name, "" for none) is the button codes[i]. Looked up before the fixed fallbacks (the arrows,
+ * Esc and Backspace for back, Enter for confirm), so a bound key wins. */
+void plat_key_map(const char *const *names, const int *codes, int n);
 void plat_shot(const char *name);              /* the canvas as <plat_shot_dir>/<name>.ppm */
 
 #define K_SOUTH 304

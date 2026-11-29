@@ -386,6 +386,9 @@ KEYS (every key back to the defaults; HINTS and HIDE CURSOR stay). The defaults 
 3 R2, Return start (and Keypad Enter), Right Shift select (and Backspace). As on CONTROLS, one key on two rows turns
 them red and BACK does not leave; the second keys count while their button keeps its default key. Tab (turbo), P
 (pause) and F11 (fullscreen) are the game's and are refused. TURBO stays on CONTROLS (Tab on the keyboard).
+The launcher itself answers to these keys: its confirm is the CONFIRM key, its back the BACK key, PLAY the START key, and the arrows,
+SELECT and the shoulders are the ones set here (Enter, Esc and Backspace also work as confirm and back while they are not bound to
+another button). With HINTS on KEYBOARD its footer names those keys.
 
 Every save writes `keys.map` beside `pad.map`, every button, the key as SDL3's `SDL_GetScancodeName` prints it (spaces
 included, to the end of the line):
