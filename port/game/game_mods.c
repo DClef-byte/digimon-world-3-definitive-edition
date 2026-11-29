@@ -890,6 +890,35 @@ s16 dw3_button_glyph(u8 code) {
     return (letter >= 'A' && letter <= 'Z') ? (s16)(0x0E + (letter - 'A')) : 0;
 }
 
+/* The label of the hint for a face button of the game's own numbering (12 triangle, 13 the confirm, 14 the cancel, 15
+ * square) in the screens that spell their hints in ASCII: pad.map's letter for it, the PS1 button's name when the layout
+ * gives none (the PS1 layout, or the icons off), the Xbox letter without a pad.map. The game's 13 and 14 are the cross and
+ * the circle of its own texts (the face buttons are rotated for the other languages, see dw3_pad_rot). */
+const char *port_face_label(int button) {
+    static const char *const ps1[16] = { [12] = "TR", [13] = "O", [14] = "X", [15] = "SQ" };
+    static const char *const xbox[16] = { [12] = "Y", [13] = "B", [14] = "A", [15] = "X" };
+    static char buf[4][2];
+    static int next;
+    int bit = button == 13 ? 14 : button == 14 ? 13 : button;
+    char letter;
+
+    if (bit < 12 || bit > 15) {
+        return "";
+    }
+    dw3_pad_load();
+    if (!dw3_pad.has_file) {
+        return dw3_feat_icons ? xbox[bit] : ps1[bit];
+    }
+    letter = dw3_feat_icons ? dw3_pad.letter[bit] : 0;
+    if (letter < 'A' || letter > 'Z') {
+        return ps1[bit];
+    }
+    next = (next + 1) % 4;
+    buf[next][0] = letter;
+    buf[next][1] = 0;
+    return buf[next];
+}
+
 /* Where a PS1 bit sits on the player's pad: the bit the runtime delivers for it (pad.map's middle column; the identity
  * when there is no pad.map). */
 int port_battle_menu_place(int bit) {

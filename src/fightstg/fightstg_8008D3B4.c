@@ -4018,6 +4018,20 @@ static void fightstg_p4_keys_hide(void) {
     }
 }
 
+/* `out` (4 bytes): the text of face button `bit`'s hint, its pad.map letter or its symbol. */
+static void fightstg_p4_key_text(u8 *out, int bit) {
+    s16 glyph = dw3_button_glyph(port_face_symbol_code(bit));
+
+    if (glyph != 0) {
+        out[0] = (u8)glyph;
+        out[1] = 0;
+    } else {
+        out[0] = 1;
+        out[1] = port_face_text_code(bit);
+        out[2] = 0;
+    }
+}
+
 static void fightstg_p4_keys_init_text(void) {
     FightstgHudData *d = fightstg_p4.hud_data;
     u8 cbuf[4], bbuf[4];
@@ -4025,27 +4039,12 @@ static void fightstg_p4_keys_init_text(void) {
     if (d == NULL || fightstg_p4.keys_inited) {
         return;
     }
-    if (dw3_feat_icons) {
-        /* the letter pad.map gives the confirm and cancel buttons (a Nintendo layout swaps them), A and B without one.
-         * In the game's own texts the confirm hint is the cross (bit 14) and the cancel one the circle (bit 13): the
-         * face buttons are rotated for the other languages, so the logical 13 and 14 are not those bits. */
-        s16 gc = dw3_button_glyph(port_face_symbol_code(14));
-        s16 gb = dw3_button_glyph(port_face_symbol_code(13));
-
-        cbuf[0] = (u8)(gc != 0 ? gc : 0x0E);
-        cbuf[1] = 0;
-        bbuf[0] = (u8)(gb != 0 ? gb : 0x0F);
-        bbuf[1] = 0;
-    } else {
-        u8 cc = port_face_text_code(13);
-        u8 bc = port_face_text_code(14);
-        cbuf[0] = 1;
-        cbuf[1] = cc != 0 ? cc : 0x32;
-        cbuf[2] = 0;
-        bbuf[0] = 1;
-        bbuf[1] = bc != 0 ? bc : 0x34;
-        bbuf[2] = 0;
-    }
+    /* The letter pad.map gives the confirm and cancel buttons (a Nintendo layout swaps them); with none (the PS1
+     * layout, or the icons off) the button's own symbol. In the game's own texts the confirm hint is the cross (bit
+     * 14) and the cancel one the circle (bit 13): the face buttons are rotated for the other languages, so the logical
+     * 13 and 14 are not those bits. */
+    fightstg_p4_key_text(cbuf, 14);
+    fightstg_p4_key_text(bbuf, 13);
     if (d->p4_confirm_key != NULL) {
         d->p4_confirm_key->set_palette(d->p4_confirm_key, 0);
         d->p4_confirm_key->set_text(d->p4_confirm_key, cbuf, -1);

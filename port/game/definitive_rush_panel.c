@@ -435,32 +435,31 @@ void def_rush_panel_frame(void) {
     rp_box(layer, x, y, cur_w, cur_h, RP_RULE_Y);
 }
 
+/* `out` (4 bytes): the text of face button `bit`'s hint, its pad.map letter or its symbol. */
+static void ra_key_text(unsigned char *out, int bit) {
+    s16 glyph = dw3_button_glyph(port_face_symbol_code(bit));
+
+    if (glyph != 0) {
+        out[0] = (u8)glyph;
+        out[1] = 0;
+    } else {
+        out[0] = 1;
+        out[1] = port_face_text_code(bit);
+        out[2] = 0;
+    }
+}
+
 /* The question's answers split into separate windows so the green Confirm badge pulses independently while the rest
  * stays rock-steady for instant reading. */
 static void ra_keys_open(void) {
     s32 dummy;
 
-    if (dw3_feat_icons) {
-        /* the letter pad.map gives the answers' buttons (a Nintendo layout swaps them), A and B without one. In the
-         * game's own texts the confirm hint is the cross (bit 14) and the cancel one the circle (bit 13): the face
-         * buttons are rotated for the other languages, so the logical 13 and 14 are not those bits. */
-        s16 gy = dw3_button_glyph(port_face_symbol_code(14));
-        s16 gn = dw3_button_glyph(port_face_symbol_code(13));
-
-        rush_panel.sym_yes[0] = (u8)(gy != 0 ? gy : 0x0E);
-        rush_panel.sym_yes[1] = 0;
-        rush_panel.sym_no[0] = (u8)(gn != 0 ? gn : 0x0F);
-        rush_panel.sym_no[1] = 0;
-    } else {
-        u8 cy = port_face_text_code(pad_state.get_button_map(0, 13));
-        u8 cn = port_face_text_code(pad_state.get_button_map(0, 14));
-        rush_panel.sym_yes[0] = 1;
-        rush_panel.sym_yes[1] = cy != 0 ? cy : 0x32;
-        rush_panel.sym_yes[2] = 0;
-        rush_panel.sym_no[0] = 1;
-        rush_panel.sym_no[1] = cn != 0 ? cn : 0x34;
-        rush_panel.sym_no[2] = 0;
-    }
+    /* The letter pad.map gives the answers' buttons (a Nintendo layout swaps them); with none (the PS1 layout, or the
+     * icons off) the button's own symbol. In the game's own texts the confirm hint is the cross (bit 14) and the cancel
+     * one the circle (bit 13): the face buttons are rotated for the other languages, so the logical 13 and 14 are not
+     * those bits. */
+    ra_key_text(rush_panel.sym_yes, 14);
+    ra_key_text(rush_panel.sym_no, 13);
     rush_panel.key_yes = rp_window(rush_panel.sym_yes, RP_PAL_TEXT, &dummy);
     rush_panel.key_no = rp_window(rush_panel.sym_no, RP_PAL_TEXT, &dummy);
     rush_panel.lbl_yes = rp_window(def_str_RushAskYes, RP_PAL_TEXT, &rush_panel.lbl_yes_w);

@@ -708,7 +708,7 @@ static void bs_draw_chrome(BestiaryStage *obj) {
     }
 
     /* Bottom-right red [B] BACK sticker */
-    bs_draw_mini_glyph(ot_ui0, 260, 225, 'B', 255, 248, 248);
+    bs_draw_mini_glyph(ot_ui0, 260, 225, port_face_label(14)[0], 255, 248, 248); /* the cancel's letter, O on the PS1 layout */
     bs_draw_mini_str(ot_ui0, 272, 225, "BACK", 240, 248, 255);
     bs_slant(ot_ui1, 255, 221, 14, 13, -2, -1, 216, 40, 68);
     bs_slant(ot_ui1, 254, 220, 16, 15, -2, -1, 255, 240, 244);
