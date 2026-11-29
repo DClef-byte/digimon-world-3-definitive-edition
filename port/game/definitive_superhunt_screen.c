@@ -1094,7 +1094,10 @@ static void compass_draw(void) {
     }
     layer = gfx_module.funcs.get_layer(SH_CMP_LAYER);
     word = words[def_lang() < 6 ? def_lang() : 0][t];
-    w = def_poly_text_width(SH_CMP_SIZE, word) + 12;
+    /* On the target's map the exact proximity (0..100%) takes the temperature panel's place: it says the same thing
+     * with more precision, and two big panels on the field were one too many. */
+    p = def_super_proximity(map, player->pixel_pos.x, player->pixel_pos.y);
+    w = p >= 0 ? SH_CMP_W : def_poly_text_width(SH_CMP_SIZE, word) + 12;
     if (w < SH_CMP_W) {
         w = SH_CMP_W;
     }
@@ -1103,26 +1106,24 @@ static void compass_draw(void) {
      * banner and the top-right the field's bubble buffer, so the left it stays. */
     x0 = SH_CMP_X;
     y0 = SH_CMP_AREA_Y;
-    /* what is queued first is drawn last: the word, the segments, then the panel under them */
-    def_poly_text(layer, 0, x0 + 6, y0 + 4, SH_CMP_SIZE, word, rgb[t]);
-    def_poly_text(layer, 0, x0 + 7, y0 + 5, SH_CMP_SIZE, word, edge);
-    for (i = 1; i < DEF_TEMP_COUNT; i++) {
-        s32 x = x0 + 6 + (i - 1) * 16;
+    if (p < 0) {
+        /* what is queued first is drawn last: the word, the segments, then the panel under them */
+        def_poly_text(layer, 0, x0 + 6, y0 + 4, SH_CMP_SIZE, word, rgb[t]);
+        def_poly_text(layer, 0, x0 + 7, y0 + 5, SH_CMP_SIZE, word, edge);
+        for (i = 1; i < DEF_TEMP_COUNT; i++) {
+            s32 x = x0 + 6 + (i - 1) * 16;
 
-        if (i <= t) {
-            cmp_quad(layer, x, y0 + 19, 14, 6, -1, rgb[i][0], rgb[i][1], rgb[i][2]);
-        } else {
-            cmp_quad(layer, x, y0 + 19, 14, 6, -1, 30, 34, 60);
+            if (i <= t) {
+                cmp_quad(layer, x, y0 + 19, 14, 6, -1, rgb[i][0], rgb[i][1], rgb[i][2]);
+            } else {
+                cmp_quad(layer, x, y0 + 19, 14, 6, -1, 30, 34, 60);
+            }
         }
-    }
-    cmp_quad(layer, x0, y0, w, 1, 1, 214, 160, 80);
-    cmp_quad(layer, x0, y0 + SH_CMP_H - 1, w, 1, 1, 214, 160, 80);
-    cmp_quad(layer, x0, y0, w, SH_CMP_H, 2, 60, 40, 20);
-
-    /* Second high-precision thermometer on the target's map: shows exact proximity 0..100% to the spawn point. */
-    p = def_super_proximity(map, player->pixel_pos.x, player->pixel_pos.y);
-    if (p >= 0) {
-        s32 y2 = y0 + SH_CMP_H + 2;
+        cmp_quad(layer, x0, y0, w, 1, 1, 214, 160, 80);
+        cmp_quad(layer, x0, y0 + SH_CMP_H - 1, w, 1, 1, 214, 160, 80);
+        cmp_quad(layer, x0, y0, w, SH_CMP_H, 2, 60, 40, 20);
+    } else {
+        s32 y2 = y0;
         s32 h2 = 30;
         s32 bar_w = p * 79 / 100;
         const char *pfx = def_pick("POS ", "ALVO ", "CIBLE ", "ZIEL ", "META ", "META ");
