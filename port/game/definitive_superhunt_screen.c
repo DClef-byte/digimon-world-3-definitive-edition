@@ -94,6 +94,7 @@ extern void *fieldstg_dialog_create_talk(FieldstgActor *actor, s32 message);
 #define SH_CMP_LAYER 0x1004 /* the Rush's layer, over the field's sprites */
 #define SH_CMP_X 8
 #define SH_CMP_Y 8
+#define SH_CMP_AREA_Y 48 /* under the area name's panel */
 #define SH_CMP_W 92
 #define SH_CMP_H 30
 #define SH_CMP_SIZE 160     /* 8.8 of the callouts' 16-pixel letters: 10 pixels */
@@ -1077,7 +1078,7 @@ static void compass_draw(void) {
     GfxLayer *layer;
     const char *word;
     char prox_text[16];
-    int map, t, p, i, w, lit, x0;
+    int map, t, p, i, w, lit, x0, y0;
 
     if (def_super_active() < 0 || fieldstg_stage.menu_open || fieldstg_stage.title_shown || dw3_velvet_in_room()) {
         return;
@@ -1097,31 +1098,31 @@ static void compass_draw(void) {
     if (w < SH_CMP_W) {
         w = SH_CMP_W;
     }
-    /* the top-right corner: the top-left is where the game announces the area's name, and the top-centre is the new
-     * objective's banner (it ends at x 220 of the 4:3 picture, where a compass anchored there would begin). The field
-     * has nothing at the picture's right edge, which in widescreen is port_field_wide columns past the 4:3's. The
-     * panel's width follows the word, so it is anchored by its right edge. */
-    x0 = 320 + port_field_wide - w - SH_CMP_X;
+    /* the top-left, where the compass always was, but under the panel in which the game announces the area's name (it
+     * is about 43 pixels tall from y 5: the compass used to be drawn over it). The top-centre is the objective's
+     * banner and the top-right the field's bubble buffer, so the left it stays. */
+    x0 = SH_CMP_X;
+    y0 = SH_CMP_AREA_Y;
     /* what is queued first is drawn last: the word, the segments, then the panel under them */
-    def_poly_text(layer, 0, x0 + 6, SH_CMP_Y + 4, SH_CMP_SIZE, word, rgb[t]);
-    def_poly_text(layer, 0, x0 + 7, SH_CMP_Y + 5, SH_CMP_SIZE, word, edge);
+    def_poly_text(layer, 0, x0 + 6, y0 + 4, SH_CMP_SIZE, word, rgb[t]);
+    def_poly_text(layer, 0, x0 + 7, y0 + 5, SH_CMP_SIZE, word, edge);
     for (i = 1; i < DEF_TEMP_COUNT; i++) {
         s32 x = x0 + 6 + (i - 1) * 16;
 
         if (i <= t) {
-            cmp_quad(layer, x, SH_CMP_Y + 19, 14, 6, -1, rgb[i][0], rgb[i][1], rgb[i][2]);
+            cmp_quad(layer, x, y0 + 19, 14, 6, -1, rgb[i][0], rgb[i][1], rgb[i][2]);
         } else {
-            cmp_quad(layer, x, SH_CMP_Y + 19, 14, 6, -1, 30, 34, 60);
+            cmp_quad(layer, x, y0 + 19, 14, 6, -1, 30, 34, 60);
         }
     }
-    cmp_quad(layer, x0, SH_CMP_Y, w, 1, 1, 214, 160, 80);
-    cmp_quad(layer, x0, SH_CMP_Y + SH_CMP_H - 1, w, 1, 1, 214, 160, 80);
-    cmp_quad(layer, x0, SH_CMP_Y, w, SH_CMP_H, 2, 60, 40, 20);
+    cmp_quad(layer, x0, y0, w, 1, 1, 214, 160, 80);
+    cmp_quad(layer, x0, y0 + SH_CMP_H - 1, w, 1, 1, 214, 160, 80);
+    cmp_quad(layer, x0, y0, w, SH_CMP_H, 2, 60, 40, 20);
 
     /* Second high-precision thermometer on the target's map: shows exact proximity 0..100% to the spawn point. */
     p = def_super_proximity(map, player->pixel_pos.x, player->pixel_pos.y);
     if (p >= 0) {
-        s32 y2 = SH_CMP_Y + SH_CMP_H + 2;
+        s32 y2 = y0 + SH_CMP_H + 2;
         s32 h2 = 30;
         s32 bar_w = p * 79 / 100;
         const char *pfx = def_pick("POS ", "ALVO ", "CIBLE ", "ZIEL ", "META ", "META ");
