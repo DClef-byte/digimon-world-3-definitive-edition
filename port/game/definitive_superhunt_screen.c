@@ -1077,7 +1077,7 @@ static void compass_draw(void) {
     GfxLayer *layer;
     const char *word;
     char prox_text[16];
-    int map, t, p, i, w, lit;
+    int map, t, p, i, w, lit, x0;
 
     if (def_super_active() < 0 || fieldstg_stage.menu_open || fieldstg_stage.title_shown || dw3_velvet_in_room()) {
         return;
@@ -1097,11 +1097,16 @@ static void compass_draw(void) {
     if (w < SH_CMP_W) {
         w = SH_CMP_W;
     }
+    /* the top-right corner: the top-left is where the game announces the area's name, and the top-centre is the new
+     * objective's banner (it ends at x 220 of the 4:3 picture, where a compass anchored there would begin). The field
+     * has nothing at the picture's right edge, which in widescreen is port_field_wide columns past the 4:3's. The
+     * panel's width follows the word, so it is anchored by its right edge. */
+    x0 = 320 + port_field_wide - w - SH_CMP_X;
     /* what is queued first is drawn last: the word, the segments, then the panel under them */
-    def_poly_text(layer, 0, SH_CMP_X + 6, SH_CMP_Y + 4, SH_CMP_SIZE, word, rgb[t]);
-    def_poly_text(layer, 0, SH_CMP_X + 7, SH_CMP_Y + 5, SH_CMP_SIZE, word, edge);
+    def_poly_text(layer, 0, x0 + 6, SH_CMP_Y + 4, SH_CMP_SIZE, word, rgb[t]);
+    def_poly_text(layer, 0, x0 + 7, SH_CMP_Y + 5, SH_CMP_SIZE, word, edge);
     for (i = 1; i < DEF_TEMP_COUNT; i++) {
-        s32 x = SH_CMP_X + 6 + (i - 1) * 16;
+        s32 x = x0 + 6 + (i - 1) * 16;
 
         if (i <= t) {
             cmp_quad(layer, x, SH_CMP_Y + 19, 14, 6, -1, rgb[i][0], rgb[i][1], rgb[i][2]);
@@ -1109,9 +1114,9 @@ static void compass_draw(void) {
             cmp_quad(layer, x, SH_CMP_Y + 19, 14, 6, -1, 30, 34, 60);
         }
     }
-    cmp_quad(layer, SH_CMP_X, SH_CMP_Y, w, 1, 1, 214, 160, 80);
-    cmp_quad(layer, SH_CMP_X, SH_CMP_Y + SH_CMP_H - 1, w, 1, 1, 214, 160, 80);
-    cmp_quad(layer, SH_CMP_X, SH_CMP_Y, w, SH_CMP_H, 2, 60, 40, 20);
+    cmp_quad(layer, x0, SH_CMP_Y, w, 1, 1, 214, 160, 80);
+    cmp_quad(layer, x0, SH_CMP_Y + SH_CMP_H - 1, w, 1, 1, 214, 160, 80);
+    cmp_quad(layer, x0, SH_CMP_Y, w, SH_CMP_H, 2, 60, 40, 20);
 
     /* Second high-precision thermometer on the target's map: shows exact proximity 0..100% to the spawn point. */
     p = def_super_proximity(map, player->pixel_pos.x, player->pixel_pos.y);
@@ -1142,10 +1147,10 @@ static void compass_draw(void) {
         if (p == 0) {
             lit = 0;
         }
-        def_poly_text(layer, 0, SH_CMP_X + 6, y2 + 4, SH_CMP_SIZE, prox_text, rgb[c]);
-        def_poly_text(layer, 0, SH_CMP_X + 7, y2 + 5, SH_CMP_SIZE, prox_text, edge);
+        def_poly_text(layer, 0, x0 + 6, y2 + 4, SH_CMP_SIZE, prox_text, rgb[c]);
+        def_poly_text(layer, 0, x0 + 7, y2 + 5, SH_CMP_SIZE, prox_text, edge);
         for (i = 0; i < 10; i++) {
-            s32 x = SH_CMP_X + 6 + i * 8;
+            s32 x = x0 + 6 + i * 8;
             int sc = i >= 8 ? 5 : i >= 6 ? 4 : i >= 4 ? 3 : i >= 2 ? 2 : 1;
 
             if (i < lit) {
@@ -1155,12 +1160,12 @@ static void compass_draw(void) {
             }
         }
         if (bar_w > 0) {
-            cmp_quad(layer, SH_CMP_X + 6, y2 + 25, bar_w, 2, -1, rgb[c][0], rgb[c][1], rgb[c][2]);
+            cmp_quad(layer, x0 + 6, y2 + 25, bar_w, 2, -1, rgb[c][0], rgb[c][1], rgb[c][2]);
         }
-        cmp_quad(layer, SH_CMP_X + 6, y2 + 25, 79, 2, -1, 30, 34, 60);
-        cmp_quad(layer, SH_CMP_X, y2, w, 1, 1, 214, 160, 80);
-        cmp_quad(layer, SH_CMP_X, y2 + h2 - 1, w, 1, 1, 214, 160, 80);
-        cmp_quad(layer, SH_CMP_X, y2, w, h2, 2, 60, 40, 20);
+        cmp_quad(layer, x0 + 6, y2 + 25, 79, 2, -1, 30, 34, 60);
+        cmp_quad(layer, x0, y2, w, 1, 1, 214, 160, 80);
+        cmp_quad(layer, x0, y2 + h2 - 1, w, 1, 1, 214, 160, 80);
+        cmp_quad(layer, x0, y2, w, h2, 2, 60, 40, 20);
     }
 }
 
