@@ -345,7 +345,8 @@ static void board_fill(void) {
     }
     if (ms.hint != NULL) {
         int hp = 0;
-        /* the buttons' labels follow the layout (pad.map's letters, the PS1 names): the confirm, the play and the cancel */
+        /* the confirm, the play (the square, PAD 15) and the back; L/R: the D-pad's left and right, in the language's
+         * own words */
         const char *hfmt = def_pick("%s:Pick  %s:Play/Stop  L/R:Vol  %s:Back",
                                     "%s:Escolher  %s:Tocar  Esq/Dir:Vol  %s:Sair",
                                     "%s:Choisir  %s:Jouer  G/D:Vol  %s:Retour",
@@ -354,7 +355,8 @@ static void board_fill(void) {
                                     "%s:Elegir  %s:Probar  I/D:Vol  %s:Salir");
         char hstr[64];
 
-        snprintf(hstr, sizeof(hstr), hfmt, port_face_label(13), port_face_label(15), port_face_label(14));
+        snprintf(hstr, sizeof(hstr), hfmt, port_button_label(PORT_BUTTON_CONFIRM), port_button_label(PORT_BUTTON_CARD),
+                 port_button_label(PORT_BUTTON_BACK));
         hint_text[0] = 0;
         ascii_glyphs(hint_text, &hp, sizeof(hint_text), hstr, 46);
         ms.hint->set_text(ms.hint, hint_text, -1);
