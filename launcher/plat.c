@@ -845,6 +845,7 @@ int plat_poll(Ev *ev, int timeout_ms) {
                 ev->down = 1;
                 return plat_key_name[0] != 0; /* a scancode without a name cannot be written down */
             }
+            ev->key = 1;
             ev->code = key_code(e.key.keysym.sym);
             ev->down = e.type == SDL_KEYDOWN;
             return ev->code != 0;
@@ -930,6 +931,7 @@ int plat_poll(Ev *ev, int timeout_ms) {
                 ev->down = 1;
                 return plat_key_name[0] != 0; /* a scancode without a name cannot be written down */
             }
+            ev->key = 1;
             ev->code = is_android && e.key.key == SDLK_AC_BACK ? K_BACK : key_code(e.key.key);
             ev->down = e.type == SDL_EVENT_KEY_DOWN;
             return ev->code != 0;

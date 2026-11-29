@@ -134,8 +134,30 @@ static int home_index(int id) {
     return 0;
 }
 
+static int btn_ok(void);
+static int btn_back(void);
+static int btn_start(void);
+static int btn_select(void);
+
 static void glyph(int code, char *out) {
     int lay = cfg_layout(&c);
+#ifdef DW3_TARGET_PC
+    if (c.kb_hints) { /* the footer's keycaps are the launcher's own keys (plat.c key_code) */
+        const char *k = code == btn_ok() ? "Z" : code == btn_back() ? "X" : code == btn_start() ? "SPACE" :
+                        code == btn_select() ? "TAB" : NULL;
+        switch (code) {
+        case K_SOUTH: if (!k) k = "Z"; break;
+        case K_EAST: if (!k) k = "X"; break;
+        case K_WEST: if (!k) k = "S"; break;
+        case K_NORTH: if (!k) k = "A"; break;
+        case K_L1: if (!k) k = "Q"; break;
+        case K_R1: if (!k) k = "E"; break;
+        case K_L2: if (!k) k = "1"; break;
+        case K_R2: if (!k) k = "3"; break;
+        }
+        if (k) { strcpy(out, k); return; }
+    }
+#endif
     if (lay == LAYOUT_PS1) {
         switch (code) {
         case K_SOUTH: strcpy(out, "X"); return;
@@ -3549,6 +3571,10 @@ int main(int argc, char **argv) {
         plat_key_capture(capture && screen == S_KEYBOARD);
         int r = plat_poll(&ev, animating ? 16 : 33);
         if (r < 0) break;
+        /* The pad's confirm and back follow the player's pad.map (the east button confirms on a Nintendo layout); the
+         * keyboard's do not: Enter or Z confirms and X, Esc or Backspace goes back, as the footer says. */
+        if (ev.key && !capture && ev.code == K_SOUTH) ev.code = btn_ok();
+        else if (ev.key && !capture && ev.code == K_EAST) ev.code = btn_back();
         if (r > 0 && ev.code) {
             if (ev.down) on_press(ev.code);
             else if (capture && screen == S_CONTROLS && sel == A_COUNT + 1 && cap_n == 1 && ev.code == cap_btns[0]) {

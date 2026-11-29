@@ -7,6 +7,7 @@ typedef struct Ev {
     int code; /* evdev code or K_TOUCH_*; 0 = nothing happened (a tick) */
     int down; /* 1 press, 0 release */
     int x, y; /* logical 640x480 coordinates for K_TOUCH_* events */
+    int key;  /* 1: it came from a keyboard key (the launcher keeps the keyboard's own confirm and back) */
 } Ev;
 
 enum { PLAT_FB, PLAT_SDL, PLAT_NULL };
