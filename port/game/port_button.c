@@ -198,8 +198,17 @@ void port_button_source_pad_map(PortButtonSource *s, const char *text) {
     }
 }
 
-/* Phase B's seam: the runtime's default keyboard map (psxstack/runtime/input.c input_map_defaults, SDL key names). A
- * keyboard source names keys by row, exactly as input.keyboard binds them; nothing builds one yet. */
+/* A key is shown by its first character, never abbreviated further: a longer name does not fit one glyph (a message
+ * window takes one, the Rush answers four bytes), and the owner's rule is the initial, even when two keys share it. */
+static void set_key(PortButtonSource *s, int row, const char *name) {
+    unsigned char c = (unsigned char)name[0];
+
+    s->key_buf[row][0] = isalpha(c) ? (char)toupper(c) : isdigit(c) ? (char)c : '?';
+    s->key_buf[row][1] = 0;
+    s->key[row] = s->key_buf[row];
+}
+
+/* The runtime's default keyboard map (psxstack/runtime/input.c input_map_defaults, SDL key names), by row. */
 void port_button_source_keyboard(PortButtonSource *s) {
     static const char *const keys[PORT_BUTTON_ROWS] = {
         "Backspace", NULL, NULL, "Return", "Up", "Right", "Down", "Left", "1", "3", "Q", "E", "S", "C", "X", "Z",
@@ -208,9 +217,48 @@ void port_button_source_keyboard(PortButtonSource *s) {
 
     source_clear(s, "keyboard");
     for (i = 0; i < PORT_BUTTON_ROWS; i++) {
-        s->key[i] = keys[i];
+        if (keys[i] != NULL) {
+            set_key(s, i, keys[i]);
+        }
     }
-    s->turbo = "Tab";
+    s->turbo_buf[0] = 'T';
+    s->turbo = s->turbo_buf;
+}
+
+int port_button_source_keys(PortButtonSource *s, const char *text) {
+    char line[96], name[16];
+    const char *rest;
+    int keyboard = 0, row, n;
+
+    port_button_source_keyboard(s);
+    while (text != NULL && *text != 0) {
+        n = 0;
+        while (text[n] != 0 && text[n] != '\n' && n < (int)sizeof(line) - 1) {
+            line[n] = text[n];
+            n++;
+        }
+        line[n] = 0;
+        text += n;
+        while (*text != 0 && *text != '\n') {
+            text++; /* the rest of an over-long line */
+        }
+        text += *text == '\n';
+        rest = line + strspn(line, " \t");
+        if (*rest == '#' || sscanf(rest, "%15s", name) != 1) {
+            continue;
+        }
+        rest += strlen(name);
+        rest += strspn(rest, " \t");
+        if (strcmp(name, "hints") == 0) {
+            keyboard = strstr(rest, "keyboard") != NULL;
+            continue;
+        }
+        row = port_button_row_of_name(name);
+        if (valid_row(row) && *rest != 0 && *rest != '\r') {
+            set_key(s, row, rest);
+        }
+    }
+    return keyboard;
 }
 
 /* ---- resolution ---- */
@@ -532,7 +580,9 @@ static const struct {
       "cross leftshoulder A\nl1 south L\ncircle east B\nsquare west X\ntriangle north Y\n", 1 },
     { "custom: only a cross row", NULL, "cross east Q\n", 1 },
     { "custom: garbage lines", NULL, "\n#\ncross\nbogus south A\ncross nowhere C\n   \n", 1 },
-    { "keyboard (stub)", "keyboard", NULL, 1 },
+    { "keyboard (defaults)", "keyboard", NULL, 1 },
+    { "keys.map: WASD and a few names with spaces", "keys", "hints keyboard\ncross Space\ncircle Left Shift\nup W\ndown S\nleft A\nright D\n", 1 },
+    { "keys.map: garbage (CRLF, odd names)", "keys", "hints keyboard\r\ncross `\r\ncircle F12\r\nsquare 1\r\nbogus Z\r\ncross\n", 1 },
 };
 #undef PM_ROWS
 
@@ -544,6 +594,8 @@ const char *port_button_sheet_case(int i, PortButtonSource *s, PortButtonCtx *c)
         port_button_source_pad_map(s, sheet[i].pad_map);
     } else if (strcmp(sheet[i].source, "keyboard") == 0) {
         port_button_source_keyboard(s);
+    } else if (strcmp(sheet[i].source, "keys") == 0) {
+        port_button_source_keys(s, sheet[i].pad_map);
     } else {
         port_button_source_layout(s, sheet[i].source);
     }

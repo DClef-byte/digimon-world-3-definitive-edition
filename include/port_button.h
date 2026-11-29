@@ -51,6 +51,8 @@ typedef struct PortButtonSource {
     const char *key[PORT_BUTTON_ROWS];
     signed char at[PORT_BUTTON_ROWS];
     const char *turbo;
+    char key_buf[PORT_BUTTON_ROWS][2]; /* a keyboard source's key names: the initial each key is shown by */
+    char turbo_buf[2];
 } PortButtonSource;
 
 /* The state a hint depends on besides the source: icons (DW3_FEAT_ICONS; off: PS1 symbols and names only) and script
@@ -66,7 +68,11 @@ int port_button_source_layout(PortButtonSource *s, const char *layout); /* "xbox
 void port_button_source_pad_map_begin(PortButtonSource *s);              /* a pad.map with no rows yet */
 int port_button_source_pad_map_line(PortButtonSource *s, const char *line); /* 1: a row was taken */
 void port_button_source_pad_map(PortButtonSource *s, const char *text);  /* a whole pad.map's text */
-void port_button_source_keyboard(PortButtonSource *s); /* stub: the runtime's default keys (input.c); not wired */
+void port_button_source_keyboard(PortButtonSource *s); /* the runtime's default keys (psxstack input.c) */
+/* The launcher's keys.map: a keyboard source (the defaults, then the file's rows `<ps1 button> <SDL key name>`). Returns 1
+ * when the file's `hints` line says keyboard, 0 for controller (the default: the caller keeps its gamepad source). A key
+ * is shown by its first character: "Return" is R, "Right Shift" is R too, "1" is 1. Two keys may share one. */
+int port_button_source_keys(PortButtonSource *s, const char *text);
 
 /* ---- the fixed tables ---- */
 const char *port_button_name(PortButton a); /* "CONFIRM" */

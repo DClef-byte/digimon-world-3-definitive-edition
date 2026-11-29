@@ -747,6 +747,28 @@ static int dw3_pad_bit_of_place(const char *place) {
     return -1;
 }
 
+/* keys.map (the launcher's KEYBOARD page): which glyphs the hints show, the controller's or the keyboard's keys. A
+ * missing file or a garbled one is the controller, the default. */
+static PortButtonSource dw3_key_glyphs;
+static int dw3_key_hints;
+
+static void dw3_keys_load(void) {
+    char text[1024];
+    size_t n = 0;
+    FILE *f = fopen("keys.map", "r");
+
+    if (f == NULL) {
+        return;
+    }
+    n = fread(text, 1, sizeof(text) - 1, f);
+    fclose(f);
+    text[n] = 0;
+    dw3_key_hints = port_button_source_keys(&dw3_key_glyphs, text);
+    if (dw3_key_hints) {
+        port_log("button hints: the keyboard's keys (keys.map)");
+    }
+}
+
 /* Reads pad.map once. Without the file: the identity, and the Xbox letters at the handheld's own positions. */
 static void dw3_pad_load(void) {
     FILE *f;
@@ -758,6 +780,7 @@ static void dw3_pad_load(void) {
     }
     dw3_pad.loaded = 1;
     dw3_pad.remap = feat_on("DW3_PAD_REMAP", 0);
+    dw3_keys_load();
     for (i = 0; i < 16; i++) {
         dw3_pad.perm[i] = (u16)i;
     }
@@ -836,7 +859,7 @@ const PortButtonCtx *port_button_ctx(void) {
     static int sheet;
 
     dw3_pad_load();
-    ctx.src = &dw3_pad_glyphs;
+    ctx.src = dw3_key_hints ? &dw3_key_glyphs : &dw3_pad_glyphs;
     ctx.icons = dw3_feat_icons;
     ctx.script = port_script_active;
     if (!sheet) {

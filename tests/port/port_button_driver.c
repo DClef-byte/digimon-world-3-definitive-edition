@@ -459,19 +459,82 @@ static void keyboard(void) {
     port_button_source_keyboard(&cur_src);
     cur.icons = 1;
     cur.script = 0;
-    check("keyboard stub: the runtime's default keys as labels",
+    check("keyboard defaults: a key is shown by its initial",
           strcmp(port_button_label(PORT_BUTTON_CONFIRM), "X") == 0 && strcmp(port_button_label(PORT_BUTTON_BACK), "C") == 0 &&
-              strcmp(port_button_label(PORT_BUTTON_START), "Return") == 0 &&
-              strcmp(port_button_label(PORT_BUTTON_SELECT), "Backspace") == 0 &&
-              strcmp(port_button_label(PORT_BUTTON_TURBO), "Tab") == 0 && strcmp(port_button_label(PORT_BUTTON_UP), "Up") == 0);
-    check("keyboard stub: Return spelled in the font", text_is(PORT_BUTTON_START, (const unsigned char *)"\x1F\x2C\x3B\x3C\x39\x35"));
-    check("keyboard stub: the game's cross is the X key's letter, its back the C key's", drawn(0x1B) == 'X' && drawn(0x34) == 'C');
-    check("keyboard stub: minis X C R (Return)", port_button_mini(PORT_BUTTON_CONFIRM) == 'X' &&
-                                                     port_button_mini(PORT_BUTTON_BACK) == 'C' &&
-                                                     port_button_mini(PORT_BUTTON_START) == 'R');
+              strcmp(port_button_label(PORT_BUTTON_START), "R") == 0 &&    /* Return */
+              strcmp(port_button_label(PORT_BUTTON_SELECT), "B") == 0 &&   /* Backspace */
+              strcmp(port_button_label(PORT_BUTTON_TURBO), "T") == 0 && strcmp(port_button_label(PORT_BUTTON_UP), "U") == 0);
+    check("keyboard defaults: START's initial is one glyph in the font", text_is(PORT_BUTTON_START, (const unsigned char *)"\x1F"));
+    check("keyboard defaults: the game's cross is the X key's letter, its back the C key's", drawn(0x1B) == 'X' && drawn(0x34) == 'C');
+    check("keyboard defaults: minis X C R", port_button_mini(PORT_BUTTON_CONFIRM) == 'X' &&
+                                                port_button_mini(PORT_BUTTON_BACK) == 'C' &&
+                                                port_button_mini(PORT_BUTTON_START) == 'R');
     cur.icons = 0;
-    check("keyboard stub, icons off: back to the symbols", text_is(PORT_BUTTON_CONFIRM, symbol_text(0x1B)) &&
-                                                               strcmp(port_button_label(PORT_BUTTON_TURBO), "TURBO") == 0);
+    check("keyboard defaults, icons off: back to the symbols", text_is(PORT_BUTTON_CONFIRM, symbol_text(0x1B)) &&
+                                                                   strcmp(port_button_label(PORT_BUTTON_TURBO), "TURBO") == 0);
+}
+
+/* keys.map, the launcher's KEYBOARD page: `hints`, then one `<ps1 button> <SDL key name>` row per button. */
+static void keys_map(void) {
+    static PortButtonSource s;
+    static const char all14[] =
+        "# keys-map\nhints keyboard\ncross Space\ncircle Escape\nsquare Left Shift\ntriangle Right Shift\nl1 Tab\nr1 Keypad 1\n"
+        "l2 F1\nr2 Insert\nstart Return\nselect Backspace\nup W\ndown S\nleft A\nright D\n";
+    int i, ok;
+
+    cur_src = s;
+    cur.icons = 1;
+    cur.script = 0;
+    check("keys.map: no hints line is the controller", port_button_source_keys(&s, "") == 0 &&
+                                                          port_button_source_keys(&s, "# keys-map\ncross Z\n") == 0);
+    check("keys.map: hints controller stays the controller", port_button_source_keys(&s, "hints controller\ncross Z\n") == 0);
+    check("keys.map: hints keyboard", port_button_source_keys(&s, "hints keyboard\n") == 1);
+    port_button_source_keys(&s, "hints keyboard\ncross Z\ncircle X\n");
+    cur_src = s;
+    check("keys.map: a rebound key shows by its initial", strcmp(port_button_label(PORT_BUTTON_CONFIRM), "Z") == 0 &&
+                                                              strcmp(port_button_label(PORT_BUTTON_BACK), "X") == 0);
+    check("keys.map: the rows left out keep the defaults", strcmp(port_button_label(PORT_BUTTON_L1), "Q") == 0);
+    port_button_source_keys(&s, "hints keyboard\nsquare Left Shift\ntriangle Right Shift\n");
+    cur_src = s;
+    check("keys.map: names with spaces: the initial, and two keys may share it",
+          strcmp(port_button_label(PORT_BUTTON_CARD), "L") == 0 && strcmp(port_button_label(PORT_BUTTON_MENU), "R") == 0);
+    port_button_source_keys(&s, all14);
+    cur_src = s;
+    ok = strcmp(port_button_label(PORT_BUTTON_CONFIRM), "S") == 0 && strcmp(port_button_label(PORT_BUTTON_BACK), "E") == 0 &&
+         strcmp(port_button_label(PORT_BUTTON_CARD), "L") == 0 && strcmp(port_button_label(PORT_BUTTON_MENU), "R") == 0 &&
+         strcmp(port_button_label(PORT_BUTTON_L1), "T") == 0 && strcmp(port_button_label(PORT_BUTTON_R1), "K") == 0 &&
+         strcmp(port_button_label(PORT_BUTTON_L2), "F") == 0 && strcmp(port_button_label(PORT_BUTTON_R2), "I") == 0 &&
+         strcmp(port_button_label(PORT_BUTTON_START), "R") == 0 && strcmp(port_button_label(PORT_BUTTON_SELECT), "B") == 0 &&
+         strcmp(port_button_label(PORT_BUTTON_UP), "W") == 0 && strcmp(port_button_label(PORT_BUTTON_DOWN), "S") == 0 &&
+         strcmp(port_button_label(PORT_BUTTON_LEFT), "A") == 0 && strcmp(port_button_label(PORT_BUTTON_RIGHT), "D") == 0;
+    check("keys.map: all the keys changed", ok);
+    port_button_source_keys(&s, "hints keyboard\ncross 1\ncircle F12\nsquare \n");
+    cur_src = s;
+    check("keys.map: a digit key, a function key, a row with no name keeps the default",
+          strcmp(port_button_label(PORT_BUTTON_CONFIRM), "1") == 0 && strcmp(port_button_label(PORT_BUTTON_BACK), "F") == 0 &&
+              strcmp(port_button_label(PORT_BUTTON_CARD), "Z") == 0);
+    check("keys.map: a digit key is one glyph in the font", text_is(PORT_BUTTON_CONFIRM, (const unsigned char *)"\x05"));
+    port_button_source_keys(&s, "hints keyboard\r\ncross Q\r\n   \n\n\ngarbage line here\nnotabutton Z\n\tcircle\tK\n"
+                                "cross\ncircle\r\n");
+    cur_src = s;
+    check("keys.map: CRLF, blanks, garbage and an unknown button are skipped; a tab-separated row is read",
+          strcmp(port_button_label(PORT_BUTTON_CONFIRM), "Q") == 0 && strcmp(port_button_label(PORT_BUTTON_BACK), "K") == 0);
+    port_button_source_keys(&s, "hints keyboard\ncross `\ncircle \xC3\xA9\n");
+    cur_src = s;
+    check("keys.map: a key whose name starts with a symbol is shown as ?",
+          strcmp(port_button_label(PORT_BUTTON_CONFIRM), "?") == 0 && strcmp(port_button_label(PORT_BUTTON_BACK), "?") == 0);
+    {
+        char big[4000];
+
+        memset(big, 'x', sizeof(big) - 1);
+        big[sizeof(big) - 1] = 0;
+        memcpy(big, "hints keyboard\ncross ", 21);
+        check("keys.map: a line longer than the buffer does not overflow or crash", port_button_source_keys(&s, big) == 1);
+    }
+    for (i = 0; i < 3; i++) {
+        port_button_source_keys(&s, "hints keyboard\ncross Z\n");
+    }
+    check("keys.map: read again, the same", port_button_source_keys(&s, "hints keyboard\ncross Z\n") == 1);
 }
 
 static void tables(void) {
@@ -603,6 +666,7 @@ int main(int argc, char **argv) {
     icons_off();
     custom();
     keyboard();
+    keys_map();
     invariants();
     printf("port_button: %s\n", failures ? "FAIL" : "pass");
     return failures ? 1 : 0;
