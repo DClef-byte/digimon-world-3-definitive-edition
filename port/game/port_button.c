@@ -225,6 +225,11 @@ void port_button_source_keyboard(PortButtonSource *s) {
     s->turbo = s->turbo_buf;
 }
 
+void port_button_source_keys_follow(PortButtonSource *keys, const PortButtonSource *pad) {
+    memcpy(keys->place, pad->place, sizeof(keys->place));
+    memcpy(keys->at, pad->at, sizeof(keys->at));
+}
+
 int port_button_source_keys(PortButtonSource *s, const char *text) {
     char line[96], name[16];
     const char *rest;

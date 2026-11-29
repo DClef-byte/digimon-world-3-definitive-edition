@@ -535,6 +535,25 @@ static void keys_map(void) {
         port_button_source_keys(&s, "hints keyboard\ncross Z\n");
     }
     check("keys.map: read again, the same", port_button_source_keys(&s, "hints keyboard\ncross Z\n") == 1);
+
+    /* the battle menu puts an action where the pad.map put the button; the key on the chip there is that button's */
+    {
+        static PortButtonSource pad, keys;
+        unsigned char t[8];
+
+        port_button_source_pad_map(&pad, "cross east A\ncircle south B\nsquare west Y\ntriangle north X\n");
+        port_button_source_keys(&keys, "hints keyboard\n");
+        port_button_source_keys_follow(&keys, &pad);
+        cur_src = keys;
+        port_button_place_text(13, t, sizeof(t)); /* east: where the cross is */
+        check("keyboard chips follow the pad.map: the cross (key X) at east", t[0] == 0x25 && t[1] == 0);
+        port_button_place_text(14, t, sizeof(t)); /* south: the circle */
+        check("keyboard chips follow the pad.map: the circle (key C) at south", t[0] == 0x10 && t[1] == 0);
+        port_button_source_keys(&keys, "hints keyboard\n");
+        cur_src = keys;
+        port_button_place_text(13, t, sizeof(t));
+        check("without following, the keyboard's chips sit at the factory places (the old mistake)", t[0] == 0x10);
+    }
 }
 
 static void tables(void) {

@@ -73,6 +73,10 @@ void port_button_source_keyboard(PortButtonSource *s); /* the runtime's default 
  * when the file's `hints` line says keyboard, 0 for controller (the default: the caller keeps its gamepad source). A key
  * is shown by its first character: "Return" is R, "Right Shift" is R too, "1" is 1. Two keys may share one. */
 int port_button_source_keys(PortButtonSource *s, const char *text);
+/* The keyboard drives the same places as the pad: the battle menu puts an action where the player's pad.map put the
+ * button, and a key pressed there is that button's. So a keyboard source takes the pad source's row -> place and
+ * place -> row tables, and keeps its own key names. */
+void port_button_source_keys_follow(PortButtonSource *keys, const PortButtonSource *pad);
 
 /* ---- the fixed tables ---- */
 const char *port_button_name(PortButton a); /* "CONFIRM" */

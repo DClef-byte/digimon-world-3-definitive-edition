@@ -790,6 +790,7 @@ static void dw3_pad_load(void) {
     f = fopen("pad.map", "r");
     if (f == NULL) {
         port_button_source_layout(&dw3_pad_glyphs, "xbox"); /* the launcher's default layout */
+        port_button_source_keys_follow(&dw3_key_glyphs, &dw3_pad_glyphs);
         return;
     }
     dw3_pad.has_file = 1;
@@ -816,6 +817,7 @@ static void dw3_pad_load(void) {
         }
     }
     fclose(f);
+    port_button_source_keys_follow(&dw3_key_glyphs, &dw3_pad_glyphs);
     port_log("button icons: cross %c circle %c square %c triangle %c (pad.map)",
              dw3_pad_glyphs.letter[14] != 0 ? dw3_pad_glyphs.letter[14] : '-',
              dw3_pad_glyphs.letter[13] != 0 ? dw3_pad_glyphs.letter[13] : '-',
