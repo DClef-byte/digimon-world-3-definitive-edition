@@ -629,6 +629,12 @@ const unsigned char *def_train_pity_label_tier(int tier, int *palette);
 int def_train_pity_guaranteed(void);
 void def_train_pity_record(int perfect);
 const unsigned char *def_train_pity_label(int *palette);
+/* The play time a save shows, in real time (port/game/definitive_playclock.c): gamestate_data's counter follows the
+ * vsyncs, so fast-forward and slow loads skew it. def_playclock_anchor starts the clock from gamestate_data's play time
+ * (call it after a slot is loaded and after a new game); def_playclock_stamp overwrites the slot copy's play time (its
+ * playtime_frames and playtime[4]) with the clock's, before the copy's checksum. gamestate_data is never touched. */
+void def_playclock_anchor(void);
+void def_playclock_stamp(s32 *playtime_frames, s16 *playtime);
 void def_gauges_slot_write(void *slot_save);
 void def_gauges_slot_read(const void *slot_save);
 int def_evo_form_seen(int form_id);

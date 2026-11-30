@@ -1281,6 +1281,7 @@ void stgmcard_screen_run(StgmcardScreen *obj, StgmcardScreenData *data) {
             } else {
                 *(StgmcardSaveData *)&gamestate_data = *(StgmcardSaveData *)stgmcard_module.save;
 #ifdef PC_PORT
+                def_playclock_anchor();
                 def_gauges_slot_read(stgmcard_module.save);
 #endif
 #ifdef PC_PORT
@@ -1408,6 +1409,9 @@ void stgmcard_screen_run(StgmcardScreen *obj, StgmcardScreenData *data) {
 
         card = &stgmcard_module.header->slots[stgmcard_module.slot];
         *(StgmcardSaveData *)stgmcard_module.save = *(StgmcardSaveData *)&gamestate_data;
+#ifdef PC_PORT
+        def_playclock_stamp(&stgmcard_module.save->playtime_frames, stgmcard_module.save->playtime);
+#endif
         stgmcard_module.save->checksum =
             STGMCARD_MEMCARD_FUNCS.get_checksum((u8 *)stgmcard_module.save + 4, 0x26C0);
         stgmcard_module.save->version = 4;
