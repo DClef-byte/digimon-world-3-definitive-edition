@@ -5063,19 +5063,19 @@ $GymT0: Fraquezas e ONE MORE!
 $GymT0P0: Cada inimigo é FRACO a alguns<1>elementos. São 7, em 5 pares:<1>☆ Fogo   ★● Água e Gelo   ◆ Vento<1>■▲ Trovão e Máquina   ▼ Trevas<1>Os dois de um par andam juntos:<1>fraco a ★ Água = fraco a ● Gelo.
 $GymT0P1: MAGIA é a técnica com elemento.<1>Acertou a fraqueza com magia?<1>Aparece WEAK!: o inimigo fica<1>atordoado (em WEAK!) e você ganha<1>ONE MORE!: age de novo, na hora.
 $GymT0P2: Com o inimigo em WEAK!:<1>- outra fraqueza: outro ONE MORE!<1>- qualquer golpe bate mais forte<1>- TAG (trocar de Digimon) não<1>  gasta o turno: é o Baton Pass<1>Dica: o botão INFO da luta mostra<1>as fraquezas que você já achou.
-$GymT1: Dano físico ℃
+$GymT1: Dano físico
 $GymT1P0: O punho ℃ é o ícone da Força.<1>Golpe FÍSICO: o ataque básico e as<1>técnicas que mostram o ℃.<1>Mais ℃ Força sua e menos ￥ Defesa<1>do inimigo: mais dano.
 $GymT1P1: Golpe físico não tem elemento:<1>não dá WEAK!, mas nada o resiste.<1>Dica: há inimigos que resistem a<1>todos os elementos. Neles o INFO<1>diz "Recebe mais dano": bata com<1>golpe físico.
-$GymT2: Dano mágico $
+$GymT2: Dano mágico
 $GymT2P0: MAGIA: técnica com elemento<1>(☆ ★ ● ◆ ■ ▲ ▼) ou com o $.<1>$ é o Espírito: magia pura, sem<1>elemento (não dá WEAK!).<1>O seu $ Espírito contra o $ do<1>inimigo decide o seu dano.
 $GymT2P1: Elemento que ele resiste: metade<1>do dano.<1>Quando a magia é DELE, quem te<1>protege é a sua ￥ Defesa.<1>Dica: magia gasta MP. Guarde para<1>a fraqueza.
 $GymT3: Afinidade
 $GymT3P0: Cada Digimon tem uma AFINIDADE com<1>cada elemento (☆ ★ ● ◆ ■ ▲ ▼).<1>Quanto maior, mais forte a sua<1>magia daquele elemento.<1>Ela ajuda na fraqueza ou com o<1>inimigo em WEAK!. Os dois juntos:<1>ajuda em dobro.
 $GymT3P1: Os últimos pontos valem muito.<1>Num mundo antigo, isso só servia<1>para resistir a um elemento. Aqui,<1>é o que leva a sua magia além do<1>seu poder máximo naquele elemento.<1>Dica: treine aqui e foque um ou<1>dois elementos.
-$GymT4: Velocidade {29}
+$GymT4: Velocidade
 $GymT4P0: {29} Velocidade é PRECISÃO.<1>Mais rápido que o inimigo: você<1>erra menos e ele erra mais.<1>Mais lento: o contrário.<1>Nível alto também ajuda a acertar.
 $GymT4P1: Num mundo antigo, o mais rápido<1>atacava duas vezes. Aqui não: ser<1>rápido só dá uma chance pequena<1>de agir de novo.<1>Mas um inimigo MUITO mais rápido<1>age duas vezes seguidas.<1>Dica: não fique para trás.
-$GymT5: Sabedoria ¢
+$GymT5: Sabedoria
 $GymT5P0: Alguns golpes causam EFEITOS:<1>Envenenado!, Sono!, Confuso! e<1>Congelado!.<1>¢ Sabedoria decide se o efeito<1>pega: mais ¢ que o inimigo, pega<1>mais. Em WEAK!, pega muito mais.
 $GymT5P1: Chefes também pegam efeitos, mas<1>com menos chance.<1>Congelado! nunca pega em chefe.<1>¢ Sabedoria também deixa suas<1>curas mais fortes.<1>Dica: primeiro o WEAK!, depois<1>o efeito.
 $GymT5P2: Cada efeito tem um preço:<1>Envenenado!: o inimigo perde HP<1>todo turno. Sobe com a sua ¢,<1>o seu $ e a afinidade com ◆.<1>Sono!: ele não age, mas recupera<1>HP. Qualquer golpe o acorda.

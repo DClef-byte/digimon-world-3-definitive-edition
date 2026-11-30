@@ -1151,19 +1151,19 @@ $GymT0: Weaknesses and ONE MORE!
 $GymT0P0: Every enemy is WEAK to some<1>elements. There are 7, in 5 pairs:<1>☆ Fire   ★● Water and Ice   ◆ Wind<1>■▲ Thunder and Machine   ▼ Dark<1>Both of a pair go together:<1>weak to ★ Water = weak to ● Ice.
 $GymT0P1: MAGIC is a technique with an<1>element. Hit a weakness with magic?<1>WEAK! shows: the enemy is stunned<1>(in WEAK!) and you get<1>ONE MORE!: you act again, now.
 $GymT0P2: While the enemy is in WEAK!:<1>- a new weakness: another ONE MORE!<1>- any blow hits harder<1>- TAG (switching Digimon) does not<1>  spend the turn: Baton Pass<1>Tip: the battle's INFO button shows<1>the weaknesses you have found.
-$GymT1: Physical damage ℃
+$GymT1: Physical damage
 $GymT1P0: The fist ℃ is Strength's picture.<1>A PHYSICAL blow: the basic attack<1>and the techniques showing the ℃.<1>More ℃ Strength on your side and<1>less ￥ Defense on the enemy's:<1>more damage.
 $GymT1P1: A physical blow has no element:<1>no WEAK!, but nothing resists it.<1>Tip: some enemies resist every<1>element. On them INFO says "Takes<1>more damage": hit them with<1>physical blows.
-$GymT2: Magic damage $
+$GymT2: Magic damage
 $GymT2P0: MAGIC: a technique with an element<1>(☆ ★ ● ◆ ■ ▲ ▼) or with the $.<1>$ is Spirit: pure magic, with no<1>element (it gives no WEAK!).<1>Your $ Spirit against the enemy's<1>$ decides your damage.
 $GymT2P1: An element it resists: half the<1>damage.<1>When the magic is the ENEMY's, your<1>￥ Defense is what protects you.<1>Tip: magic costs MP. Keep it for<1>the weakness.
 $GymT3: Affinity
 $GymT3P0: Each Digimon has an AFFINITY with<1>each element (☆ ★ ● ◆ ■ ▲ ▼).<1>The higher it is, the stronger your<1>magic of that element.<1>It helps on a weakness or with the<1>enemy in WEAK!. Both at once:<1>it helps twice.
 $GymT3P1: The last points are worth a lot.<1>In an old world, this only helped<1>you resist an element. Here, it is<1>what takes your magic past its<1>full power in that element.<1>Tip: train it here, and focus on<1>one or two elements.
-$GymT4: Speed {29}
+$GymT4: Speed
 $GymT4P0: {29} Speed is ACCURACY.<1>Faster than the enemy: you miss<1>less and it misses more.<1>Slower: the other way round.<1>A higher level helps you hit too.
 $GymT4P1: In an old world, the faster one<1>attacked twice. Not here: being<1>fast only gives a small chance<1>to act again.<1>But a MUCH faster enemy acts twice<1>in a row.<1>Tip: don't fall behind.
-$GymT5: Wisdom ¢
+$GymT5: Wisdom
 $GymT5P0: Some blows cause EFFECTS:<1>Poisoned!, Sleep!, Confused! and<1>Frozen!.<1>¢ Wisdom decides whether one lands:<1>more ¢ than the enemy, it lands<1>more. In WEAK!, much more.
 $GymT5P1: Bosses take effects too, at a<1>lower chance.<1>Frozen! never lands on a boss.<1>¢ Wisdom also makes your heals<1>stronger.<1>Tip: WEAK! first, then the effect.
 $GymT5P2: Each effect has a price:<1>Poisoned!: the enemy loses HP every<1>turn. It grows with your ¢, your $<1>and your ◆ affinity.<1>Sleep!: it does not act, but it<1>heals HP. Any blow wakes it.

@@ -1004,19 +1004,19 @@ $GymT0: Debilidades y ONE MORE!
 $GymT0P0: Cada enemigo es DÉBIL a algunos<1>elementos. Hay 7, en 5 pares:<1>☆ Fuego   ★● Agua y Hielo   ◆ Viento<1>■▲ Trueno y Máquina   ▼ Oscuridad<1>Los dos de un par van juntos:<1>débil a ★ Agua = débil a ● Hielo.
 $GymT0P1: La MAGIA es una técnica con<1>elemento. ¿Aciertas una debilidad<1>con magia? Sale WEAK!: el enemigo<1>queda aturdido (en WEAK!) y ganas<1>ONE MORE!: vuelves a actuar, ya.
 $GymT0P2: Con el enemigo en WEAK!:<1>- otra debilidad: otro ONE MORE!<1>- cualquier golpe pega más fuerte<1>- TAG (cambiar de Digimon) no gasta<1>  el turno: es el Baton Pass<1>Consejo: el botón INFO del combate<1>muestra las debilidades halladas.
-$GymT1: Daño físico ℃
+$GymT1: Daño físico
 $GymT1P0: El puño ℃ es el icono de la Fuerza.<1>Un golpe FÍSICO: el ataque básico y<1>las técnicas que muestran el ℃.<1>Más ℃ Fuerza tuya y menos ￥ Defensa<1>del enemigo: más daño.
 $GymT1P1: Un golpe físico no tiene elemento:<1>no da WEAK!, pero nada lo resiste.<1>Consejo: algunos enemigos resisten<1>todos los elementos. En ellos INFO<1>dice "Recibe más daño": golpéalos<1>con golpes físicos.
-$GymT2: Daño mágico $
+$GymT2: Daño mágico
 $GymT2P0: MAGIA: una técnica con elemento<1>(☆ ★ ● ◆ ■ ▲ ▼) o con el $.<1>$ es el Espíritu: magia pura, sin<1>elemento (no da WEAK!).<1>Tu $ Espíritu contra el $ del<1>enemigo decide tu daño.
 $GymT2P1: Un elemento que resiste: la mitad<1>del daño.<1>Cuando la magia es DEL ENEMIGO, te<1>protege tu ￥ Defensa.<1>Consejo: la magia gasta MP.<1>Guárdala para la debilidad.
 $GymT3: Afinidad
 $GymT3P0: Cada Digimon tiene una AFINIDAD con<1>cada elemento (☆ ★ ● ◆ ■ ▲ ▼).<1>Cuanto más alta, más fuerte tu<1>magia de ese elemento.<1>Ayuda en una debilidad o con el<1>enemigo en WEAK!. Las dos a la vez:<1>ayuda el doble.
 $GymT3P1: Los últimos puntos valen mucho.<1>En un mundo antiguo solo servía<1>para resistir un elemento. Aquí es<1>lo que lleva tu magia más allá de<1>su máximo poder en ese elemento.<1>Consejo: entrénala aquí y céntrate<1>en uno o dos elementos.
-$GymT4: Velocidad {29}
+$GymT4: Velocidad
 $GymT4P0: {29} La Velocidad es PRECISIÓN.<1>Más rápido que el enemigo: fallas<1>menos y él falla más.<1>Más lento: al revés.<1>Un nivel alto también ayuda.
 $GymT4P1: En un mundo antiguo, el más rápido<1>atacaba dos veces. Aquí no: ser<1>rápido solo da una pequeña<1>posibilidad de volver a actuar.<1>Pero un enemigo MUCHO más rápido<1>actúa dos veces seguidas.<1>Consejo: no te quedes atrás.
-$GymT5: Sabiduría ¢
+$GymT5: Sabiduría
 $GymT5P0: Algunos golpes causan EFECTOS:<1>¡Envenenado!, ¡Dormido!,<1>¡Confundido! y ¡Helado!.<1>La ¢ Sabiduría decide si entra: más<1>¢ que el enemigo, entra más.<1>En WEAK!, mucho más.
 $GymT5P1: Los jefes también sufren efectos,<1>con menos probabilidad.<1>¡Helado! nunca entra en un jefe.<1>La ¢ Sabiduría también refuerza<1>tus curas.<1>Consejo: primero el WEAK!, luego<1>el efecto.
 $GymT5P2: Cada efecto tiene un precio:<1>¡Envenenado!: el enemigo pierde HP<1>cada turno. Sube con tu ¢, tu $<1>y tu afinidad con ◆.<1>¡Dormido!: no actúa, pero recupera<1>HP. Cualquier golpe lo despierta.

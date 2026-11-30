@@ -1004,19 +1004,19 @@ $GymT0: Schwächen und ONE MORE!
 $GymT0P0: Jeder Gegner ist SCHWACH gegen<1>einige Elemente. Es gibt 7, in 5<1>Paaren:<1>☆ Feuer   ★● Wasser und Eis<1>◆ Wind   ■▲ Donner und Maschine<1>▼ Dunkel<1>Ein Paar gehört zusammen:<1>schwach gegen ★ Wasser =<1>schwach gegen ● Eis.
 $GymT0P1: MAGIE ist eine Technik mit<1>Element. Triffst du eine Schwäche<1>mit Magie? WEAK! erscheint: der<1>Gegner ist benommen (in WEAK!) und<1>du bekommst ONE MORE!: du bist<1>sofort noch einmal dran.
 $GymT0P2: Ist der Gegner in WEAK!:<1>- noch eine Schwäche: noch ein<1>  ONE MORE!<1>- jeder Schlag trifft härter<1>- TAG (Digimon wechseln) kostet<1>  keinen Zug: Baton Pass<1>Tipp: Die INFO-Taste im Kampf zeigt<1>die gefundenen Schwächen.
-$GymT1: Physischer Schaden ℃
+$GymT1: Physischer Schaden
 $GymT1P0: Die Faust ℃ ist das Bild der Stärke.<1>Ein PHYSISCHER Schlag: der normale<1>Angriff und Techniken mit der ℃.<1>Mehr ℃ Stärke bei dir und weniger<1>￥ Verteidigung beim Gegner:<1>mehr Schaden.
 $GymT1P1: Ein physischer Schlag hat kein<1>Element: kein WEAK!, aber nichts<1>widersteht ihm.<1>Tipp: Manche Gegner widerstehen<1>allen Elementen. Bei ihnen sagt<1>INFO "Nimmt mehr Schaden": schlag<1>physisch zu.
-$GymT2: Magischer Schaden $
+$GymT2: Magischer Schaden
 $GymT2P0: MAGIE: eine Technik mit Element<1>(☆ ★ ● ◆ ■ ▲ ▼) oder mit dem $.<1>$ ist der Geist: reine Magie, ohne<1>Element (kein WEAK!).<1>Dein $ Geist gegen den $ des<1>Gegners bestimmt deinen Schaden.
 $GymT2P1: Ein Element, dem er widersteht:<1>halber Schaden.<1>Ist die Magie die des GEGNERS,<1>schützt dich deine ￥ Verteidigung.<1>Tipp: Magie kostet MP. Spar sie<1>für die Schwäche.
 $GymT3: Affinität
 $GymT3P0: Jedes Digimon hat eine AFFINITÄT<1>zu jedem Element (☆ ★ ● ◆ ■ ▲ ▼).<1>Je höher, desto stärker deine Magie<1>dieses Elements.<1>Sie hilft bei einer Schwäche oder<1>wenn der Gegner in WEAK! ist.<1>Beides zugleich: doppelt.
 $GymT3P1: Die letzten Punkte sind viel wert.<1>In einer alten Welt half das nur,<1>einem Element zu widerstehen. Hier<1>bringt es deine Magie über ihre<1>volle Kraft in diesem Element.<1>Tipp: Trainier sie hier und setz<1>auf ein oder zwei Elemente.
-$GymT4: Geschwindigkeit {29}
+$GymT4: Geschwindigkeit
 $GymT4P0: {29} Geschwindigkeit ist<1>TREFFSICHERHEIT. Schneller als der<1>Gegner: du<1>verfehlst seltener, er öfter.<1>Langsamer: umgekehrt.<1>Ein hohes Level hilft auch.
 $GymT4P1: In einer alten Welt griff der<1>Schnellere zweimal an. Hier nicht:<1>Tempo gibt nur eine kleine Chance,<1>noch einmal dran zu sein.<1>Aber ein VIEL schnellerer Gegner<1>handelt zweimal hintereinander.<1>Tipp: Fall nicht zurück.
-$GymT5: Weisheit ¢
+$GymT5: Weisheit
 $GymT5P0: Manche Schläge haben EFFEKTE:<1>Vergiftet!, Eingeschlafen!,<1>Verwirrt! und Erfroren!.<1>¢ Weisheit entscheidet, ob er<1>wirkt: mehr ¢ als der Gegner, öfter.<1>In WEAK! viel öfter.
 $GymT5P1: Auch Bosse bekommen Effekte, nur<1>seltener.<1>Erfroren! wirkt nie bei einem Boss.<1>¢ Weisheit stärkt auch deine<1>Heilung.<1>Tipp: erst WEAK!, dann der Effekt.
 $GymT5P2: Jeder Effekt hat seinen Preis:<1>Vergiftet!: der Gegner verliert<1>jeden Zug HP. Mehr mit deiner ¢,<1>deinem $ und deiner ◆-Affinität.<1>Eingeschlafen!: er handelt nicht,<1>heilt aber HP. Ein Schlag weckt ihn.
