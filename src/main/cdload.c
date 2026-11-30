@@ -323,8 +323,10 @@ static void cdload_wait_read(CdloadEntry *entry) {
  * reused at the same place it overwrote the block's header (next, state) and the next heap_free through it crashed
  * (0.9.3-rc2 crash reports: fault 0xFFFFFFFFFFFFFFFF in heap_free, from fieldstg_camera_create). The same hole issue #33
  * closed for free_all and free_above. */
-void cdload_wait_idle(void) {
+void cdload_wait_idle(const char *why) {
     if (cdload_is_busy() != 0) {
+        port_log("cdload: waited for the reader before %s (file 0x%X, %d sectors left)", why, (unsigned)cdload_reader.id,
+                 (int)cdload_reader.sectors_left);
         port_file_wait_read(cdload_reader.id);
         while (cdload_is_busy() != 0) {
             PLATFORM_WAIT(); /* the CD interrupt ends this loop */

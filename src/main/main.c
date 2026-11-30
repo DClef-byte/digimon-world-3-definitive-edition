@@ -86,7 +86,8 @@ int main(void) {
             gfx_module.reset();
             heap_objects.clear();
 #ifdef PC_PORT
-            cdload_wait_idle(); /* a tile read into a state-2 block must end before the block is freed */
+            heap_log_summary("map change");
+            cdload_wait_idle("the map change's free_state(2)"); /* a tile read into a state-2 block must end before the block is freed */
 #endif
             heap_funcs.free_state(2);
             gamestate_data.funcs.change_map();
