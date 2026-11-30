@@ -47,7 +47,7 @@ typedef struct DefExpansionSection {
 extern const DefExpansionSection *const def_expansion_sections[];
 
 #define DEF_EXPANSION_CARD_BYTES 18
-#define DEF_EXPANSION_VERSION 3 /* 3: 0.9.1+ ("bestiary", "story") */
+#define DEF_EXPANSION_VERSION 4 /* 3: 0.9.1+ ("bestiary", "story"); 4: "gym" */
 
 /* ---- The card's side (definitive_bestiary.c's first record). */
 void def_expansion_reset(void);                       /* a new game: every section empty, no generation */

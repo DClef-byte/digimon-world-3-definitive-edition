@@ -169,7 +169,14 @@ static int save_2_to_3(char **text) {
     return 0;
 }
 
-static const MigrateStep save_steps[] = {NULL, NULL, save_2_to_3}; /* save_steps[N] takes version N to N + 1 */
+/* 3 -> 4: the gym guide's "gym" section is new; a 3 file has none, so it steps to 4 unchanged (the game reads a missing
+ * section as nothing read yet). */
+static int save_3_to_4(char **text) {
+    (void)text;
+    return 0;
+}
+
+static const MigrateStep save_steps[] = {NULL, NULL, save_2_to_3, save_3_to_4}; /* save_steps[N] takes version N to N + 1 */
 
 int migrate_save_text(char **text, int *from_out) {
     size_t at, len;

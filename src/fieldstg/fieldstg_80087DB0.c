@@ -1922,6 +1922,9 @@ void fieldstg_manager_update(FieldstgManager *obj, FieldstgManagerData *data) {
             if (def_guide_frame()) {
                 break; /* the Guide, asked for by the field menu's entry */
             }
+            if (def_gym_frame()) {
+                break; /* a gym trainer's question and the gym's guide */
+            }
             def_superhunt_compass(); /* after every screen: drawn before them, it was laid over the Guide (#31) */
             def_story_frame();  /* the Velvet Room's story hooks: a talk on the player holds the field */
             dw3_velvet_frame(); /* the Velvet Room's portal: it owns no screen */

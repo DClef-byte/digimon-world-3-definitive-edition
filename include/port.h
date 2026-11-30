@@ -492,6 +492,10 @@ void def_rush_ask_close(void);
  * notices (a new objective, an auction that opened): def_notice_frame once a frame from the camera's update,
  * def_notice_reset when a map's load took the field's heap. */
 int def_guide_frame(void);
+/* The gyms (port/game/definitive_gym_guide.c): def_gym_ask takes a trainer's 0x94xx flag (1: taken, the question
+ * opens; 0: the game's training as before), def_gym_frame runs the question and the guide from FIELDSTG's idle step. */
+int def_gym_ask(s32 trainer);
+int def_gym_frame(void);
 void def_notice_frame(void);
 void def_notice_reset(void);
 void def_rush_panel_reset(void);

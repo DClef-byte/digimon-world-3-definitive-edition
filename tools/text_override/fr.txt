@@ -986,3 +986,43 @@ $MidiMore: Ligne verte : jouée aux combats.
 $MidiSet: Fait : les combats jouent ce morceau.
 $MidiOwnSet: Fait : la musique du jeu est revenue.
 $MidiCut: Fait. Morceau long : la fin est coupée.
+
+# The gyms' guide (port/game/definitive_gym_guide.c): see en.txt's comment.
+$GymAsk: Que fait-on aujourd'hui ?
+$GymTrain: S'entraîner
+$GymGuide: Lire le guide
+$GymBye: Partir
+$GymTitle: GUIDE DU GYMNASE
+$GymKeys: ←→: Page   × Suivant<1>△ Liste
+$GymKeysList: ↑↓: Choisir   × Lire<1>△ Retour
+$GymListHint: Lis toutes les pages d'un sujet<1>pour le cocher et gagner 100 BIT.
+$GymRead: LU
+$GymReward: +100 BIT
+$GymPaid: Fini ! +100 BIT
+$GymSlash: /
+$GymT0: Faiblesses et ONE MORE!
+$GymT0P0: Chaque ennemi est FAIBLE à certains<1>éléments. Il y en a 7, en 5 paires :<1>☆ Feu   ★● Eau et Glace   ◆ Vent<1>■▲ Foudre et Machine   ▼ Ténèbres<1>Les deux d'une paire vont ensemble :<1>faible à ★ Eau = faible à ● Glace.
+$GymT0P1: La MAGIE est une technique avec<1>un élément. Tu touches une faiblesse<1>avec de la magie ? WEAK! s'affiche :<1>l'ennemi est sonné (en WEAK!) et tu<1>gagnes ONE MORE! : tu rejoues, tout<1>de suite.
+$GymT0P2: Quand l'ennemi est en WEAK! :<1>- une autre faiblesse : un autre<1>  ONE MORE!<1>- tout coup frappe plus fort<1>- TAG (changer de Digimon) ne coûte<1>  pas le tour : c'est le Baton Pass<1>Astuce : le bouton INFO du combat<1>montre les faiblesses trouvées.
+$GymT1: Dégâts physiques ℃
+$GymT1P0: Le poing ℃ est l'image de la Force.<1>Un coup PHYSIQUE : l'attaque de base<1>et les techniques qui montrent le ℃.<1>Plus de ℃ Force chez toi et moins<1>de ￥ Défense chez l'ennemi :<1>plus de dégâts.
+$GymT1P1: Un coup physique n'a pas d'élément :<1>aucun WEAK!, mais nul n'y résiste.<1>Astuce : certains ennemis résistent<1>à tous les éléments. Sur eux, INFO<1>dit "Subit plus de dégâts" : frappe-<1>les avec des coups physiques.
+$GymT2: Dégâts magiques $
+$GymT2P0: MAGIE : une technique avec un<1>élément (☆ ★ ● ◆ ■ ▲ ▼) ou le $.<1>$ est l'Esprit : la magie pure, sans<1>élément (pas de WEAK!).<1>Ton $ Esprit contre le $ de<1>l'ennemi décide de tes dégâts.
+$GymT2P1: Un élément qu'il résiste : moitié<1>des dégâts.<1>Quand la magie vient de L'ENNEMI,<1>c'est ta ￥ Défense qui te protège.<1>Astuce : la magie coûte des MP.<1>Garde-la pour la faiblesse.
+$GymT3: Affinité
+$GymT3P0: Chaque Digimon a une AFFINITÉ avec<1>chaque élément (☆ ★ ● ◆ ■ ▲ ▼).<1>Plus elle est haute, plus ta magie<1>de cet élément est forte.<1>Elle aide sur une faiblesse ou si<1>l'ennemi est en WEAK!. Les deux à<1>la fois : elle aide deux fois.
+$GymT3P1: Les derniers points valent cher.<1>Dans un monde ancien, cela servait<1>seulement à résister à un élément.<1>Ici, c'est ce qui pousse ta magie<1>au-delà de sa pleine puissance<1>dans cet élément.<1>Astuce : entraîne-la ici et vise<1>un ou deux éléments.
+$GymT4: Vitesse {29}
+$GymT4P0: {29} La Vitesse, c'est la PRÉCISION.<1>Plus rapide que l'ennemi : tu rates<1>moins et il rate plus.<1>Plus lent : c'est l'inverse.<1>Un haut niveau aide aussi à toucher.
+$GymT4P1: Dans un monde ancien, le plus<1>rapide frappait deux fois. Ici non :<1>être rapide donne juste une petite<1>chance de rejouer.<1>Mais un ennemi BEAUCOUP plus rapide<1>agit deux fois de suite.<1>Astuce : ne reste pas à la traîne.
+$GymT5: Sagesse ¢
+$GymT5P0: Certains coups causent des EFFETS :<1>Empoisonné !, Endormi !, Troublé !<1>et Gelé !.<1>La ¢ Sagesse décide s'il prend :<1>plus de ¢ que l'ennemi, il prend<1>plus.<1>En WEAK!, bien plus.
+$GymT5P1: Les boss subissent aussi les effets,<1>avec moins de chances.<1>Gelé ! ne prend jamais sur un boss.<1>La ¢ Sagesse renforce aussi tes<1>soins.<1>Astuce : d'abord le WEAK!, puis<1>l'effet.
+$GymT5P2: Chaque effet a un prix :<1>Empoisonné ! : l'ennemi perd des HP<1>à chaque tour. Ça monte avec ta ¢,<1>ton $ et ton affinité ◆.<1>Endormi ! : il n'agit pas, mais<1>récupère des HP. Un coup le<1>réveille.
+$GymT5P3: Troublé ! : il n'agit plus un temps,<1>mais revient avec plus d'attaque.<1>Prudence !<1>Gelé ! : il perd parfois son tour.<1>Astuce : Endormi ! et Troublé !<1>donnent du temps pour soigner,<1>pas des dégâts.
+$GymT6: Ennemis spéciaux
+$GymT6P0: Dans INFO, un ! avant le nom dit<1>que l'ennemi a sa propre règle,<1>avec une image et son sens :<1>- Bouclier : peu de dégâts tant que<1>  tu n'as pas touché sa faiblesse.<1>- Bouclier rouge : seule la<1>  faiblesse passe entière, toujours.
+$GymT6P1: - SHIFT! : sa faiblesse change.<1>  Regarde INFO à nouveau.<1>Dans INFO, une file dit qui joue :<1>le losange rouge est l'ennemi, le<1>disque bleu c'est toi. Deux losanges<1>avant le disque : il joue deux fois.<1>Astuce : soigne ou défends avant.
+$GymT7: Buffs et debuffs
+$GymT7P0: Un BUFF monte une stat (attaque,<1>défense, vitesse) ; un DEBUFF la<1>baisse. Une flèche vers le haut ou<1>le bas à côté du Digimon montre<1>chacun. Le même type ne s'ajoute<1>pas : le plus fort gagne. Resist<1>Down (une technique) ouvre une<1>nouvelle faiblesse.<1>Astuce : les boss subissent tout.

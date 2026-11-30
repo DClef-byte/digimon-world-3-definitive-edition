@@ -49,6 +49,13 @@
   still open the release page; Android tells you a newer APK is out.
 - **Fast-forward anywhere**: Select + R1 on a pad, Tab on a PC keyboard, and a two-chevron button in the corner of the
   Android touch pad.
+- **The gyms' guide**: a gym's trainer asks first (Train, Read the guide, Leave). The guide is a checklist of eight
+  topics written for a player new to the game (weaknesses and ONE MORE!, physical and magic damage, affinity, Speed,
+  Wisdom and effects, special enemies, buffs), the game's class and element pictures drawn inline. A topic is ticked
+  once every one of its pages has been on the screen, and pays 100 BIT once per save (`DEF_GYM_TOPIC_BITS`; the
+  expansion save's `"gym"` section). Topics are read one at a time from the list (`port/game/definitive_gym_guide.c`;
+  the trainer's 0x94xx flag is taken in `gamestate_set_flag` by `def_gym_ask`; `DW3_GYM_CHECK` logs a page wider than
+  its panel; `def_gym_debug`, a trainer's index, opens the question from the idle field in tests).
 
 ## Battle HUD and launcher options
 
