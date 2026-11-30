@@ -1542,7 +1542,7 @@ static void crash_field(const char *line, const char *key, char *out, size_t n) 
  * The report's own copy of the log is indented, so it matches no key here. */
 static void crash_summary(const char *report, char *out, size_t n) {
     char kind[16] = "", build[96] = "", why[96] = "", fault[24] = "", access[12] = "", stage[12] = "", map[12] = "",
-         pc[32] = "", stack[CRASH_SUMMARY_FRAMES * 24] = "";
+         pc[48] = "", stack[CRASH_SUMMARY_FRAMES * 36] = "";
     int in_stack = 0, frames = 0;
     out[0] = 0;
     for (const char *p = report; *p;) {
