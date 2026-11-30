@@ -552,6 +552,7 @@ int def_midi_chosen(void);                 /* the chosen file's index in the lis
 void def_midi_choose(int i);               /* -1: the game's own music */
 int def_midi_battle_music(int music);
 int def_superhunt_frame(void);              /* the field's idle step: 1 while the board or a panel owns the field */
+void def_superhunt_compass(void);           /* the hunt's compass, once no screen owns the field (the Guide covered it) */
 void def_superhunt_screen_savestate(struct PortState *s);
 /* The rare foes' palette swap (definitive_recolor.c): the kinds, and its save-state part (the hooks are in port.h). */
 enum { DEF_RECOLOR_NONE, DEF_RECOLOR_RARE, DEF_RECOLOR_SUPER, DEF_RECOLOR_DARK, DEF_RECOLOR_BLACK, DEF_RECOLOR_GOLD,

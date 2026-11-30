@@ -1917,11 +1917,12 @@ void fieldstg_manager_update(FieldstgManager *obj, FieldstgManagerData *data) {
             }
             if (def_bm_frame() || def_dri_frame() || def_purify_frame() || def_superhunt_frame() || def_respec_frame() || def_midi_frame()) {
                 break; /* the Black Market's, a DRI Agent's, the mentor's, the Sepikmon's or the pig's screen owns the
-                        * field (the hunts' also draw the compass) */
+                        * field */
             }
             if (def_guide_frame()) {
                 break; /* the Guide, asked for by the field menu's entry */
             }
+            def_superhunt_compass(); /* after every screen: drawn before them, it was laid over the Guide (#31) */
             def_story_frame();  /* the Velvet Room's story hooks: a talk on the player holds the field */
             dw3_velvet_frame(); /* the Velvet Room's portal: it owns no screen */
             dw3_velvet_draw();  /* and the room's blue, or the portal the player stands next to */

@@ -548,6 +548,7 @@ void def_form_anim_swap_end(struct FightstgSlots *slots);
 s32 def_form_anim_rows_exchanged(void);
 int def_purify_frame(void);
 int def_superhunt_frame(void);
+void def_superhunt_compass(void); /* the hunt's compass, drawn after every screen so it never covers one (#31) */
 int def_respec_frame(void);
 int def_midi_frame(void);
 int def_midi_battle_music(int music); /* the player's MIDI as the random battles' music, when one is chosen */
