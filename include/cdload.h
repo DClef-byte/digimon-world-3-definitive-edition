@@ -58,5 +58,8 @@ typedef struct CdloadReader {
 } CdloadReader; /* size 0x34 */
 
 extern CdloadReader cdload_reader;
+#ifdef PC_PORT
+void cdload_wait_idle(void); /* waits for the reader before heap blocks it may be filling are freed */
+#endif
 
 #endif /* CDLOAD_H */

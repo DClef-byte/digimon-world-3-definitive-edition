@@ -316,6 +316,21 @@ static void cdload_wait_read(CdloadEntry *entry) {
     }
 }
 #define CDLOAD_WAIT_READ(entry) cdload_wait_read(entry)
+
+/* PC_PORT: waits for the sector reader to go idle. Anything that frees heap blocks in bulk (main's heap_free_state(2) on a
+ * map change) calls it first: FIELDSTG's tiles stream sectors into state-2 top blocks (fieldstg_tile_load), and a read
+ * still running when its block is freed lands in whatever reuses the memory; with the field manager's 0x9615C top buffer
+ * reused at the same place it overwrote the block's header (next, state) and the next heap_free through it crashed
+ * (0.9.3-rc2 crash reports: fault 0xFFFFFFFFFFFFFFFF in heap_free, from fieldstg_camera_create). The same hole issue #33
+ * closed for free_all and free_above. */
+void cdload_wait_idle(void) {
+    if (cdload_is_busy() != 0) {
+        port_file_wait_read(cdload_reader.id);
+        while (cdload_is_busy() != 0) {
+            PLATFORM_WAIT(); /* the CD interrupt ends this loop */
+        }
+    }
+}
 #else
 #define CDLOAD_WAIT_READ(entry)
 #endif

@@ -323,7 +323,64 @@ void heap_run_children(Object *obj) {
     }
 }
 
+#ifdef PC_PORT
+/* PC_PORT diagnostic (crash of 0.9.3-rc2: heap_free read through a block header of 0xFF bytes after FIELDSTG/WSTAG
+ * overlay swaps): walks the block list once a frame and, the first time it is broken, logs the block, the block
+ * before it (the likely overflowing owner) and the cdload files that own them. Changes nothing. */
+static void heap_describe(const char *what, HeapBlock *b) {
+    s32 i;
+    CdloadEntry *e = cdload_module.entries;
+    const u8 *raw = (const u8 *)b;
+
+    port_log("heap check: %s block %p (heap+0x%lX) state %d, header %02X%02X%02X%02X%02X%02X%02X%02X %02X%02X%02X%02X%02X%02X%02X%02X",
+             what, (void *)b, (long)((u8 *)b - (u8 *)heap_funcs.first), (int)b->state, raw[0], raw[1], raw[2], raw[3],
+             raw[4], raw[5], raw[6], raw[7], raw[8], raw[9], raw[10], raw[11], raw[12], raw[13], raw[14], raw[15]);
+    for (i = 0; i < 64; i++, e++) {
+        if (e->id != 0 && (u8 *)e->buffer == (u8 *)(b + 1)) {
+            port_log("heap check:   owned by cdload file 0x%X (entry state %d)", (int)e->id, (int)e->state);
+        }
+    }
+}
+
+static void heap_check(void) {
+    static int reported;
+    HeapBlock *block = heap_funcs.first;
+    HeapBlock *prev = NULL;
+    s32 n = 0;
+
+    if (reported || block == NULL) {
+        return;
+    }
+    for (;;) {
+        HeapBlock *next = block->next;
+        int bad = (prev != NULL && block->prev != prev) || block->state < 0 || block->state > 8;
+
+        if (block->state != 1 && !bad) {
+            bad = next <= block || next > heap_funcs.end;
+        }
+        if (bad) {
+            reported = 1;
+            port_log("heap check: BROKEN at block #%d", (int)n);
+            if (prev != NULL) {
+                heap_describe("previous", prev);
+            }
+            heap_describe("broken", block);
+            return;
+        }
+        if (block->state == 1) {
+            return;
+        }
+        prev = block;
+        block = next;
+        n++;
+    }
+}
+#endif
+
 Object *heap_try_run_object(Object *obj) {
+#ifdef PC_PORT
+    heap_check();
+#endif
     if (obj != NULL) {
         return heap_run_object(obj);
     }

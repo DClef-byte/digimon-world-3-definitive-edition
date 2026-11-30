@@ -1042,6 +1042,9 @@ void fieldstg_tile_update(FieldstgTile *obj) {
     case OBJECT_STATE_DONE:
         break;
     case OBJECT_STATE_END:
+#ifdef PC_PORT
+        cdload_wait_idle(); /* its streaming read may still be filling the buffer */
+#endif
         heap_funcs.free(obj->buffer);
         break;
     }
