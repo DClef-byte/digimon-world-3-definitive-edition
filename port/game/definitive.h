@@ -9,6 +9,7 @@
 #define DEF_FAMILIES 5          /* element families on the grouped screens (Water+Ice, Thunder+Machine as one each) */
 #define DEF_OVERFINISH_BITS_PCT 10 /* Bits earned per 100 damage dealt to an enemy already knocked out (OVERFINISH) */
 #define DEF_OVERLEVEL_GAP 3        /* levels the party's best must be above the enemies' best for a random battle to offer the Overlevel Rush */
+#define DEF_OVERLEVEL_GAP_SUPER 9  /* the same with the Demon Bell in the bag: its x2 rewards must not be farmable by Rushing easy fights */
 #define DEF_RUSH_TICKS 70          /* ticks (1/60 s) of the rush on the field before the battle's report opens */
 #define DEF_RUSH_ASK_TICKS 300     /* ticks (1/60 s, 5 s) the Rush's question waits for an answer; none goes to the battle */
 #define DEF_RUSH_WARN_SOUND 0x4001F /* WNG_STEP (COMMON seq 31, ~1.7 s with its tail): the question's warning */

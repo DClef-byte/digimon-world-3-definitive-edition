@@ -2580,8 +2580,8 @@ int def_train_no_stat_loss(void) {
     return def_on() && def_train_no_stat_loss_on();
 }
 
-/* ---- Overlevel Rush: a random battle against enemies DEF_OVERLEVEL_GAP levels or more under the party's best is
- * offered as a skip (the field asks; fieldstg_rush_update). Taken, the battle is not loaded: the field leaves for the
+/* ---- Overlevel Rush: a random battle against enemies DEF_OVERLEVEL_GAP levels or more under the party's best
+ * (DEF_OVERLEVEL_GAP_SUPER with the Demon Bell) is offered as a skip (the field asks; fieldstg_rush_update). Taken, the battle is not loaded: the field leaves for the
  * battle's report (STFGTREP, map 0x1400) with the results a win by the first member would have left, so experience,
  * Bits and the drop come from the game's own routine. With DEF_RUSH_FLOAT the field stays instead and
  * the report's routines give them there, shown in a panel over the player (definitive_rush_panel.c, def_rush_float).
@@ -2616,7 +2616,7 @@ int def_rush_offer(void) {
             worst = records_state.enemies[i].level;
         }
     }
-    if (rush_test() == 0 && best - worst < DEF_OVERLEVEL_GAP) {
+    if (rush_test() == 0 && best - worst < (def_super_on() ? DEF_OVERLEVEL_GAP_SUPER : DEF_OVERLEVEL_GAP)) {
         return 0;
     }
     if (log_on() || rush_test()) {

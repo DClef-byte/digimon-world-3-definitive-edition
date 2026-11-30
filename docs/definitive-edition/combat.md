@@ -268,7 +268,7 @@ selectable **Xbox / Nintendo / PS1** button glyphs.
 `DEF_WEAK_MAX` 80, `DEF_RESIST_MIN` 250 (a family's resistance: weak at 80 or less, resisted at 250 or more). Resisted
 hits are a fixed 0.5. Affinity ceilings: single 0.4, pair 0.8, Dark 0.8 (convex in the stat). Weak +0.5, stagger +0.2. The player's reference
 resistance is 100. Relay costs 50 MP. Resist Down is a delta of 80 and Mega Break 100, for 3 enemy turns. The Baton Pass
-is free (`DEF_BATON_PASS_MP` 0) and offered only while the enemy is staggered. **Overlevel gap 3** (`DEF_OVERLEVEL_GAP`). The Rush question lasts 300 ticks, the Rush panel 175 ticks and 10 rows.
+is free (`DEF_BATON_PASS_MP` 0) and offered only while the enemy is staggered. **Overlevel gap 3** (`DEF_OVERLEVEL_GAP`), **9 with the Demon Bell** (`DEF_OVERLEVEL_GAP_SUPER`: its x2 rewards must not be farmable by Rushing easy fights). The Rush question lasts 300 ticks, the Rush panel 175 ticks and 10 rows.
 
 Their names: multipliers and affinities are fixed point in thousandths (`DEF_MULT_ONE` 1000): `DEF_MULT_WEAK` 500,
 `DEF_MULT_STAGGER` 200, `DEF_MULT_RESISTED` 500, `DEF_AFF_SINGLE_MAX` 400 (Fire, Wind; resist 999), `DEF_AFF_PAIR_MAX`

@@ -142,6 +142,8 @@ void def_finale_savestate(struct PortState *s) { (void)s; }
 RecordsDigimon *records_get_digimon(s32 id) { (void)id; return NULL; }
 static int super_done_stub; /* > DEF_SUPER_TUTORIAL: the Blast is unlocked (the last stand's check) */
 int def_super_done(void) { return super_done_stub; }
+static int super_on_stub; /* the Demon Bell in the bag */
+int def_super_on(void) { return super_on_stub; }
 void def_super_blast_note(void) {}
 int def_record_chosen_charge(void) { return 0; }
 void def_record_set_chosen_charge(int c) { (void)c; }
@@ -254,6 +256,14 @@ int main(void) {
     check("overlevel: gap 2 does not offer rush", def_rush_offer() == 0);
     records_state.enemies[0].level = 17; /* gap = 3 */
     check("overlevel: gap 3 offers rush", def_rush_offer() == 1);
+    check("overlevel: DEF_OVERLEVEL_GAP_SUPER == 9", DEF_OVERLEVEL_GAP_SUPER == 9);
+    super_on_stub = 1; /* with the Demon Bell the gap is 9 */
+    check("overlevel: the Bell's gap 3 does not offer rush", def_rush_offer() == 0);
+    records_state.enemies[0].level = 12; /* gap = 8 */
+    check("overlevel: the Bell's gap 8 does not offer rush", def_rush_offer() == 0);
+    records_state.enemies[0].level = 11; /* gap = 9 */
+    check("overlevel: the Bell's gap 9 offers rush", def_rush_offer() == 1);
+    super_on_stub = 0;
 
     /* 2. Fixed 3-tier percentages */
     check("pct: +1=+20, +2=+35, +3=+50, -1=-15, -2=-25, -3=-35",

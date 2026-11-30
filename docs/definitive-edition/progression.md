@@ -63,5 +63,7 @@ lab, and the lab keeps the third slot closed. The choice is saved with the game.
   Hunt Materials in `common_drops` (`definitive_hunt.c`); numbers `DEF_SUPER_HP_PCT` 100, `DEF_SUPER_ENEMY_DMG_PCT` 125, `DEF_SUPER_PLAYER_DMG_PCT` 50, `DEF_SUPER_SPEED_PCT` 150,
   `DEF_SUPER_REWARD_PCT` 200 (`definitive.h`). Guilmon's talk toggles the item (`def_super_toggle`); `TALK05` 77 handed, 78
   taken back. Off in a replay script.
+- The Overlevel Rush needs a 9-level lead instead of 3 while the Bell is held (`DEF_OVERLEVEL_GAP_SUPER`), so the x2 rewards
+  cannot be farmed by Rushing easy fights.
 - **A real fight with the Bell is untested** (only the host tests).
 - Hard Mode (two Digimon) is the New Game choice described above and is separate from this.
