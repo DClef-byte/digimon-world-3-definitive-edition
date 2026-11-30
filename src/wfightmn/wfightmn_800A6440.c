@@ -451,8 +451,9 @@ void wfightmn_main_update(WfightmnMain *obj, WfightmnMainData *data) {
 #ifdef PC_PORT
                         /* definitive combat: the enemy's first turn comes at half the player's delay (the disc's
                          * rule), or sooner, after its own full delay, when it is more than twice as fast: so a
-                         * faster party opens with one turn, not a free double, and a much faster enemy still
-                         * acts twice before our second turn */
+                         * faster party opens with one turn, not a timer's free double (its Speed draw, from the
+                         * first command on, may still give an extra action), and a much faster enemy still acts
+                         * twice before our second turn */
                         if (def_on()) {
                             s32 enemy_delay = fightstg_events.get_delay(0x10, 0);
                             s32 half = fightstg_events.get_delay(0, 0) / 2;

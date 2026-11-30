@@ -830,7 +830,9 @@ s32 def_party_turn_delay(s32 delay) {
     if (chance > DEF_SPEED_EXTRA_MAX_PM) {
         chance = DEF_SPEED_EXTRA_MAX_PM;
     }
-    if ((int)(pad_random.next() % 1000) >= chance) {
+    /* pad_random draws 12 bits (0..4095): scaled to per mille, not taken modulo 1000, which favoured the low values
+     * (26.8% at the 25% cap) */
+    if ((int)((pad_random.next() & 0xFFF) * 1000 / 4096) >= chance) {
         return delay;
     }
     if (log_on()) {
