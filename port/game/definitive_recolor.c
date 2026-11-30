@@ -76,6 +76,13 @@ void def_recolor_model_added(const void *model, int id) {
         }
         return;
     }
+    if (id == 0) {
+        /* The battle's opening script adds the party's model with id 0: forget the last battle's Blast/Chosen model.
+         * Models are allocated in the same places battle after battle, so a stale pointer would match the new
+         * rookie and paint it dark. */
+        rc_party_model = NULL;
+        rc_party_kind = DEF_RECOLOR_NONE;
+    }
     if (id < RC_ENEMY_SLOT_ID) {
         return;
     }
