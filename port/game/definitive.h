@@ -49,6 +49,7 @@
 #define DEF_SUPER_ITEM 26         /* Super Hard: the Demon Bell, a key item (a Japanese tag slot the US disc never gives) */
 #define DEF_SUPER_HP_PCT 100      /* percent of an enemy's HP while the player holds the Bell (100: the halved
                                   * player damage already doubles it, and HP has a cap) */
+#define DEF_SPEED_EXTRA_MAX_PM 250 /* per mille: most a faster party's Speed draw gives an extra action (def_party_turn_delay) */
 #define DEF_SUPER_SPEED_PCT 150   /* ... and of its Speed (may pass 999: the enemy then acts twice) */
 #define DEF_SUPER_REWARD_PCT 200  /* ... and of the Bits, XP and hunt bonuses a won battle pays */
 #define DEF_SUPER_MAT_PCT 300     /* ... and of the common Hunt Materials a won battle pays */

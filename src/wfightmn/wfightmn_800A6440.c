@@ -449,10 +449,15 @@ void wfightmn_main_update(WfightmnMain *obj, WfightmnMainData *data) {
                     } else {
                         fightstg_events_add_party_turn(0);
 #ifdef PC_PORT
-                        /* definitive combat: the enemy's first turn comes after its own full delay, not half the
-                         * player's, so a faster party gets its extra actions from the start  */
+                        /* definitive combat: the enemy's first turn comes at half the player's delay (the disc's
+                         * rule), or sooner, after its own full delay, when it is more than twice as fast: so a
+                         * faster party opens with one turn, not a free double, and a much faster enemy still
+                         * acts twice before our second turn */
                         if (def_on()) {
-                            fightstg_events_add_enemy_turn(fightstg_events.get_delay(0x10, 0));
+                            s32 enemy_delay = fightstg_events.get_delay(0x10, 0);
+                            s32 half = fightstg_events.get_delay(0, 0) / 2;
+
+                            fightstg_events_add_enemy_turn(enemy_delay < half ? enemy_delay : half);
                         } else
 #endif
                         fightstg_events_add_enemy_turn(fightstg_events.get_delay(0, 0) / 2);
@@ -621,7 +626,13 @@ void wfightmn_party_turn(WfightmnMain *obj, WfightmnMainData *data) {
                 obj->base.step = -1;
                 break;
             }
+#ifdef PC_PORT
+            /* definitive combat: a faster party's lead is a draw for an extra action, made here as its command is
+             * spent (not on a paralysed or confused turn) */
+            fightstg_events_add_party_turn(def_party_turn_delay(fightstg_events.get_delay(0, 0)));
+#else
             fightstg_events_add_party_turn(fightstg_events.get_delay(0, 0));
+#endif
         }
         break;
     }

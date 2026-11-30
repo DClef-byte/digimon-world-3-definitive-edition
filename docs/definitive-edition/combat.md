@@ -61,9 +61,12 @@ lends a basic attack, never staggers.
 - **You hear and see how a technique landed**: a slanted **WEAK!** or **RESIST!** over the enemy, and a distinct
   sound for a weakness, a neutral hit and a resisted one.
 - **You open the fight** unless you are ambushed. Speed no longer decides who starts. An enemy twice as fast as your
-  active Digimon acts twice (the disc's rule), and the INFO panel's turn queue shows it; a faster party counts only the
-  square root of its lead, so it needs four times the enemy's speed to act twice every time (`def_turn_speeds`, in
-  `fightstg_events_get_delay`): the party's extra actions are One More's and Baton Pass's.
+  active Digimon acts twice (the disc's rule), and the INFO panel's turn queue shows it. A faster party gets no
+  earlier turns: its turns alternate with the enemy's, and the enemy's first turn comes at half the player's delay,
+  so the opening is never a free double. Its lead is instead a draw for an extra action each time a command is spent,
+  (√(party / enemy) − 1) / 2, at most 25%: 300 Speed against 197 is 12%, against 240 6% (`def_turn_speeds`,
+  `def_party_turn_delay`, `DEF_SPEED_EXTRA_MAX_PM`; owner, 2026-11-30). The party's sure extra actions are One
+  More's and Baton Pass's; Speed is already accuracy.
 
 <p align="center"><img src="../images/definitive/stagger.svg" width="800" alt="Hit a weakness: WEAK!, the enemy staggers, ONE MORE! Then hit a weakness again, Baton Pass, or any other blow, which gets the bonus and ends the stagger."></p>
 

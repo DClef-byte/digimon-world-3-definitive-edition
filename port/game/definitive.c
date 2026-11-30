@@ -780,13 +780,14 @@ void *def_text_override(void *data, s32 i) {
 extern const unsigned char def_str_Fire[], def_str_Water[], def_str_Ice[], def_str_Wind[], def_str_Thunder[],
     def_str_Machine[], def_str_Dark[], def_str_Weak[], def_str_Resist[], def_str_Neutral[];
 
-/* Turn order by Speed, asymmetric: a faster party counts only the square root of its lead (4x the enemy's Speed to
- * act twice every time, where the disc needs 2x), so the party's extra actions come from One More and Baton Pass; a
- * faster enemy keeps the disc's rule, its answer to having no One More. Both delays of a pair read the same speeds,
- * so def_turn_queue stays right. side is the acting one's (0 the party, 0x10 the enemy). */
+/* Turn order by Speed, asymmetric: a faster party's lead gives it no earlier turns (its Speed counts as the enemy's,
+ * so the turns alternate); its lead is a draw instead, made as each of its turns is spent (def_party_turn_delay).
+ * The party's sure extra actions are One More's and Baton Pass's (owner, 2026-11-30: Speed is already accuracy, and
+ * acting twice on a timer made the opening turn a free double). A faster enemy keeps the disc's rule, its answer to
+ * having no One More. Both delays of a pair read the same speeds, so def_turn_queue stays right. side is the acting
+ * one's (0 the party, 0x10 the enemy). */
 void def_turn_speeds(int side, int *own, int *other) {
     int *party = side == 0 ? own : other, *enemy = side == 0 ? other : own;
-    int product, root = 999, i;
     const DefPersona *p = persona_at(fightstg_battle.state.current[1] % 3);
 
     if (p != NULL && p->speed_x != 0 && *party > 0) { /* SPEED_X: its Speed is the party's times n */
@@ -795,11 +796,47 @@ void def_turn_speeds(int side, int *own, int *other) {
     if (!def_on() || *party <= *enemy || *enemy <= 0) {
         return;
     }
-    product = *party * *enemy;
-    for (i = 0; i < 10; i++) {
-        root = (root + product / root) / 2;
+    *party = *enemy;
+}
+
+/* The delay of the party's next turn as its command is spent: `delay` (get_delay(0, 0), just asked), or 0 when a
+ * faster party wins its Speed draw, (sqrt(party / enemy) - 1) / 2, at most DEF_SPEED_EXTRA_MAX_PM per mille: 300
+ * against 197 is 12%, against 240 6%, 4x the enemy's Speed 50% before the cap. The speeds are the ones get_delay
+ * read, SPEED_X included. */
+s32 def_party_turn_delay(s32 delay) {
+    int party, enemy, chance;
+    long long q, root, prev;
+    const DefPersona *p;
+
+    if (!def_on()) {
+        return delay;
     }
-    *party = root; /* the geometric mean: the lead p/e becomes sqrt(p/e) */
+    party = fightstg_rules.get_stats(0, 1, fightstg_battle.state.current[0])->stats[4];
+    enemy = fightstg_rules.get_stats(0x10, 0, fightstg_battle.state.current[1])->stats[4];
+    p = persona_at(fightstg_battle.state.current[1] % 3);
+    if (p != NULL && p->speed_x != 0 && party > 0) {
+        enemy = party * p->speed_x;
+    }
+    if (party <= enemy || enemy <= 0) {
+        return delay;
+    }
+    q = (long long)party * 1000000 / enemy; /* (party / enemy) x 1000^2: its root is the lead in per mille */
+    root = q;
+    do { /* Newton from above: falls to floor(sqrt(q)) */
+        prev = root;
+        root = (root + q / root) / 2;
+    } while (root < prev);
+    chance = (int)(prev - 1000) / 2;
+    if (chance > DEF_SPEED_EXTRA_MAX_PM) {
+        chance = DEF_SPEED_EXTRA_MAX_PM;
+    }
+    if ((int)(pad_random.next() % 1000) >= chance) {
+        return delay;
+    }
+    if (log_on()) {
+        LOG("speed extra action (party %d enemy %d chance %d/1000)", party, enemy, chance);
+    }
+    return 0;
 }
 
 /* The next turns, for the INFO panel's queue: with the command menu open, E the time left to the enemy's turn, Pe

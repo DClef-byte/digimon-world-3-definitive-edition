@@ -620,7 +620,8 @@ void def_enemy_override(struct FightstgEnemyRecord *rec);
  * before ours is the old "Enemy x2". */
 enum { DEF_TURN_PARTY, DEF_TURN_ENEMY };
 int def_turn_queue(unsigned char queue[3]);
-void def_turn_speeds(int side, int *own, int *other); /* the turn delay's speeds: a faster party's lead is square-rooted */
+void def_turn_speeds(int side, int *own, int *other); /* the turn delay's speeds: a faster party's lead gives no earlier turn */
+s32 def_party_turn_delay(s32 delay); /* the party's next turn delay as its command is spent: 0 when its Speed draw wins */
 s32 def_get_damage(u8 side, s32 id);
 s32 def_get_special_damage(u8 side, s32 id);
 int def_train_pity_guaranteed_tier(int tier);
