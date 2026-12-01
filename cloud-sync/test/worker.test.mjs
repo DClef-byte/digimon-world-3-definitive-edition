@@ -47,12 +47,28 @@ test.before(async () => {
   tmpPersist = mkdtempSync(join(tmpdir(), "dw3-sync-test-"));
   writeFileSync(
     join(WORKER_DIR, ".dev.vars"),
-    `IP_SALT=test-salt-abcdef\nADMIN_SECRET=${ADMIN_SECRET}\n`,
+    `IP_SALT=test-salt-abcdef\nADMIN_SECRET=${ADMIN_SECRET}\nFIXED_PAIR_CODE=000012\nFIXED_PAIR_ACCOUNT_ID=acc_fixed_test_001\nFIXED_PAIR_MAX_DEVICES=2\n`,
   );
 
   execFileSync(
     "wrangler",
     ["d1", "execute", "dw3-cloud-sync-db", "--local", "--persist-to", tmpPersist, "--file=./schema.sql"],
+    { cwd: WORKER_DIR, stdio: "pipe" },
+  );
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  execFileSync(
+    "wrangler",
+    [
+      "d1",
+      "execute",
+      "dw3-cloud-sync-db",
+      "--local",
+      "--persist-to",
+      tmpPersist,
+      "--command",
+      `INSERT INTO accounts (id, created_at, last_seen_at, status) VALUES ('acc_fixed_test_001', ${nowSec}, ${nowSec}, 'active');`,
+    ],
     { cwd: WORKER_DIR, stdio: "pipe" },
   );
 
@@ -585,4 +601,36 @@ test("SEND LOGS: a zip is kept without an account, a non-zip and a big body are 
     headers: { "X-Admin-Secret": ADMIN_SECRET },
   });
   assert.equal(badFilter.status, 400);
+});
+
+test("fixed pairing code auto-approves for target account and respects per-account max devices", async () => {
+  for (let i = 1; i <= 2; i++) {
+    const clRes = await fetch(`${BASE}/v1/pair/claim`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: "000012", device_name: `Fixed-${i}`, platform: "android" }),
+    });
+    assert.equal(clRes.status, 200);
+    const cl = await clRes.json();
+    assert.equal(cl.status, "approved");
+
+    const pollRes = await fetch(`${BASE}/v1/pair/poll`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ claim_id: cl.claim_id, claim_secret: cl.claim_secret }),
+    });
+    assert.equal(pollRes.status, 200);
+    const poll = await pollRes.json();
+    assert.equal(poll.status, "approved");
+    assert.equal(poll.account_id, "acc_fixed_test_001");
+    assert.ok(poll.device_token);
+  }
+
+  const capRes = await fetch(`${BASE}/v1/pair/claim`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code: "000012", device_name: "Fixed-3", platform: "android" }),
+  });
+  assert.equal(capRes.status, 409);
+  assert.equal((await capRes.json()).error, "max_devices_reached");
 });

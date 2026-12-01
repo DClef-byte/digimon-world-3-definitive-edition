@@ -6,6 +6,9 @@ export interface Env {
   ALLOW_TEST_ENDPOINTS?: string;
   IP_SALT?: string;
   ADMIN_SECRET?: string;
+  FIXED_PAIR_CODE?: string;
+  FIXED_PAIR_ACCOUNT_ID?: string;
+  FIXED_PAIR_MAX_DEVICES?: string;
 }
 
 export interface ClientMeta {

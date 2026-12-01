@@ -719,6 +719,21 @@ async function handleSavePull(
   });
 }
 
+function fixedPairConfig(env: Env): { code: string; accountId: string } | null {
+  const code = (env.FIXED_PAIR_CODE ?? "").replace(/\D/g, "");
+  const accountId = (env.FIXED_PAIR_ACCOUNT_ID ?? "").trim();
+  if (code.length !== 6 || !accountId) return null;
+  return { code, accountId };
+}
+
+function maxDevicesForAccount(env: Env, accountId: string): number {
+  const fixedAccountId = (env.FIXED_PAIR_ACCOUNT_ID ?? "").trim();
+  if (fixedAccountId && accountId === fixedAccountId) {
+    return intEnv(env.FIXED_PAIR_MAX_DEVICES, 100);
+  }
+  return intEnv(env.MAX_DEVICES_PER_ACCOUNT, 10);
+}
+
 async function handlePairCreate(env: Env, auth: AuthContext, ts: number): Promise<Response> {
   const rl = await checkRateLimit(env, `pair_create:acc:${auth.accountId}`, 12, 3600, ts);
   if (!rl.allowed) {
@@ -729,6 +744,7 @@ async function handlePairCreate(env: Env, auth: AuthContext, ts: number): Promis
 
   const ttl = intEnv(env.PAIRING_TTL_SEC, 300);
   const expiresAt = ts + ttl;
+  const fixed = fixedPairConfig(env);
 
   // Replace any older unapproved pairing code opened by this host device (preserve approved ones awaiting poll).
   await env.DB.prepare(
@@ -740,6 +756,7 @@ async function handlePairCreate(env: Env, auth: AuthContext, ts: number): Promis
   let code = "";
   for (let attempt = 0; attempt < 5; attempt++) {
     const candidate = randomSixDigitCode();
+    if (fixed && candidate === fixed.code) continue;
     try {
       await env.DB.prepare(
         `INSERT INTO pairing_codes (code, account_id, host_device_id, status, created_at, expires_at)
@@ -786,6 +803,54 @@ async function handlePairClaim(request: Request, env: Env, meta: ClientMeta, ts:
   const claimId = randomId("clm");
   const claimSecret = randomTokenHex(32);
   const claimSecretHash = await sha256Hex(claimSecret);
+
+  const fixed = fixedPairConfig(env);
+  if (fixed && code === fixed.code) {
+    const acc = await env.DB.prepare(`SELECT status FROM accounts WHERE id = ?1`)
+      .bind(fixed.accountId)
+      .first<{ status: string }>();
+    if (!acc || acc.status !== "active") {
+      return errJson("invalid_or_expired_code", 404);
+    }
+
+    const maxDevices = maxDevicesForAccount(env, fixed.accountId);
+    const cntRow = await env.DB.prepare(
+      `SELECT COUNT(*) AS cnt FROM devices WHERE account_id = ?1 AND status = 'active'`,
+    )
+      .bind(fixed.accountId)
+      .first<{ cnt: number }>();
+    if (Number(cntRow?.cnt ?? 0) >= maxDevices) {
+      return errJson("max_devices_reached", 409, `Maximum ${maxDevices} active devices per account`);
+    }
+
+    await env.DB.prepare(
+      `INSERT INTO pairing_codes (
+         code, account_id, host_device_id, status, created_at, expires_at,
+         claim_id, claim_secret_hash, pending_device_name, pending_platform,
+         pending_ip_hash, pending_country, pending_asn
+       ) VALUES (?1, ?2, 'fixed', 'approved', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`,
+    )
+      .bind(
+        randomId("fix"),
+        fixed.accountId,
+        ts,
+        ts + 120,
+        claimId,
+        claimSecretHash,
+        deviceName,
+        platform,
+        meta.ipHash,
+        meta.country,
+        meta.asn,
+      )
+      .run();
+
+    return json({
+      claim_id: claimId,
+      claim_secret: claimSecret,
+      status: "approved",
+    });
+  }
 
   const res = await env.DB.prepare(
     `UPDATE pairing_codes
@@ -862,7 +927,7 @@ async function handlePairApprove(request: Request, env: Env, auth: AuthContext, 
     return json({ ok: true, status: "denied" });
   }
 
-  const maxDevices = intEnv(env.MAX_DEVICES_PER_ACCOUNT, 10);
+  const maxDevices = maxDevicesForAccount(env, auth.accountId);
   const cntRow = await env.DB.prepare(
     `SELECT
        (SELECT COUNT(*) FROM devices WHERE account_id = ?1 AND status = 'active') +
@@ -945,7 +1010,7 @@ async function handlePairPoll(request: Request, env: Env, meta: ClientMeta, ts: 
     return json({ status: row.status, expires_in: Math.max(0, Number(row.expires_at) - ts) });
   }
 
-  const maxDevices = intEnv(env.MAX_DEVICES_PER_ACCOUNT, 10);
+  const maxDevices = maxDevicesForAccount(env, row.account_id);
   // Atomically verify active account + device cap + consume approved pairing in a single statement.
   const del = await env.DB.prepare(
     `DELETE FROM pairing_codes
