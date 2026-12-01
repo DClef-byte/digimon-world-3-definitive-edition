@@ -1696,7 +1696,7 @@ static void start_game(void) {
 #if defined(DW3_TARGET_PC) && defined(__linux__)
             if (recomp_data_dir()) { /* the disc check's stamps and any other cache: {data}/cache */
                 char cache[1100];
-                snprintf(cache, sizeof(cache), "%s/cache", game_dir);
+                snprintf(cache, sizeof(cache), "%s/cache", recomp_data_dir());
                 setenv("XDG_CACHE_HOME", cache, 1);
             }
 #endif
@@ -2444,75 +2444,175 @@ static int is_program(const char *path, const char *name) {
     return r == 4 && !memcmp(m, "\x7f" "ELF", 4);
 }
 
-/* One file; 0 when the copy is whole, else no copy is left. */
-static int copy_file(const char *src, const char *dst) {
-    FILE *in = fopen(src, "rb"), *out = in ? fopen(dst, "wb") : NULL;
+/* The first start's copy into {data} keeps three files of its own there (none named ".recomplauncher-", that's
+ * RecompLauncher's): `adopted`, written last once the copy is whole, the only sign it is done; `adopting`, the
+ * journal of a copy under way ("- name" before name.copying is written, "+ name" once it was renamed into place), so
+ * a failed or killed copy takes back exactly what it put there; and name.copying, a file on its way. */
+static int adopt_note(FILE *j, char kind, const char *rel) {
+    if (fprintf(j, "%c %s\n", kind, rel) < 0 || fflush(j) != 0 || fsync(fileno(j)) != 0) {
+        fprintf(stderr, "dw3-launcher: could not write the copy's journal (%s)\n", strerror(errno));
+        return -1;
+    }
+    return 0;
+}
+
+/* One file, through dst.copying, renamed over dst only once it is whole and as big as the source. It keeps the
+ * source's read and write bits. 0, else -1 with the reason logged and no copy left. */
+static int copy_file(const char *src, const struct stat *st, const char *dst, const char *rel, FILE *j) {
+    char tmp[1600];
+    mode_t mode = (st->st_mode & 0666) | 0600;
+    snprintf(tmp, sizeof(tmp), "%s.copying", dst);
+    if (adopt_note(j, '-', rel) != 0) return -1;
+    unlink(tmp); /* a killed start's */
+    FILE *in = fopen(src, "rb"), *out = NULL;
+    int fd = in ? open(tmp, O_WRONLY | O_CREAT | O_EXCL, mode) : -1;
+    if (fd >= 0 && !(out = fdopen(fd, "wb"))) close(fd);
+    const char *step = !in ? "read" : fd < 0 ? "create" : "write";
+    int ok = out != NULL, err = errno;
     char buf[1 << 15];
     size_t r;
-    int ok = in && out;
-    while (ok && (r = fread(buf, 1, sizeof(buf), in)) > 0) ok = fwrite(buf, 1, r, out) == r;
-    if (in && ferror(in)) ok = 0;
+    long long total = 0;
+    struct stat got;
+    while (ok && (r = fread(buf, 1, sizeof(buf), in)) > 0) {
+        ok = fwrite(buf, 1, r, out) == r;
+        total += (long long)r;
+    }
+    if (ok && ferror(in)) ok = 0, step = "read";
+    if (ok && (fflush(out) != 0 || fsync(fileno(out)) != 0)) ok = 0;
+    if (!ok) err = errno;
+    if (ok && (fstat(fileno(out), &got) != 0 || got.st_size != st->st_size || total != (long long)st->st_size))
+        ok = 0, step = "copy whole (its size changed)", err = EIO;
     if (in) fclose(in);
-    if (out && fclose(out) != 0) ok = 0;
-    if (out && !ok) remove(dst); /* only the half-written copy */
+    if (out && fclose(out) != 0 && ok) ok = 0, err = errno;
+    if (ok && rename(tmp, dst) != 0) ok = 0, step = "rename", err = errno;
+    if (!ok) {
+        unlink(tmp);
+        fprintf(stderr, "dw3-launcher: could not copy %s (%s: %s)\n", src, step, strerror(err));
+        return -1;
+    }
+    return adopt_note(j, '+', rel);
+}
+
+/* Copies what `from` holds into {data}/rel, never over a file there but the top's settings.json (see
+ * recomp_data_adopt). Files through links too (stat), never a linked folder. Skips programs, files over 64 MB (a disc
+ * image), portable.txt, and in the program's own folder its mods/ (the release's). Returns how many it could not copy. */
+static int copy_tree(const char *data, const char *from, const char *rel, int program_dir, FILE *j) {
+    char to[1400];
+    snprintf(to, sizeof(to), "%s%s%s", data, rel[0] ? "/" : "", rel);
+    DIR *d = opendir(from);
+    if (!d || (mkdir(to, 0755) != 0 && errno != EEXIST)) {
+        fprintf(stderr, "dw3-launcher: could not copy %s (%s)\n", from, strerror(errno));
+        if (d) closedir(d);
+        return 1;
+    }
+    int fails = 0;
+    struct dirent *e;
+    while ((e = readdir(d))) {
+        char src[1400], dst[1500], sub[1400];
+        struct stat st, ln;
+        const char *n = e->d_name;
+        int top = !rel[0];
+        if (!strcmp(n, ".") || !strcmp(n, "..") || !strcmp(n, "portable.txt") || strchr(n, '\n') ||
+            (top && (!strcmp(n, "adopted") || !strcmp(n, "adopting"))))
+            continue;
+        snprintf(src, sizeof(src), "%s/%s", from, n);
+        snprintf(dst, sizeof(dst), "%s/%s", to, n);
+        snprintf(sub, sizeof(sub), "%s%s%s", rel, top ? "" : "/", n);
+        if (stat(src, &st) != 0) {
+            if (errno == ENOENT) continue; /* a link to nothing, or gone */
+            fprintf(stderr, "dw3-launcher: could not copy %s (%s)\n", src, strerror(errno));
+            fails++;
+            continue;
+        }
+        if (S_ISDIR(st.st_mode)) {
+            if (lstat(src, &ln) == 0 && S_ISDIR(ln.st_mode) && !(program_dir && !strcmp(n, "mods")))
+                fails += copy_tree(data, src, sub, 0, j);
+            continue;
+        }
+        if (!S_ISREG(st.st_mode) || st.st_size > 64L * 1024 * 1024 ||
+            (!(top && !strcmp(n, "settings.json")) && lstat(dst, &ln) == 0) || is_program(src, n))
+            continue;
+        if (copy_file(src, &st, dst, sub, j) != 0) fails++;
+    }
+    closedir(d);
+    return fails;
+}
+
+/* Takes back what an unfinished copy put in {data}, from its journal: the files it renamed in and any on their way,
+ * only those. The old folder is never touched. */
+static void adopt_take_back(const char *data, const char *journal) {
+    FILE *f = fopen(journal, "rb");
+    if (!f) return;
+    char line[1500], p[2800];
+    while (fgets(line, sizeof(line), f)) {
+        size_t l = strlen(line);
+        if (l < 3 || line[l - 1] != '\n' || line[1] != ' ' || (line[0] != '-' && line[0] != '+'))
+            continue; /* a line a kill cut off */
+        line[l - 1] = 0;
+        snprintf(p, sizeof(p), "%s/%s%s", data, line + 2, line[0] == '-' ? ".copying" : "");
+        unlink(p);
+    }
+    fclose(f);
+    unlink(journal);
+}
+
+/* `adopted`, through adopted.copying: the copy is done. */
+static int adopt_mark(const char *data, const char *old) {
+    char p[1200], tmp[1300];
+    snprintf(p, sizeof(p), "%s/adopted", data);
+    snprintf(tmp, sizeof(tmp), "%s.copying", p);
+    FILE *f = fopen(tmp, "wb");
+    int ok = f && fprintf(f, "%s\n", old) >= 0 && fflush(f) == 0 && fsync(fileno(f)) == 0;
+    if (f && fclose(f) != 0) ok = 0;
+    if (ok && rename(tmp, p) != 0) ok = 0;
+    if (!ok) {
+        fprintf(stderr, "dw3-launcher: could not write %s (%s)\n", p, strerror(errno));
+        unlink(tmp);
+    }
     return ok ? 0 : -1;
 }
 
-/* Copies what `from` holds into `to`, never over a file `to` has. Skips links, programs, files over 64 MB (a disc
- * image), portable.txt, and in the program's own folder its mods/ (the release's). */
-static void copy_tree(const char *from, const char *to, int program_dir) {
-    DIR *d = opendir(from);
-    struct dirent *e;
-    mkdir(to, 0755);
-    while (d && (e = readdir(d))) {
-        char src[1400], dst[1400];
-        struct stat st;
-        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") || !strcmp(e->d_name, "portable.txt")) continue;
-        snprintf(src, sizeof(src), "%s/%s", from, e->d_name);
-        snprintf(dst, sizeof(dst), "%s/%s", to, e->d_name);
-        if (lstat(src, &st) != 0) continue;
-        if (S_ISDIR(st.st_mode)) {
-            if (!(program_dir && !strcmp(e->d_name, "mods"))) copy_tree(src, dst, 0);
-            continue;
-        }
-        if (!S_ISREG(st.st_mode) || st.st_size > 64L * 1024 * 1024 || access(dst, F_OK) == 0 ||
-            is_program(src, e->d_name))
-            continue;
-        copy_file(src, dst);
-    }
-    if (d) closedir(d);
-}
-
 /* A player who played under RecompLauncher before {data} has their saves and settings where the rule above put them
- * (beside the program with portable.txt, else ~/.local/share/dw2003). The first start with an empty {data} copies
- * them in; the old files stay. */
-static void recomp_data_adopt(const char *exe, const char *data) {
-    char p[1200], old[1100];
-    snprintf(p, sizeof(p), "%s/tui.state", data);
-    if (access(p, F_OK) == 0) return;
-    snprintf(p, sizeof(p), "%s/card1.mcd", data);
-    if (access(p, F_OK) == 0) return;
+ * (beside the program with portable.txt, else ~/.local/share/dw2003). The first start copies them in; the old files
+ * stay. RecompLauncher writes {data}/settings.json at Play, before that start (its schema and the disc path, both in
+ * the old file too): the player's old one takes its place. 0 when {data} is the settings directory; -1 when the copy
+ * was not whole: it is taken back, `keep` is the old folder, which this start keeps using, and the next one tries
+ * again. */
+static int recomp_data_adopt(const char *exe, const char *data, char *keep, size_t keep_n) {
+    char mark[1200], journal[1200], p[1200], old[1100] = "";
+    snprintf(mark, sizeof(mark), "%s/adopted", data);
+    snprintf(journal, sizeof(journal), "%s/adopting", data);
+    if (access(mark, F_OK) == 0) {
+        unlink(journal); /* a start killed after `adopted` */
+        return 0;
+    }
+    adopt_take_back(data, journal); /* a killed start's copies */
     snprintf(p, sizeof(p), "%s/portable.txt", exe);
     int program_dir = access(p, F_OK) == 0;
     const char *xdg = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
     if (program_dir) snprintf(old, sizeof(old), "%s", exe);
     else if (xdg && xdg[0] == '/') snprintf(old, sizeof(old), "%s/dw2003", xdg); /* SDL_GetPrefPath's, without making it */
     else if (home && home[0] == '/') snprintf(old, sizeof(old), "%s/.local/share/dw2003", home);
-    else return;
     char a[PATH_MAX], b[PATH_MAX];
-    if (!realpath(old, a) || (realpath(data, b) && !strcmp(a, b))) return;
+    if (!old[0] || !realpath(old, a) || (realpath(data, b) && !strcmp(a, b))) {
+        adopt_mark(data, ""); /* nothing to copy */
+        return 0;
+    }
     fprintf(stderr, "dw3-launcher: first start in %s: copying the saves and settings from %s\n", data, old);
-    /* RecompLauncher writes {data}/settings.json at Play, before this start (its schema and the disc path, both in
-     * the old file too): the player's old one takes its place. */
-    char src[1200], dst[1200], tmp[1300];
-    struct stat st;
-    snprintf(src, sizeof(src), "%s/settings.json", old);
-    snprintf(dst, sizeof(dst), "%s/settings.json", data);
-    snprintf(tmp, sizeof(tmp), "%s.old", dst);
-    if (lstat(src, &st) == 0 && S_ISREG(st.st_mode) && st.st_size <= 64L * 1024 * 1024 && access(dst, F_OK) == 0 &&
-        copy_file(src, tmp) == 0 && rename(tmp, dst) != 0)
-        remove(tmp);
-    copy_tree(old, data, program_dir);
+    mkdir(data, 0755); /* RecompLauncher makes it; a hand-made start may not have */
+    FILE *j = fopen(journal, "ab");
+    if (!j) fprintf(stderr, "dw3-launcher: could not write %s (%s)\n", journal, strerror(errno));
+    int fails = j ? copy_tree(data, old, "", program_dir, j) : 1;
+    if (j && fclose(j) != 0) fails++;
+    if (!fails && adopt_mark(data, old) == 0) {
+        unlink(journal);
+        return 0;
+    }
+    fprintf(stderr, "dw3-launcher: the copy into %s was not whole: this start keeps using %s, the next one tries again\n",
+            data, old);
+    adopt_take_back(data, journal);
+    snprintf(keep, keep_n, "%s", old);
+    return -1;
 }
 #endif
 #endif
@@ -2542,6 +2642,28 @@ static char *read_text(const char *path) {
     if (b) b[r] = 0;
     return b;
 }
+
+#if defined(DW3_TARGET_PC) && defined(__linux__)
+/* An earlier run's folder, whole (links themselves, never what they point at). */
+static void st_rm_tree(const char *path) {
+    struct stat st;
+    if (lstat(path, &st) != 0) return;
+    if (S_ISDIR(st.st_mode)) {
+        DIR *d = opendir(path);
+        struct dirent *e;
+        while (d && (e = readdir(d))) {
+            char p[1400];
+            if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
+            snprintf(p, sizeof(p), "%s/%s", path, e->d_name);
+            st_rm_tree(p);
+        }
+        if (d) closedir(d);
+        rmdir(path);
+    } else {
+        unlink(path);
+    }
+}
+#endif
 
 static int replace_in_file(const char *path, const char *from, const char *to) {
     char *t = read_text(path);
@@ -2601,48 +2723,47 @@ static int self_test(const char *root) {
           "settings directory: the launcher's own folder with portable.txt");
 #ifdef __linux__
     {
-        char data[1200], cp[1300], base[1100], cwd[600];
+        char data[1200], cp[1300], base[1100], cwd[600], keep[1200];
         const char *rl_saved = getenv("RECOMPLAUNCHER_DATA");
         char rl_keep[1200];
+        struct stat st;
         snprintf(rl_keep, sizeof(rl_keep), "%s", rl_saved ? rl_saved : "");
         /* RecompLauncher's {data} is absolute, and recomp_data_dir takes no other: CI's DIR is relative */
         if (root[0] == '/') snprintf(base, sizeof(base), "%s", root);
         else snprintf(base, sizeof(base), "%s/%s", getcwd(cwd, sizeof(cwd)) ? cwd : ".", root);
         snprintf(data, sizeof(data), "%s/recompdata", base);
+        st_rm_tree(data); /* an earlier run's */
         setenv("RECOMPLAUNCHER_DATA", data, 1);
         check(settings_dir_for(exe, got, sizeof(got)) == 0 && !strcmp(got, data),
               "settings directory: RecompLauncher's data folder, over portable.txt");
-        snprintf(cp, sizeof(cp), "%s/card1.mcd", data);
-        remove(cp); /* an earlier run's */
         snprintf(cp, sizeof(cp), "%s/card1.mcd", exe);
         write_text(cp, "old card");
         snprintf(cp, sizeof(cp), "%s/mods", exe);
         mkdir(cp, 0755);
-        recomp_data_adopt(exe, data);
+        int rc = recomp_data_adopt(exe, data, keep, sizeof(keep));
         snprintf(cp, sizeof(cp), "%s/card1.mcd", data);
         char *t = read_text(cp);
         snprintf(q, sizeof(q), "%s/portable.txt", data);
         snprintf(what, sizeof(what), "%s/mods", data);
-        check(t && !strcmp(t, "old card") && access(q, F_OK) != 0 && access(what, F_OK) != 0,
-              "data folder: the first start copies the old card in (not portable.txt nor the release's mods)");
+        snprintf(p, sizeof(p), "%s/adopted", data);
+        snprintf(cp, sizeof(cp), "%s/adopting", data);
+        check(rc == 0 && t && !strcmp(t, "old card") && access(q, F_OK) != 0 && access(what, F_OK) != 0 &&
+                  access(p, F_OK) == 0 && access(cp, F_OK) != 0,
+              "data folder: the first start copies the old card in (not portable.txt nor the release's mods), then `adopted`");
         free(t);
         snprintf(cp, sizeof(cp), "%s/card1.mcd", exe);
         write_text(cp, "newer old card");
-        recomp_data_adopt(exe, data);
+        rc = recomp_data_adopt(exe, data, keep, sizeof(keep));
         snprintf(cp, sizeof(cp), "%s/card1.mcd", data);
         t = read_text(cp);
         snprintf(q, sizeof(q), "%s/card1.mcd", exe);
-        check(t && !strcmp(t, "old card") && access(q, F_OK) == 0,
-              "data folder: a later start copies nothing over it, and the old card stays");
+        check(rc == 0 && t && !strcmp(t, "old card") && access(q, F_OK) == 0,
+              "data folder: with `adopted`, a later start copies nothing again, and the old card stays");
         free(t);
         /* exFAT or NTFS shows every file 0777: the card still comes, programs (by content or name) do not */
         snprintf(data, sizeof(data), "%s/recompdata-exfat", base);
+        st_rm_tree(data);
         setenv("RECOMPLAUNCHER_DATA", data, 1);
-        static const char *const fresh[] = {"card1.mcd", "a.elf", "dw2003-launcher"};
-        for (size_t i = 0; i < sizeof(fresh) / sizeof(fresh[0]); i++) {
-            snprintf(cp, sizeof(cp), "%s/%s", data, fresh[i]);
-            remove(cp); /* an earlier run's */
-        }
         snprintf(cp, sizeof(cp), "%s/card1.mcd", exe);
         write_text(cp, "exfat card");
         chmod(cp, 0755);
@@ -2650,41 +2771,116 @@ static int self_test(const char *root) {
         write_text(cp, "\x7f" "ELF not a save");
         snprintf(cp, sizeof(cp), "%s/dw2003-launcher", exe);
         write_text(cp, "#!/bin/sh\n");
-        recomp_data_adopt(exe, data);
+        snprintf(cp, sizeof(cp), "%s/card2-elsewhere.mcd", base);
+        write_text(cp, "linked card");
+        snprintf(q, sizeof(q), "%s/card2.mcd", exe);
+        remove(q);
+        if (symlink(cp, q) != 0) fprintf(stderr, "self-test: no link %s (%s)\n", q, strerror(errno));
+        rc = recomp_data_adopt(exe, data, keep, sizeof(keep));
         snprintf(cp, sizeof(cp), "%s/card1.mcd", data);
         t = read_text(cp);
         snprintf(q, sizeof(q), "%s/a.elf", data);
         snprintf(what, sizeof(what), "%s/dw2003-launcher", data);
-        check(t && !strcmp(t, "exfat card") && access(q, F_OK) != 0 && access(what, F_OK) != 0,
+        check(rc == 0 && t && !strcmp(t, "exfat card") && access(q, F_OK) != 0 && access(what, F_OK) != 0,
               "data folder: a card with the execute bit (exFAT/NTFS) is copied; an ELF file and the launcher are not");
         free(t);
-        snprintf(cp, sizeof(cp), "%s/a.elf", exe);
-        remove(cp);
-        snprintf(cp, sizeof(cp), "%s/dw2003-launcher", exe);
-        remove(cp);
+        snprintf(cp, sizeof(cp), "%s/card2.mcd", data);
+        t = read_text(cp);
+        check(t && !strcmp(t, "linked card") && lstat(cp, &st) == 0 && S_ISREG(st.st_mode),
+              "data folder: a card that is a link is copied as a file");
+        free(t);
+        static const char *const gone[] = {"a.elf", "dw2003-launcher", "card2.mcd"};
+        for (size_t i = 0; i < sizeof(gone) / sizeof(gone[0]); i++) {
+            snprintf(cp, sizeof(cp), "%s/%s", exe, gone[i]);
+            remove(cp);
+        }
         /* RecompLauncher's Play wrote {data}/settings.json before the first start: the old one replaces it */
         snprintf(data, sizeof(data), "%s/recompdata-play", base);
+        st_rm_tree(data);
         setenv("RECOMPLAUNCHER_DATA", data, 1);
         mkdir(data, 0755);
-        static const char *const fresh2[] = {"card1.mcd", "settings.json.old"};
-        for (size_t i = 0; i < sizeof(fresh2) / sizeof(fresh2[0]); i++) {
-            snprintf(cp, sizeof(cp), "%s/%s", data, fresh2[i]);
-            remove(cp); /* an earlier run's */
-        }
         snprintf(cp, sizeof(cp), "%s/settings.json", data);
         write_text(cp, "{\"schema\": 1, \"disc\": {\"path\": \"/d.bin\"}}");
         snprintf(cp, sizeof(cp), "%s/settings.json", exe);
         write_text(cp, "{\"schema\": 1, \"old\": true}");
-        recomp_data_adopt(exe, data);
+        rc = recomp_data_adopt(exe, data, keep, sizeof(keep));
         snprintf(cp, sizeof(cp), "%s/settings.json", data);
         t = read_text(cp);
-        snprintf(q, sizeof(q), "%s/settings.json.old", data);
+        snprintf(q, sizeof(q), "%s/settings.json.copying", data);
         snprintf(what, sizeof(what), "%s/card1.mcd", data);
-        check(t && strstr(t, "\"old\"") && access(q, F_OK) != 0 && access(what, F_OK) == 0,
+        check(rc == 0 && t && strstr(t, "\"old\"") && access(q, F_OK) != 0 && access(what, F_OK) == 0,
               "data folder: the first start's old settings.json replaces the one RecompLauncher wrote at Play");
         free(t);
         snprintf(cp, sizeof(cp), "%s/settings.json", exe);
         remove(cp);
+        /* A copy that fails (here card1.mcd.copying can't be made) is taken back, and the old folder stays in use */
+        snprintf(data, sizeof(data), "%s/recompdata-fail", base);
+        st_rm_tree(data);
+        setenv("RECOMPLAUNCHER_DATA", data, 1);
+        snprintf(cp, sizeof(cp), "%s/tui.state", exe);
+        write_text(cp, "old tui");
+        snprintf(cp, sizeof(cp), "%s/card1.mcd.copying", data);
+        mkdir(data, 0755);
+        mkdir(cp, 0755);
+        snprintf(cp, sizeof(cp), "%s/card1.mcd.copying/in-the-way", data);
+        write_text(cp, "");
+        keep[0] = 0;
+        rc = recomp_data_adopt(exe, data, keep, sizeof(keep));
+        snprintf(cp, sizeof(cp), "%s/tui.state", data);
+        snprintf(q, sizeof(q), "%s/adopted", data);
+        snprintf(what, sizeof(what), "%s/adopting", data);
+        snprintf(p, sizeof(p), "%s/tui.state", exe);
+        int took_back = access(cp, F_OK) != 0 && access(q, F_OK) != 0 && access(what, F_OK) != 0;
+        snprintf(cp, sizeof(cp), "%s/card1.mcd", data);
+        check(rc != 0 && !strcmp(keep, exe) && took_back && access(cp, F_OK) != 0 && access(p, F_OK) == 0,
+              "data folder: a copy that fails is taken back, without `adopted`, and that start keeps the old folder");
+        /* the player plays on in the old folder; the next start, which can copy, takes the newer save */
+        snprintf(cp, sizeof(cp), "%s/card1.mcd", exe);
+        write_text(cp, "newest old card");
+        snprintf(cp, sizeof(cp), "%s/card1.mcd.copying", data);
+        st_rm_tree(cp);
+        rc = recomp_data_adopt(exe, data, keep, sizeof(keep));
+        snprintf(cp, sizeof(cp), "%s/card1.mcd", data);
+        t = read_text(cp);
+        snprintf(p, sizeof(p), "%s/tui.state", data);
+        char *u = read_text(p);
+        check(rc == 0 && t && !strcmp(t, "newest old card") && u && !strcmp(u, "old tui") && access(q, F_OK) == 0,
+              "data folder: after a failed copy, the next start copies the newer old save and writes `adopted`");
+        free(t);
+        free(u);
+        /* A start killed mid-copy: its journal names what it put in {data}; the next start takes back exactly those */
+        snprintf(data, sizeof(data), "%s/recompdata-killed", base);
+        st_rm_tree(data);
+        setenv("RECOMPLAUNCHER_DATA", data, 1);
+        mkdir(data, 0755);
+        snprintf(cp, sizeof(cp), "%s/card1.mcd", data);
+        write_text(cp, "copied before the kill");
+        snprintf(cp, sizeof(cp), "%s/tui.state.copying", data);
+        write_text(cp, "old t");
+        snprintf(cp, sizeof(cp), "%s/pad.map", data);
+        write_text(cp, "not the copy's"); /* not in the journal: stays */
+        snprintf(cp, sizeof(cp), "%s/adopting", data);
+        write_text(cp, "- card1.mcd\n+ card1.mcd\n- tui.state\n+ tui.s");
+        snprintf(cp, sizeof(cp), "%s/pad.map", exe);
+        write_text(cp, "old pad");
+        rc = recomp_data_adopt(exe, data, keep, sizeof(keep));
+        snprintf(cp, sizeof(cp), "%s/card1.mcd", data);
+        t = read_text(cp);
+        snprintf(p, sizeof(p), "%s/pad.map", data);
+        u = read_text(p);
+        snprintf(q, sizeof(q), "%s/tui.state.copying", data);
+        snprintf(what, sizeof(what), "%s/adopting", data);
+        snprintf(p, sizeof(p), "%s/adopted", data);
+        check(rc == 0 && t && !strcmp(t, "newest old card") && u && !strcmp(u, "not the copy's") && access(q, F_OK) != 0 &&
+                  access(what, F_OK) != 0 && access(p, F_OK) == 0,
+              "data folder: a killed copy's files are taken back by its journal and copied again whole");
+        free(t);
+        free(u);
+        static const char *const left[] = {"tui.state", "pad.map"};
+        for (size_t i = 0; i < sizeof(left) / sizeof(left[0]); i++) {
+            snprintf(cp, sizeof(cp), "%s/%s", exe, left[i]);
+            remove(cp);
+        }
         if (rl_saved) setenv("RECOMPLAUNCHER_DATA", rl_keep, 1);
         else unsetenv("RECOMPLAUNCHER_DATA");
     }
@@ -3237,7 +3433,9 @@ int main(int argc, char **argv) {
         return 3;
     }
 #ifdef __linux__
-    if (recomp_data_dir() && !self_test_dir) recomp_data_adopt(exe_dir, game_dir);
+    char keep[512];
+    if (recomp_data_dir() && !self_test_dir && recomp_data_adopt(exe_dir, game_dir, keep, sizeof(keep)) != 0)
+        snprintf(game_dir, sizeof(game_dir), "%s", keep); /* until the copy is whole */
 #endif
 #else
     if (getenv("DW3_PORTMASTER") || getenv("CFW_NAME")) is_portmaster = 1;
