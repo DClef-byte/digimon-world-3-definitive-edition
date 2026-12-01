@@ -2990,17 +2990,17 @@ static int self_test(const char *root) {
             char *v1 = strdup("{\"version\":1,\"slots\":[{\"gen\":3}]}"),
                  *v2_090 = strdup("{\"version\":2,\"slots\":[{\"gen\":3}]}"),
                  *j = strdup("{\"version\":2,\"slots\":[{\"gen\":3,\"story\":{}}]}"),
-                 *n = strdup("{\"version\":4,\"slots\":[]}"), *o2 = strdup("[1]");
+                 *n = strdup("{\"version\":5,\"slots\":[]}"), *o2 = strdup("[1]");
             int from = 0;
             check(migrate_save_text(&v1, &from) == MIGRATE_NONE && !strcmp(v1, "{\"version\":1,\"slots\":[{\"gen\":3}]}"),
                   "schema: pre-0.9.1 version 1 save is not migrated");
             check(migrate_save_text(&v2_090, &from) == MIGRATE_NONE && !strcmp(v2_090, "{\"version\":2,\"slots\":[{\"gen\":3}]}"),
                   "schema: 0.9.0 version 2 save without story is not migrated");
             check(migrate_save_text(&j, &from) == MIGRATE_DONE && from == 2 &&
-                      !strcmp(j, "{\"version\":3,\"slots\":[{\"gen\":3,\"story\":{}}]}"),
-                  "schema: 0.9.1+ expansion save steps 2 -> 3 and nothing else changes");
-            check(migrate_save_text(&j, &from) == MIGRATE_NONE, "schema: version 3 is current");
-            check(migrate_save_text(&n, &from) == MIGRATE_NEWER && strstr(n, "\"version\":4"), "schema: a newer expansion save is left alone");
+                      !strcmp(j, "{\"version\":4,\"slots\":[{\"gen\":3,\"story\":{}}]}"),
+                  "schema: 0.9.1+ expansion save steps 2 -> 4 and nothing else changes");
+            check(migrate_save_text(&j, &from) == MIGRATE_NONE, "schema: version 4 is current");
+            check(migrate_save_text(&n, &from) == MIGRATE_NEWER && strstr(n, "\"version\":5"), "schema: a newer expansion save is left alone");
             check(migrate_save_text(&o2, &from) == MIGRATE_NONE && !strcmp(o2, "[1]"), "schema: a file that is not the game's is left alone");
             free(v1); free(v2_090); free(j); free(n); free(o2);
         }
@@ -3013,7 +3013,7 @@ static int self_test(const char *root) {
         check(migrate_saves() == 1, "schema: card1.def.json migrated");
         {
             char *t = slurp(tp);
-            check(t && strstr(t, "\"version\": 3"), "schema: card1.def.json is on version 3");
+            check(t && strstr(t, "\"version\": 4"), "schema: card1.def.json is on version 4");
             free(t);
             snprintf(tp, sizeof(tp), "%s/card1.def.json.v2.bak", game_dir);
             t = slurp(tp);
