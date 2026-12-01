@@ -128,9 +128,11 @@ Dispositivos probados, detalles de instalación y problemas conocidos: [`.ci-cd/
    **resolución** interna (3X por defecto), el renderizador por **GPU** o por software y los **filtros** de pantalla. El
    launcher se actualiza solo cuando sale una versión nueva.
 
-**¿Vienes de una versión anterior?** Tu partida guardada se abre y se juega. Para darle las nuevas tablas de MP y TP,
-ejecuta una vez `tools/convert_save_mp.py card1.mcd` (guarda una copia de seguridad). El launcher pone al día por sí solo sus ajustes y el guardado de expansión junto
-a la tarjeta (`card1.def.json`), y conserva el archivo anterior como copia.
+**¿Vienes de una versión anterior?** Las partidas de la **0.9.1 o posterior** se abren y se juegan: el launcher pone
+al día por sí solo sus ajustes y el guardado de expansión junto a la tarjeta (`card1.def.json`), guardando una copia
+de seguridad. Las partidas **anteriores a la 0.9.1** no se migran (empieza una partida nueva). Las partidas originales
+de PS1 también se abren y se juegan — ejecuta una vez `tools/convert_save_mp.py card1.mcd` para las nuevas tablas de
+MP y TP (guarda una copia de seguridad).
 
 ---
 
@@ -361,8 +363,8 @@ La Definitive Edition no cambia adónde va la historia. Cambia cómo se cuenta, 
   palabras, y cientos de líneas posteriores cambian según lo que elegiste. Cada decisión se recuerda — moldeando vínculos,
   reputación y 10 combates contra jefes, pudiendo hacer la aventura más fácil o más difícil.
 - **Un guion reescrito** (escrito, revisado y curado personalmente en portugués de Brasil con la jerga y el tono de los
-  doblajes clásicos de anime de los 80/90, y traducido directamente al inglés; en español se juega la campaña original
-  del disco): las frases infantiles se han hecho adultas, el orden y las misiones no se tocan, y el héroe está escrito
+  doblajes clásicos de anime de los 80/90, y traducido a partir de él al inglés, francés, alemán, italiano y
+ español): las frases infantiles se han hecho adultas, el orden y las misiones no se tocan, y el héroe está escrito
   para quien esté jugando.
 - **Una figura encapuchada** corta el paso en el Bug Maze, y **una sala donde el tiempo se detiene** espera antes del
   punto sin retorno, para asegurarse de que estás listo.
@@ -392,7 +394,7 @@ paga un cristal y desbloquea una **skin de héroe**.
 ## Tu héroe, a tu manera
 
 **Girls Power**: en New Game, elige **Kail** o **Junior** como héroe. Los papeles se intercambian en los sprites del
-campo, las escenas, las acciones de campo y los menús, con cada fotograma que le faltaba a Kail dibujado a mano, y el
+campo, las escenas, las acciones de campo y los menús, con cada fotograma que le faltaba a Kail dibujado píxel a píxel, y el
 texto de la historia sigue el intercambio. Trece **skins de héroe** de las cacerías Super Rare recolorean el pelo y la
 ropa de tu héroe.
 
@@ -440,15 +442,26 @@ El juego se puede jugar de principio a fin, y todos los sistemas descritos arrib
 joven: parte de él solo se ha jugado unas pocas veces, así que cuenta con asperezas y hotfixes frecuentes. Lo que queda:
 
 - **Revisión de las traducciones.** La historia reescrita fue escrita, revisada y curada personalmente en portugués de
-  Brasil (con jerga y tono de animes clásicos de los 80/90), y traducida directamente al inglés. Francés, alemán, italiano
-  y español cubren los textos propios de la Definitive Edition (traducidos con ayuda de máquina, aún no leídos en el juego
-  por hablantes nativos: espera frases torpes y algunas etiquetas demasiado anchas para su caja); en esos cuatro idiomas
-  se juega la campaña original del disco.
+  Brasil (con jerga y tono de animes clásicos de los 80/90), y traducida a partir de ella al inglés, francés, alemán,
+  italiano y español. Los cuatro últimos aún no los han leído en el juego hablantes nativos: espera frases torpes y
+  algunas etiquetas demasiado anchas para su caja.
 - **El equilibrio general del juego.** Hasta ahora se equilibró solo por cálculo. Lo estoy jugando en paralelo y
   publicando hotfixes sobre la marcha, la Chosen Evolution y los combates secretos del final incluidos.
+- **Cierres conocidos.** Algunos jugadores tienen cierres que aún no podemos reproducir, sobre todo en Windows (código
+  `0xC0000005`). Si te pasa, pon DEBUG > REGISTROS en COMPLETO (o LEVE, para enviar menos), juega hasta que vuelva a pasar y
+  luego DEBUG > ENVIAR LOGS: el registro del juego y su informe del cierre son lo que hace posible una corrección. Con
+  enviarlo basta; una issue con el código del informe nos permite responderte.
 
 No hay nada más planeado: de aquí en adelante el trabajo son hotfixes. Los errores van al
 [issue tracker](https://github.com/al4xdev/digimon-world-3-definitive-edition/issues).
+
+### Ritmo de actualizaciones
+
+- **0.9.3 – 0.9.5** (después de 0.9.2): actualizaciones semanales.
+- **0.9.6 – 0.9.9**: actualizaciones quincenales. Al llegar a la 0.9.9 se evaluará si hacen falta más cambios, pudiendo añadir hasta cinco actualizaciones extra antes de la 1.0.
+- **1.0 en adelante**: hotfixes mensuales acumulados y sin fecha fija para nuevas funciones.
+
+**Triaje de issues:** normalmente reviso las issues nuevas en 1 a 4 días y las marco con `next-release` cuando entran en la próxima ventana de actualización, o con `help wanted` si no puedo resolverlas por mi cuenta. Al ser un proyecto con un solo mantenedor, es difícil responder en todos los canales — guíate principalmente por las issues y sus etiquetas.
 
 ## Bajo el capó
 

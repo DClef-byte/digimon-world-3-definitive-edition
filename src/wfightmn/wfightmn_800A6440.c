@@ -347,7 +347,12 @@ void wfightmn_main_update(WfightmnMain *obj, WfightmnMainData *data) {
             default:
                 data->command = fightstg_command_create();
                 data->camera = fightstg_camera_create(0x1001);
+#ifdef PC_PORT
+                /* instant transitions: the battle opens from black in 15 frames, not 60 */
+                data->stage = fightstg_stage_create(records_state.stage, def_on() ? 15 : 60);
+#else
                 data->stage = fightstg_stage_create(records_state.stage, 60);
+#endif
                 data->slots = fightstg_slots_create();
                 data->lighting = fightstg_lights_create(0x1001);
                 obj->base.next_substep(obj);
@@ -444,10 +449,16 @@ void wfightmn_main_update(WfightmnMain *obj, WfightmnMainData *data) {
                     } else {
                         fightstg_events_add_party_turn(0);
 #ifdef PC_PORT
-                        /* definitive combat: the enemy's first turn comes after its own full delay, not half the
-                         * player's, so a faster party gets its extra actions from the start (owner's request) */
+                        /* definitive combat: the enemy's first turn comes at half the player's delay (the disc's
+                         * rule), or sooner, after its own full delay, when it is more than twice as fast: so a
+                         * faster party opens with one turn, not a timer's free double (its Speed draw, from the
+                         * first command on, may still give an extra action), and a much faster enemy still acts
+                         * twice before our second turn */
                         if (def_on()) {
-                            fightstg_events_add_enemy_turn(fightstg_events.get_delay(0x10, 0));
+                            s32 enemy_delay = fightstg_events.get_delay(0x10, 0);
+                            s32 half = fightstg_events.get_delay(0, 0) / 2;
+
+                            fightstg_events_add_enemy_turn(enemy_delay < half ? enemy_delay : half);
                         } else
 #endif
                         fightstg_events_add_enemy_turn(fightstg_events.get_delay(0, 0) / 2);
@@ -616,7 +627,13 @@ void wfightmn_party_turn(WfightmnMain *obj, WfightmnMainData *data) {
                 obj->base.step = -1;
                 break;
             }
+#ifdef PC_PORT
+            /* definitive combat: a faster party's lead is a draw for an extra action, made here as its command is
+             * spent (not on a paralysed or confused turn) */
+            fightstg_events_add_party_turn(def_party_turn_delay(fightstg_events.get_delay(0, 0)));
+#else
             fightstg_events_add_party_turn(fightstg_events.get_delay(0, 0));
+#endif
         }
         break;
     }
@@ -676,6 +693,9 @@ void wfightmn_switch_member(WfightmnMain *obj, WfightmnMainData *data) {
                     break;
                 }
             }
+#ifdef PC_PORT
+            wfightmn_end_blast();
+#endif
             obj->msg_args[0] = member;
             obj->msg_args[1] = fightstg_battle.state.current[0];
             fightstg_battle.state.current[0] = obj->msg_args[0];
@@ -874,7 +894,7 @@ void wfightmn_battle_end(WfightmnMain *obj, WfightmnMainData *data) {
             break;
         case 2:
 #ifdef PC_PORT
-            /* The Gauntlet, Blast phase 2, the Time Room, the Oikawa's arc, the Extended Final Act: a lost
+            /* The Gauntlet, the purification, the Time Room, the Oikawa's arc, the Extended Final Act: a lost
              * simulation, purification, trial, Oikawa fight or scripted Dark Galacticmon defeat is no game over */
             if (def_dri_defeat() || def_purify_defeat() || def_time_defeat() || def_story_defeat() ||
                 def_finale_defeat()) {
@@ -1230,10 +1250,10 @@ void wfightmn_blast(WfightmnMain *obj, WfightmnMainData *data) {
 #endif
             member->blasted = 1;
 #ifdef PC_PORT
-            def_blast_started(id); /* Blast Gauge phase 1: the battle's end takes its price from this Digimon */
+            def_blast_started(id); /* Blast Gauge: the battle's end takes its price from this Digimon */
 #endif
 #ifdef PC_PORT
-            /* No duration timer (owner, 2026-11-20): the Blast and Chosen forms last until a KO, a switch or the battle's
+            /* No duration timer: the Blast and Chosen forms last until a KO, a switch or the battle's
              * end, since One More made the timed return read as a bug. Without the 0x13 event nothing else ends the form. */
             if (!def_on()) {
                 fightstg_events_start_blast(id);
@@ -1475,7 +1495,7 @@ void wfightmn_knockout(WfightmnMain *obj, WfightmnMainData *data) {
             fightstg_battle.state.current[1] = obj->msg_args[0];
 #ifdef PC_PORT
             def_dri_stage_enters(obj->msg_args[0]); /* a DRI simulation's next stage, its callout */
-            def_purify_stage_enters(obj->msg_args[0]); /* Blast phase 2: a purification's next dark form */
+            def_purify_stage_enters(obj->msg_args[0]); /* a purification's next dark form */
 #endif
             obj->base.substep++;
         }
@@ -1865,7 +1885,7 @@ void wfightmn_add_gauge(u8 side, s32 value) {
     s32 id = gamestate_data.funcs.get_party_member(fightstg_battle.state.current[0]);
 
 #ifdef PC_PORT
-    /* Blast Gauge phase 1: the definitive gauge fills with the party's offence (def_action_resolved) and only the
+    /* Blast Gauge: the definitive gauge fills with the party's offence (def_action_resolved) and only the
      * player sets it off (the battle menu's Blast): the damage taken neither fills it nor triggers it. */
     if (!def_blast_auto()) {
         return;
@@ -2180,7 +2200,7 @@ s32 wfightmn_cap_damage(u8 side, s32 value, s32 count) {
     return value;
 }
 
-/* The overlay's .data (DECISIONS "Data in C, split per object"): all of it is this file's. */
+/* The overlay's .data: all of it is this file's. */
 RECT wfightmn_screen_rect = { 0, 0, 320, 240 };
 WfightmnKindEffect wfightmn_kind_effects[7] = {
     { 2, 19, 26 }, { 3, 20, 26 }, { 4, 21, 27 }, { 5, 22, 50 }, { 6, 26, 50 }, { 8, 28, 39 }, { -1, 37, 49 },

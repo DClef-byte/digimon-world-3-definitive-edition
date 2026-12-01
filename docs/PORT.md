@@ -5,8 +5,7 @@ How this game runs as a native program on [psxstack](../psxstack): what is this 
 runtime, the memory arena, the overlays, the pump, the debug channel, the Psy-Q shim, rendering, sound and the crash
 report are psxstack's `docs/PORT.md`; building and running the binary, its options, the per-frame log and the record
 formats are psxstack's `docs/RUNTIME.md`; the shim's per-function behaviour is psxstack's `psyq/README.md`; sound is
-in `docs/SOUND.md`. The choices behind this design are in `docs/DECISIONS.md` (its PC port entries). The measured
-case for a GPU backend - and what the device answered - is in `docs/gpu/`.
+in `docs/SOUND.md`.
 
 ## Overview
 - The game's C (`src/`, all 388 units) is compiled for the host with `-DPC_PORT -DNON_MATCHING` and linked with
@@ -77,7 +76,7 @@ needs that path). `tier` is a slot's 1-based index in `port/game/game.json`'s `m
 wrapped). The mods' flags (`port_mod_skip_dialogues`, `port_mod_battle_animations`, `port_battle_cut`) are also
 declared there; they are read only inside `#ifdef PC_PORT` blocks.
 
-**The adapter** (DECISIONS "The port is split into runtime and game adapter"; psxstack's `GAME_CONTRACT.md` "4"): the
+**The adapter** (psxstack's `GAME_CONTRACT.md` "4"): the
 runtime reaches the game only through `psxstack/game.h` (`game_main`, `game_apply_rate`, the `game_state_*` probes and
 checkpoint image, `game_state_read`/`game_state_host` for PS1 addresses outside the arena, `game_mods`), implemented
 in `port/game/`. The probes read `overlay_module.stage`/`.file`, `gamestate_data.map`, `pad_random.index` and the
@@ -137,7 +136,7 @@ prototypes in `include/psyq/`.
 | 60 Hz | The port's 60 Hz mode against the NTSC-patched game in the emulator | `tests/port/hz60.py` |
 | Settings, mods, input | Settings round trip; mods keep the emulator's stable hashes; the battle-script scanner on every script on the disc; `--input-test` | `tests/port/settings.py`, `mods.py`, `battle.py`, `dw2003 --input-test` |
 | Debug channel | One `--debug` run to CNTY_SEL: step and pad advance the frame exactly, the state map and the host symbol read the same, poke/peek, screenshot, hash, quit status; `tools/mcp`'s offline self-test | `tests/port/debug.py` (the `port` layer), `psxstack/tools/mcp/selftest.py` |
-| Widescreen (the `widescreen` mod) | A battle frame 428 wide whose middle is the software image byte for byte, its sides drawn, its 16:9 present against the reference, scale 2; the field 4:3; the frame log equal to the run without the mod (GPU device); headless: the log unchanged, the 4:3 logged once | `tests/port/render_gpu.py`, `tests/port/mods.py` |
+| Widescreen (the `widescreen` mod) | A battle frame 426 wide (16:9 rounded down) whose middle is the software image byte for byte, its sides drawn, its 16:9 present against the reference, scale 2; the field 4:3; the frame log equal to the run without the mod (GPU device); headless: the log unchanged, the 4:3 logged once | `tests/port/render_gpu.py`, `tests/port/mods.py` |
 | Hardware renderer | Its picture byte for byte the software image, its present at six output sizes against the reference, SDL_Renderer's present against the same reference; its rasteriser's whole VRAM target equal to the software VRAM every 10 vsyncs of both replays and after each of the gpu golden family's 715 lists; the fallback without a device (CI); everything else needs a GPU device (local, or lavapipe) | `tests/port/render_gpu.py`, `tests/host/gpu_hw_replay.py` (the `port` layer) |
 | Save states | `first_battle_save` resumed from its `battle_start` state: the straight run's record, its log after the saved frame and its audio, in the `-m64`, `-m32` and sanitizer builds (and the Windows build under Wine); the debug channel's save, 30 vsyncs, load, the same 30 vsyncs: the same hash and picture | `tests/port/savestate.py [--m32] [--sanitize]` (the `port` layer), `tests/port/debug.py` |
 | Present filters | Each filter's pictures at internal scales 1 to 3 and several window sizes against a reference computed from the unfiltered picture, within a per-filter tolerance (float32 on the GPU); the options and the software renderer's refusal (CI) | `tests/port/render_filters.py` (the `port` layer) |
@@ -176,7 +175,7 @@ battle state of `port/game/definitive.c`). The debug channel's `save_state`/`loa
 - **Coverage of the game:** the replays reach 14 of 19 tier-1 overlays and a small share of the WSTAG files; the
   debug overlays (STAGSLCT, SOUNDTST, SHOCKTST) and WFIGHTTS cannot be reached by pad input.
 - **Windows (run under Wine and Proton, not yet on real Windows):**
-  - *Build:* the cross build (DECISIONS "Windows: cross-built from Linux"): `scripts/setup.sh llvm-mingw
+  - *Build:* the cross build: `scripts/setup.sh llvm-mingw
     sdl3-windows`, psxstack's CMake toolchain file `psxstack/cmake/windows-x86_64.cmake`,
     `.ci-cd/windows/build_windows.sh [--launcher] [--test]` (the game into `build/port-win`, the launcher into
     `build/launcher-win`, the launcher's self-test under Wine) and `tools/port_inventory.py probe --target windows`

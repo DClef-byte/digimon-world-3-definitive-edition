@@ -1,4 +1,4 @@
-/* The Velvet Room in the main story (owner, 2026-11-17): the hooks that send the
+/* The Velvet Room in the main story: the hooks that send the
  * player into the room's arcs at set story steps (gamestate_data.progress), and the talks they show.
  *
  * A story talk is the game's own talk balloon (fieldstg_dialog_create_talk, the stage's talk file) on the player, with
@@ -6,7 +6,7 @@
  * letter "a", and the port's text override (tools/text_override, def_story_text_own) fills it. Several messages run one
  * after the other; the field is held (event_running) until the last closes and the confirm button is let go.
  *
- * The Velvet Room grows with the story (owner, 2026-11-17): its doors stay closed until step 4, and its guests come in
+ * The Velvet Room grows with the story: its doors stay closed until step 4, and its guests come in
  * one level at a time (def_story_velvet_level), the Black Market last. Each new guest calls the player over on the
  * first visit after it came (definitive_velvet.c).
  *
@@ -217,7 +217,7 @@ int def_story_velvet_level(void) {
         s32 progress; /* the step it comes at */
         s32 level;
     } steps[] = {
-        { 10, 2 }, /* "The Suzaku Badge": Gennai and his Blast quest (the opening drags: owner), and Igor */
+        { 10, 2 }, /* "The Suzaku Badge": Gennai and his Blast quest, and Igor */
         { 16, 3 }, /* "The real Leader": the Demon Bell's keeper */
         { 22, 4 }, /* "Free Asuka City": Etemon and the pig */
     };
@@ -572,7 +572,7 @@ static void igor_read(int first) {
     def_glyph_put(buf, &p, size, told ? def_str_IgorBye : def_str_IgorBlank);
 }
 
-/* ---- Igor's dreams (owner, 2026-11-17): at set moments of the story Igor pulls the
+/* ---- Igor's dreams: at set moments of the story Igor pulls the
  * player into the room alone, as in the opening (the portal's sound, the room with him only, the two face to face),
  * says his piece and asks; the answer is kept in the save, in the order the story asks (def_record_story_answer), and
  * changes no event: later dreams recall it. Then the player is sent back to the very spot the dream took them from. A
@@ -619,7 +619,7 @@ static const Dream dreams[] = {
     /* Act II, the burden: the first free moment on the Amaterasu Server (step 27, past the Bug Maze Pit). */
     { 1, 27, 27, 0, def_str_Dr2Ask, { def_str_Dr2Op1, def_str_Dr2Op2, def_str_Dr2Op3 },
       { def_str_Dr2Re1, def_str_Dr2Re2, def_str_Dr2Re3 }, -1, { NULL, NULL, NULL } },
-    /* The Oinkmon (owner, 2026-11-17): the Destromon stopped, yet Teddy and Kurt are still Oinkmon, as everyone on
+    /* The Oinkmon: the Destromon stopped, yet Teddy and Kurt are still Oinkmon, as everyone on
      * the server (WSTAG226's event 935, DMG200:41: "Wait here. I'll look into it."). It ends at step 0x26 and leaves
      * the player free on map 0x270 (WSTAG201: nothing runs there); the step lasts until the Master Room's events (0x27),
      * the restoration machine of Qing Long being within it (flag 0x1A0A). Igor recalls Act I's answer (the mask has
@@ -734,7 +734,7 @@ static s32 choice_top(void) {
  * punctuation: `:` (01 07) and the rest came out as a stray "0" ("Sharp0 twenty minutes"; every label is
  * "Tone: words", a few have commas, a dream's has parentheses). The missing ones borrow a picture another font already
  * keeps in VRAM, drawn with this font's own palette row: `:` and `/` the 9-pixel font's, `,` `(` `)` the 14-pixel
- * font's, raised so their baseline meets this font's. Checked on the panel (2026-11-21); `;` and `...` borrowed that
+ * font's, raised so their baseline meets this font's. Checked on the panel; `;` and `...` borrowed that
  * way came out wrong, so they are left out (no label uses them). Filled once; only empty slots are touched. */
 extern FontGlyph font_glyphs_9_ext[], font_glyphs_11_ext[], font_glyphs_14_ext[];
 
@@ -839,11 +839,15 @@ static void choice_frame(void) {
                 choice.answered = choice.sel + 1;
                 choice_close();
             }
+            return;
         }
-        return;
+        if (!(PAD_PRESSED(4) || PAD_PRESSED(6) || PAD_REPEAT(4) || PAD_REPEAT(6))) {
+            return;
+        }
+        choice.pending = 0;
     }
-    if (PAD_PRESSED(4) || PAD_PRESSED(6)) {
-        choice.sel = (choice.sel + (PAD_PRESSED(6) ? 1 : choice.count - 1)) % choice.count;
+    if (PAD_PRESSED(4) || PAD_PRESSED(6) || PAD_REPEAT(4) || PAD_REPEAT(6)) {
+        choice.sel = (choice.sel + ((PAD_PRESSED(6) || PAD_REPEAT(6)) ? 1 : choice.count - 1)) % choice.count;
         sound_module.play(DR_SND_MOVE);
         choice.wins[old]->set_palette(choice.wins[old], DR_PAL_TEXT);
         choice.wins[choice.sel]->set_palette(choice.wins[choice.sel], DR_PAL_HOT);
@@ -888,9 +892,10 @@ static void dream_choose(void) {
     story_begin(reply, 1, DR_IGOR);
 }
 
-/* ---- The story rewrite (generated tables, definitive_story_text.c): English lines in place of the game's, the Kaili
- * mode's own lines, and the scenes' choices (a hero line the player picks; the scene goes on as the game's). Off in a
- * replay script and with DW3_STORY=0 (the game's own text, to compare). */
+/* ---- The story rewrite (generated tables, definitive_story_text.c): its lines in place of the game's, the Kaili
+ * mode's own lines, and the scenes' choices (a hero line the player picks; the scene goes on as the game's), in the
+ * language shown. Off in a replay script and with DW3_STORY=0 (the game's own text, to compare), and in the Japanese
+ * text set, whose font has none of its letters. */
 static int story_layer_on(void) {
     static int forced = -2;
 
@@ -899,7 +904,27 @@ static int story_layer_on(void) {
 
         forced = e != NULL ? atoi(e) != 0 : -1;
     }
-    return forced != 0 && def_on();
+    return forced != 0 && def_on() && records_language != 0;
+}
+
+/* The tables' language: def_lang() (English for a language the tables do not have). */
+static int story_lang(void) {
+    int l = def_lang();
+
+    return l > 0 && l < DEF_STORY_LANGS ? l : 0;
+}
+
+/* A choice's panel labels and its option k's lines in the language shown, the English's while it is not translated. */
+static const unsigned char *const *choice_labels(const DefStoryChoice *c) {
+    int l = story_lang();
+
+    return c->labels[l][0] != NULL ? c->labels[l] : c->labels[0];
+}
+
+static const unsigned char *choice_line(const DefStoryChoice *c, int k) {
+    int l = story_lang();
+
+    return c->lines[l][k] != NULL ? c->lines[l][k] : c->lines[0][k];
 }
 
 static const DefStoryLine *line_find(const DefStoryLine *tab, int count, int file, int index) {
@@ -954,7 +979,7 @@ static const unsigned char *echo_find(int file, int index) {
     }
     for (e = &def_story_echoes[lo]; lo < def_story_echo_count && e->file == file && e->index == index; e++, lo++) {
         if ((e->mode == 0 || e->mode == mode) && (e->answers >> def_record_story_answer(e->question) & 1)) {
-            const unsigned char *ret = def_is_ptbr() && e->pt_bytes != NULL ? e->pt_bytes : e->bytes;
+            const unsigned char *ret = e->bytes[story_lang()] != NULL ? e->bytes[story_lang()] : e->bytes[0];
 
             if (ret == NULL) {
                 continue;
@@ -972,21 +997,20 @@ static const unsigned char *echo_find(int file, int index) {
     return NULL;
 }
 
-/* The Kaili mode's line for an entry in the language shown (en_kaili.txt / pt_kaili.txt, and every other line that
- * names Kail with the name swapped to Junior), NULL outside that mode. */
-static const DefStoryLine *kaili_find(int file, int index, int pt) {
-    static unsigned char seen[2][256]; /* one log line per entry, not per frame it is drawn */
+/* The Kaili mode's line for an entry in language `lang` (<lang>_kaili.txt, and every other line that names Kail with
+ * the name swapped to Junior), NULL outside that mode. */
+static const DefStoryLine *kaili_find(int file, int index, int lang) {
+    static unsigned char seen[DEF_STORY_LANGS][256]; /* one log line per entry, not per frame it is drawn */
     const DefStoryLine *l;
     int k;
 
     if (!port_girls_on()) {
         return NULL;
     }
-    l = pt ? line_find(def_kaili_lines_pt, def_kaili_line_pt_count, file, index)
-           : line_find(def_kaili_lines, def_kaili_line_count, file, index);
-    if (l != NULL && (k = (int)(l - (pt ? def_kaili_lines_pt : def_kaili_lines))) < 256 && !seen[pt][k]) {
-        seen[pt][k] = 1;
-        port_log("story: kaili line 0x%X %d (%s)%s", file, index, pt ? "pt" : "en", l->hero ? ", the hero's" : "");
+    l = line_find(def_kaili_lines[lang], def_kaili_line_count[lang], file, index);
+    if (l != NULL && (k = (int)(l - def_kaili_lines[lang])) < 256 && !seen[lang][k]) {
+        seen[lang][k] = 1;
+        port_log("story: kaili line 0x%X %d (language %d)%s", file, index, lang, l->hero ? ", the hero's" : "");
     }
     return l;
 }
@@ -1033,14 +1057,14 @@ const unsigned char *def_story_line(int file, int index) {
     const DefStoryChoice *c;
     const DefStoryLine *l;
     const unsigned char *e;
-    int a, pt = def_is_ptbr();
+    int a, lang = story_lang();
 
     if (!story_layer_on()) {
         return NULL;
     }
     if (npc_choice.phase == 1 && file == npc_choice.file && index == npc_choice.msg &&
         (c = choice_find(file, index)) != NULL) {
-        const unsigned char *first = pt && c->lines_pt[0] != NULL ? c->lines_pt[0] : c->lines[0];
+        const unsigned char *first = choice_line(c, 0);
         const unsigned char *sep = find_hero_reply_sep(first);
 
         if (sep != NULL) {
@@ -1053,7 +1077,7 @@ const unsigned char *def_story_line(int file, int index) {
         }
     }
     if ((c = choice_find(file, index)) != NULL && (a = def_record_story_answer(c->question)) >= 1 && a <= c->count) {
-        const unsigned char *picked = pt && c->lines_pt[a - 1] != NULL ? c->lines_pt[a - 1] : c->lines[a - 1];
+        const unsigned char *picked = choice_line(c, a - 1);
         if (picked != NULL) {
             const unsigned char *hero_sep = find_hero_reply_sep(picked);
             const unsigned char *npc_sep = hero_sep != NULL ? find_npc_reply_sep(hero_sep + 8) : NULL;
@@ -1082,18 +1106,18 @@ const unsigned char *def_story_line(int file, int index) {
     if ((e = echo_find(file, index)) != NULL) {
         return e;
     }
-    if (pt) { /* the Portuguese rewrite; an entry not translated yet falls through to the English one below */
-        if ((l = kaili_find(file, index, 1)) != NULL) {
+    if (lang != 0) { /* the language's rewrite; an entry not translated yet falls through to the English one below */
+        if ((l = kaili_find(file, index, lang)) != NULL) {
             return l->bytes;
         }
-        if ((l = line_find(def_story_lines_pt, def_story_line_pt_count, file, index)) != NULL) {
+        if ((l = line_find(def_story_lines[lang], def_story_line_count[lang], file, index)) != NULL) {
             return l->bytes;
         }
     }
     if ((l = kaili_find(file, index, 0)) != NULL) {
         return l->bytes;
     }
-    if ((l = line_find(def_story_lines, def_story_line_count, file, index)) != NULL) {
+    if ((l = line_find(def_story_lines[0], def_story_line_count[0], file, index)) != NULL) {
         return l->bytes;
     }
     return NULL;
@@ -1121,11 +1145,11 @@ int def_story_event_dialog(s32 msg, s32 *actor) {
     const DefStoryLine *l;
     const unsigned char *const *labels;
 
-    if (!story_layer_on() || text == 0 || (records_language != 1 && records_language != 2)) {
+    if (!story_layer_on() || text == 0) {
         return 0;
     }
     file = (((text >> 16) & 0xFFFF) - records_language) | (((text & 0xFFFF) + 1) << 16);
-    if (((l = kaili_find(file, msg, def_is_ptbr())) != NULL || (l = kaili_find(file, msg, 0)) != NULL) && l->hero) {
+    if (((l = kaili_find(file, msg, story_lang())) != NULL || (l = kaili_find(file, msg, 0)) != NULL) && l->hero) {
         FieldstgActor *hero = (FieldstgActor *)heap_objects.find(5, -1, 0);
 
         if (hero != NULL) {
@@ -1135,7 +1159,7 @@ int def_story_event_dialog(s32 msg, s32 *actor) {
     if ((c = choice_find(file, msg)) == NULL || def_record_story_answer(c->question) != 0) {
         return 0;
     }
-    labels = def_is_ptbr() && c->labels_pt[0] != NULL ? c->labels_pt : c->labels;
+    labels = choice_labels(c);
     if (labels[0] == NULL) {
         return 0;
     }
@@ -1164,7 +1188,7 @@ typedef struct DefNpcArc {
 /* Registered NPC mini-arcs: when progress is in [min_progress, max_progress] and the player hasn't seen `stage`,
  * a floating thought-bubble indicator appears over the NPC's head in FIELDSTG. */
 static const DefNpcArc npc_arcs[] = {
-    /* Phase 1 (Asuka City) — aligned to exact wstag200/202/210 progress ranges */
+    /* Asuka City: wstag200/202/210 progress ranges */
     { 0, 0x200, 46, 0, 4, 0 },     /* Mika — Stage 0 (prog 4: TALK00 19, Q200) */
     { 0, 0x200, 46, 12, 12, 1 },   /* Mika — Stage 1 (prog 12: TALK00 623) */
     { 0, 0x200, 46, 14, 14, 2 },   /* Mika — Stage 2 (prog 14: TALK00 624) */
@@ -1191,7 +1215,7 @@ static const DefNpcArc npc_arcs[] = {
     { 8, 0x203, 52, 0, 3, 0 },     /* Digimon Fan Mary — Stage 0 (prog 2: TALK00 239, Q207) */
     { 8, 0x203, 52, 4, 4, 1 },     /* Digimon Fan Mary — Stage 1 (prog 4: TALK00 330) */
     { 8, 0x203, 52, 5, 10, 2 },    /* Digimon Fan Mary — Stage 2 Finale (prog 5..10: TALK00 431) */
-    /* Phase 2 (Seiryu City) — aligned to exact wstag420/425/430 progress ranges */
+    /* Seiryu City: wstag420/425/430 progress ranges */
     { 9, 0x22E, 46, 0, 4, 0 },     /* Crybaby Maria — Stage 0 (prog 4: TALK01 10, Q208) */
     { 9, 0x22E, 46, 5, 10, 1 },    /* Crybaby Maria — Stage 1 (prog 5..10: TALK01 16) */
     { 9, 0x22E, 46, 24, 26, 2 },   /* Crybaby Maria — Stage 2 (prog 24..26: TALK01 41) */
@@ -1208,7 +1232,7 @@ static const DefNpcArc npc_arcs[] = {
     { 13, 0x230, 54, 24, 26, 2 },  /* Ms. Olivia — Stage 2 (prog 24..26: TALK01 97) */
     { 14, 0x22E, 365, 0, 4, 0 },   /* Seiryu Agumon — Stage 0 (prog 4: TALK01 12, Q213) */
     { 14, 0x22E, 365, 5, 10, 1 },  /* Seiryu Agumon — Stage 1 (prog 5..10: TALK01 15) */
-    /* Phase 3 (Suzaku City) — aligned to exact wstag500/520 progress ranges */
+    /* Suzaku City: wstag500/520 progress ranges */
     { 15, 0x23E, 50, 10, 10, 0 },  /* Lena — Stage 0 (prog 10: TALK01 112, Q214) */
     { 15, 0x23E, 50, 12, 12, 1 },  /* Lena — Stage 1 (prog 12: TALK01 114) */
     { 15, 0x23E, 50, 25, 26, 2 },  /* Lena — Stage 2 (prog 25..26: TALK01 124) */
@@ -1218,7 +1242,7 @@ static const DefNpcArc npc_arcs[] = {
     { 17, 0x240, 65, 14, 14, 1 },  /* Suzaku Renamon — Stage 1 (prog 14: TALK01 150) */
     { 18, 0x240, 66, 14, 14, 0 },  /* Suzaku Patamon — Stage 0 (prog 14: TALK01 151, Q217) */
     { 18, 0x240, 66, 15, 18, 1 },  /* Suzaku Patamon — Stage 1 (prog 15..18: TALK01 154) */
-    /* Phase 4 (Byakko City) — aligned to exact wstag660/675 progress ranges */
+    /* Byakko City: wstag660/675 progress ranges */
     { 19, 0x25D, 54, 24, 26, 0 },  /* Maya — Stage 0 (prog 24..26: TALK01 327, Q218) */
     { 19, 0x25D, 54, 27, 37, 1 },  /* Maya — Stage 1 (prog 27..37: TALK01 328) */
     { 20, 0x25D, 58, 24, 26, 0 },  /* Grandma Plum — Stage 0 (prog 24..26: TALK01 332, Q219) */
@@ -1227,13 +1251,13 @@ static const DefNpcArc npc_arcs[] = {
     { 21, 0x25E, 47, 27, 37, 1 },  /* Student Tony — Stage 1 (prog 27..37: TALK01 194) */
     { 22, 0x25E, 48, 24, 26, 0 },  /* Class Pres Aiko — Stage 0 (prog 24..26: TALK01 190, Q227) */
     { 22, 0x25E, 48, 27, 37, 1 },  /* Class Pres Aiko — Stage 1 (prog 27..37: TALK01 195) */
-    /* Phase 5 (Genbu City, 0x26F) — aligned to exact wstag760 progress ranges */
+    /* Genbu City, 0x26F: wstag760 progress ranges */
     { 23, 0x26F, 37, 30, 30, 0 },  /* Genbu Gate Guard — Stage 0 (prog 30: TALK01 247, Q229) */
     { 23, 0x26F, 37, 33, 37, 1 },  /* Genbu Gate Guard — Stage 1 (prog 33..37: TALK01 249) */
     { 23, 0x26F, 37, 38, 38, 2 },  /* Genbu Gate Guard — Stage 2 Finale (prog 38: TALK01 250) */
     { 24, 0x26F, 39, 33, 37, 0 },  /* Genbu Veteran Guard — Stage 0 (prog 33..37: TALK01 261, Q230) */
     { 24, 0x26F, 39, 38, 38, 1 },  /* Genbu Veteran Guard — Stage 1 (prog 38: TALK01 262) */
-    /* Phase 6 (Amaterasu City, 0x270 & 0x271) — aligned to wstag201/203 (TALK03) */
+    /* Amaterasu City, 0x270 & 0x271: wstag201/203 (TALK03) */
     { 25, 0x270, 45, 38, 38, 0 },  /* Liar Jim — Stage 0 (prog 38: TALK03 194, Q231) */
     { 25, 0x270, 45, 43, 999, 1 }, /* Liar Jim — Stage 1 Post-Game (prog 43+: TALK03 196) */
     { 26, 0x271, 51, 38, 38, 0 },  /* Big Eater — Stage 0 (prog 38: TALK03 216, Q232) */
@@ -1258,7 +1282,7 @@ int def_story_npc_talk(s32 actor_id, s32 msg) {
     const unsigned char *const *labels;
     const DefNpcArc *arc;
 
-    if (!story_layer_on() || (records_language != 1 && records_language != 2)) {
+    if (!story_layer_on()) {
         return 0;
     }
     arc = npc_arc_active(gamestate_data.funcs.get_map(), actor_id);
@@ -1272,7 +1296,7 @@ int def_story_npc_talk(s32 actor_id, s32 msg) {
     if ((c = choice_find(file, msg)) == NULL || def_record_story_answer(c->question) != 0) {
         return 0;
     }
-    labels = def_is_ptbr() && c->labels_pt[0] != NULL ? c->labels_pt : c->labels;
+    labels = choice_labels(c);
     if (labels[0] == NULL) {
         return 0;
     }
@@ -1303,10 +1327,7 @@ int def_story_npc_after_dialog(s32 actor_id, s32 *msg_out) {
     }
     if (npc_choice.phase == 3) {
         int a = def_record_story_answer(c->question);
-        int pt = def_is_ptbr();
-        const unsigned char *picked = (a >= 1 && a <= c->count)
-            ? (pt && c->lines_pt[a - 1] != NULL ? c->lines_pt[a - 1] : c->lines[a - 1])
-            : NULL;
+        const unsigned char *picked = a >= 1 && a <= c->count ? choice_line(c, a - 1) : NULL;
         const unsigned char *hero_sep = find_hero_reply_sep(picked);
         const unsigned char *npc_sep = hero_sep != NULL ? find_npc_reply_sep(hero_sep + 8) : NULL;
 
@@ -1320,7 +1341,7 @@ int def_story_npc_after_dialog(s32 actor_id, s32 *msg_out) {
         npc_choice.phase = 0;
         return 0;
     }
-    labels = def_is_ptbr() && c->labels_pt[0] != NULL ? c->labels_pt : c->labels;
+    labels = choice_labels(c);
     if (labels[0] == NULL) {
         npc_choice.phase = 0;
         return 0;
@@ -1360,7 +1381,7 @@ void def_story_npc_indicator_draw(s32 actor_id, void *layer_ptr, s32 x, s32 y) {
     const DefNpcArc *arc;
     s32 bob, bx, by, dot;
 
-    if (!story_layer_on() || (records_language != 1 && records_language != 2) || layer == NULL || fieldstg_stage.event_running) {
+    if (!story_layer_on() || layer == NULL || fieldstg_stage.event_running) {
         return;
     }
     arc = npc_arc_active(gamestate_data.funcs.get_map(), actor_id);

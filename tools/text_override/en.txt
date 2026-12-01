@@ -10,9 +10,9 @@ $Weak: Weak
 $Resist: Resist
 $Neutral: -
 $Unknown: ???
-# Blast Gauge phase 1: the battle menu's temptation (a full gauge at a critical moment), above the cross.
+# Blast Gauge: the battle menu's temptation (a full gauge at a critical moment), above the cross.
 $BlastTempt: Blast calls...
-$BlastNoGauge: Fill the Blast Gauge first<1>(weaknesses, staggers,<1>One More, OVERFINISH).
+$BlastNoGauge: Fill the Blast Gauge first<1>(weaknesses,<1>One More, OVERFINISH).
 $BlastOverheated: Too overheated to Blast<1>right now.
 $BlastNoTp: Blast needs 10 TP.
 # After the quest, why a press on the grey Blast button refuses the Chosen Evolution (def_chosen_refusal):
@@ -352,7 +352,7 @@ $TravelKeys2: × button: Travel<1>△ button: Back
 
 # The Rare Target's Hunt Material line on the results screen (ESFGTRPT 11's layout,
 # without the indent: the loader trims a text's ends), and the materials' names: one per Rare Target battle, the
-# weakest battle's first (tools/gen_hunt_targets.py).
+# weakest battle's first.
 $HuntGotPrefix: Hunt material:<1>
 $HuntGotSuffix: <2,2>
 $HuntMat0: Bit Shard
@@ -377,7 +377,7 @@ $HuntMat15: Obsidian Digizoid
 $HuntDrops: Hunt
 $HuntHeld: x
 
-# The owner's materials model of 2026-11-13: "Hunt material:" is a common one's line (with its count
+# The materials: "Hunt material:" is a common one's line (with its count
 # after $HuntHeld), "Rare material:" a region's rare item's, "<species> Core <numeral>"; the numerals' letters; a space
 # (quoted: the loader keeps a quoted text's spaces); and the bestiary's rare line, "Rare Cores 4/13".
 $HuntRarePrefix: Rare material:<1>
@@ -388,14 +388,14 @@ $PersonaMark: "! "
 # legend's 116 pixels in every language (tests/port/inspect_legend.py). A..B pairs go around the row's number.
 $InfoShiftTurnsA: "SHIFT every "
 $InfoShiftTurnsB: " turns"
-$InfoShiftStagger: SHIFT on stagger
+$InfoShiftStagger: SHIFT on WEAK!
 $InfoShiftWeak: new weakness
 $InfoShiftGuard: guard on/off
 $InfoShiftBoth: weakness + guard
 $InfoShiftRed: guard orange/red
 $InfoGuardA: "Takes only "
 $InfoGuardB: "%"
-$InfoGuardUntil: until staggered
+$InfoGuardUntil: until WEAK!
 $InfoGuardRed: except weaknesses
 $InfoSpeedA: "Speed "
 $InfoSpeedB: x yours
@@ -587,8 +587,8 @@ $DriClear: Cleared every stage
 $DriKeysUnlock: × button: Unlock<1>△ button: Back
 $DriKeysStart: × button: Start<1>△ button: Back
 $DriKeysConfirm: × button: Confirm<1>△ button: Back
-# The Tamers the simulations replay (owner, 2026-11-13: classic characters, the old Digimon tamers, as rivals), one per
-# challenge in gen_dri_challenges.py's LINES order: the title on their page, the line before the fight, after a full clear
+# The Tamers the simulations replay (classic characters, the old Digimon tamers, as rivals), one per
+# challenge in def_dri_challenges' order: the title on their page, the line before the fight, after a full clear
 # and after less. By title, not by name. The 11-pixel font has no comma, colon, slash or apostrophe here: none is used.
 $DriKeysFight: × button: Fight<1>△ button: Back
 $DriRival0: The Calm Tamer
@@ -876,7 +876,7 @@ TALK06 8: <7>???<7>...A voice echoes in your<1>head. Enter a blue room<1>first, 
 TALK05 99: <7>Oikawa<7>You came. Igor let me<1>keep a counter here.<1>He says I owe you.<2,2><3>What I sell, the game<1>never meant to give.<1>Crystals. Rare ones.<2,2><3>Bits up front. No<1>questions, no refunds.<2,2>
 TALK03 311: <7>Igor<7>Stop, my guest. Past<1>that gate, no road<1>leads back.<2,2><3>Your partners still<1>carry the curse, and<1>Gennai's road is not<2,2><3>walked to its end.<1>Walk it first... or<1>prove your own power<2,2><3>is enough. The blue<1>door to your left<1>opens the Time Room.<2,2>
 TALK03 312: <7>Igor<7>Stop, my guest. Past<1>that gate, no road<1>leads back.<2,2><3>Before you cross it,<1>let time stand still<1>a while.<2,2><3>The blue door to your<1>left opens on the<1>Time Room. Pass its<2,2><3>trials, and the gate<1>is yours.<2,2>
-# Blast Gauge phase 1 (port/game/definitive.c def_blast_plug): the DV Plug is the cursed catalyst, its description names its two
+# Blast Gauge (port/game/definitive.c def_blast_plug): the DV Plug is the cursed catalyst, its description names its two
 # effects, fill the Blast and revive (34 characters at most, the item window's).
 ITMINF 76: Fill Blast; revives last fallen.
 # The Velvet Room's map title (port/game/definitive_velvet.c): the bar's own name gives way to the room's when the map is
@@ -1128,3 +1128,48 @@ $MidiMore: Green row: plays in random battles.
 $MidiSet: Done: random battles play this piece.
 $MidiOwnSet: Done: the game's own music is back.
 $MidiCut: Done. Long piece: its end is cut.
+
+# logs one wider than its panel. ℃ is the Strength picture, ￥ Defense, $ Spirit, ¢ Wisdom, {29} Speed; ☆★●◆■▲▼ the
+# seven elements (Fire, Water, Ice, Wind, Thunder, Machine, Dark), so those shapes cannot be used as plain marks.
+
+# The gyms' trainer question and guide (port/game/definitive_gym_guide.c). Pages are broken by hand: DW3_GYM_CHECK
+# logs one wider than its panel. ℃ is the Strength picture, ￥ Defense, $ Spirit, ¢ Wisdom, {29} Speed; ☆★●◆■▲▼ the
+# seven elements (Fire, Water, Ice, Wind, Thunder, Machine, Dark), so those shapes cannot be used as plain marks.
+$GymAsk: What will it be today?
+$GymTrain: Train
+$GymGuide: Read the guide
+$GymBye: Leave
+$GymTitle: GYM GUIDE
+$GymKeys: ←→: Page   × button: Next<1>△ button: List
+$GymKeysList: ↑↓: Choose   × button: Read<1>△ button: Back
+$GymListHint: Read every page of a topic to tick<1>it and earn 100 BIT.
+$GymRead: READ
+$GymReward: +100 BIT
+$GymPaid: Done! +100 BIT
+$GymSlash: /
+$GymT0: Weaknesses and ONE MORE!
+$GymT0P0: Every enemy is WEAK to some<1>elements. There are 7, in 5 pairs:<1>☆ Fire   ★● Water and Ice   ◆ Wind<1>■▲ Thunder and Machine   ▼ Dark<1>Both of a pair go together:<1>weak to ★ Water = weak to ● Ice.
+$GymT0P1: MAGIC is a technique with an<1>element. Hit a weakness with magic?<1>WEAK! shows: the enemy is stunned<1>(in WEAK!) and you get<1>ONE MORE!: you act again, now.
+$GymT0P2: While the enemy is in WEAK!:<1>- a new weakness: another ONE MORE!<1>- any blow hits harder<1>- TAG (switching Digimon) does not<1>  spend the turn: Baton Pass<1>Tip: the battle's INFO button shows<1>the weaknesses you have found.
+$GymT1: Physical damage
+$GymT1P0: The fist ℃ is Strength's picture.<1>A PHYSICAL blow: the basic attack<1>and the techniques showing the ℃.<1>More ℃ Strength on your side and<1>less ￥ Defense on the enemy's:<1>more damage.
+$GymT1P1: A physical blow has no element:<1>no WEAK!, but nothing resists it.<1>Tip: some enemies resist every<1>element. On them INFO says "Takes<1>more damage": hit them with<1>physical blows.
+$GymT2: Magic damage
+$GymT2P0: MAGIC: a technique with an element<1>(☆ ★ ● ◆ ■ ▲ ▼) or with the $.<1>$ is Spirit: pure magic, with no<1>element (it gives no WEAK!).<1>Your $ Spirit against the enemy's<1>$ decides your damage.
+$GymT2P1: An element it resists: half the<1>damage.<1>When the magic is the ENEMY's, your<1>￥ Defense is what protects you.<1>Tip: magic costs MP. Keep it for<1>the weakness.
+$GymT3: Affinity
+$GymT3P0: Each Digimon has an AFFINITY with<1>each element (☆ ★ ● ◆ ■ ▲ ▼).<1>The higher it is, the stronger your<1>magic of that element.<1>It helps on a weakness or with the<1>enemy in WEAK!. Both at once:<1>it helps twice.
+$GymT3P1: The last points are worth a lot.<1>In an old world, this only helped<1>you resist an element. Here, it is<1>what takes your magic past its<1>full power in that element.<1>Tip: train it here, and focus on<1>one or two elements.
+$GymT4: Speed
+$GymT4P0: {29} Speed is ACCURACY.<1>Faster than the enemy: you miss<1>less and it misses more.<1>Slower: the other way round.<1>A higher level helps you hit too.
+$GymT4P1: In an old world, the faster one<1>attacked twice. Not here: being<1>fast only gives a small chance<1>to act again.<1>But a MUCH faster enemy acts twice<1>in a row.<1>Tip: don't fall behind.
+$GymT5: Wisdom
+$GymT5P0: Some blows cause EFFECTS:<1>Poisoned!, Sleep!, Confused! and<1>Frozen!.<1>¢ Wisdom decides whether one lands:<1>more ¢ than the enemy, it lands<1>more. In WEAK!, much more.
+$GymT5P1: Bosses take effects too, at a<1>lower chance.<1>Frozen! never lands on a boss.<1>¢ Wisdom also makes your heals<1>stronger.<1>Tip: WEAK! first, then the effect.
+$GymT5P2: Each effect has a price:<1>Poisoned!: the enemy loses HP every<1>turn. It grows with your ¢, your $<1>and your ◆ affinity.<1>Sleep!: it does not act, but it<1>heals HP. Any blow wakes it.
+$GymT5P3: Confused!: it does not act for a<1>while, but comes back with more<1>attack. Careful!<1>Frozen!: it sometimes loses<1>its turn.<1>Tip: Sleep! and Confused! buy time<1>to heal, not damage.
+$GymT6: Special enemies
+$GymT6P0: In INFO, a ! before the name says<1>the enemy has a rule of its own,<1>with a picture and its meaning:<1>- Shield: takes little damage<1>  until you hit its weakness.<1>- Red shield: only the weakness<1>  goes through whole, always.
+$GymT6P1: - SHIFT!: its weakness changes.<1>  Look at INFO again.<1>In INFO, a queue shows who acts:<1>the red diamond is the enemy, the<1>blue disc is you. Two diamonds<1>before the disc: it acts twice.<1>Tip: heal or defend first.
+$GymT7: Buffs and debuffs
+$GymT7P0: A BUFF raises a stat (attack,<1>defense, speed); a DEBUFF lowers it.<1>An arrow up or down beside the<1>Digimon shows each one.<1>The same kind does not stack: the<1>strongest wins. Resist Down (a<1>technique) opens a new weakness.<1>Tip: bosses take debuffs in full.

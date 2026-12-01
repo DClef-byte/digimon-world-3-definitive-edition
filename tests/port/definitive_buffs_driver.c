@@ -100,7 +100,7 @@ void def_skin_savestate(struct PortState *s) { (void)s; }
 void def_story_savestate(struct PortState *s) { (void)s; }
 const unsigned char *def_story_text(int base_id, int index) { (void)base_id; (void)index; return NULL; }
 const unsigned char *def_story_line(int file, int index) { (void)file; (void)index; return NULL; }
-/* Blast Gauge phase 2: the save's record and the purification (definitive_bestiary.c, definitive_purify.c) */
+/* Blast Gauge's purification: the save's record and the fights (definitive_bestiary.c, definitive_purify.c) */
 void def_purify_battle_begin(void) {}
 void def_purify_battle_end(int r) { (void)r; }
 int def_purify_fighting(void) { return 0; }
@@ -142,6 +142,8 @@ void def_finale_savestate(struct PortState *s) { (void)s; }
 RecordsDigimon *records_get_digimon(s32 id) { (void)id; return NULL; }
 static int super_done_stub; /* > DEF_SUPER_TUTORIAL: the Blast is unlocked (the last stand's check) */
 int def_super_done(void) { return super_done_stub; }
+static int super_on_stub; /* the Demon Bell in the bag */
+int def_super_on(void) { return super_on_stub; }
 void def_super_blast_note(void) {}
 int def_record_chosen_charge(void) { return 0; }
 void def_record_set_chosen_charge(int c) { (void)c; }
@@ -210,7 +212,7 @@ int main(void) {
 
     /* 1. Overlevel Rush gap = 8 */
     reset_battle();
-    { /* the Blast's forms in sequence (owner's redesign): the next one when the level has it, else the last reached */
+    { /* the Blast's forms in sequence: the next one when the level has it, else the last reached */
         int a1, a2, a3, a4, a5, a6;
         int k1 = def_blast_step(0, 1, &a1), k2 = def_blast_step(1, 9, &a2), k3 = def_blast_step(1, 10, &a3),
             k4 = def_blast_step(4, 40, &a4), k5 = def_blast_step(4, 39, &a5), k6 = def_blast_step(9, 30, &a6);
@@ -222,7 +224,7 @@ int main(void) {
           def_blast_top_step(1) == 0 && def_blast_top_step(9) == 0 && def_blast_top_step(10) == 1 &&
               def_blast_top_step(34) == 2 && def_blast_top_step(35) == 3 && def_blast_top_step(40) == 4 &&
               def_blast_top_step(99) == 4);
-    { /* the DV Plug's last stand (owner, 2026-11-21): the revived Rookie's Blast is the strongest its level reaches,
+    { /* the DV Plug's last stand: the revived Rookie's Blast is the strongest its level reaches,
        * where the sequence (def_record_blast_next, 0 here) would give the first, the Champion's; a later Blast is
        * the sequence's again */
         FightstgMember *m = &fightstg_battle.state.members[0][0];
@@ -254,6 +256,14 @@ int main(void) {
     check("overlevel: gap 2 does not offer rush", def_rush_offer() == 0);
     records_state.enemies[0].level = 17; /* gap = 3 */
     check("overlevel: gap 3 offers rush", def_rush_offer() == 1);
+    check("overlevel: DEF_OVERLEVEL_GAP_SUPER == 9", DEF_OVERLEVEL_GAP_SUPER == 9);
+    super_on_stub = 1; /* with the Demon Bell the gap is 9 */
+    check("overlevel: the Bell's gap 3 does not offer rush", def_rush_offer() == 0);
+    records_state.enemies[0].level = 12; /* gap = 8 */
+    check("overlevel: the Bell's gap 8 does not offer rush", def_rush_offer() == 0);
+    records_state.enemies[0].level = 11; /* gap = 9 */
+    check("overlevel: the Bell's gap 9 offers rush", def_rush_offer() == 1);
+    super_on_stub = 0;
 
     /* 2. Fixed 3-tier percentages */
     check("pct: +1=+20, +2=+35, +3=+50, -1=-15, -2=-25, -3=-35",

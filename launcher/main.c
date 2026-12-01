@@ -18,6 +18,7 @@
 #include "cfg.h"
 #include "migrate.h"
 #include "cloud.h"
+#include "app_core.h"
 #include "compat.h"
 #include "i18n.h"
 #include "loading.h"
@@ -31,16 +32,16 @@
 #include "win32.h"
 
 enum {
-    S_SPLASH, S_HOME, S_GAME, S_VIDEO, S_HUD, S_CONTROLS, S_SAVES, S_BACKUPS, S_BACKUP_CONFIRM,
+    S_SPLASH, S_HOME, S_GAME, S_VIDEO, S_HUD, S_CONTROLS, S_KEYBOARD, S_SAVES, S_BACKUPS, S_BACKUP_CONFIRM,
     S_CLOUD, S_PAIR_HOST, S_PAIR_ENTER, S_DEVICES, S_REVOKE_CONFIRM, S_CONFLICT, S_CONFLICT_CONFIRM,
-    S_SAVE_NOTICE, S_SAVE_NOTICE_CONFIRM,
     S_DEBUG, S_BROWSE, S_LED, S_LED1, S_LED2, S_RESET, S_CLEAN, S_LOADING, S_DISC, S_ERROR, S_UPDATING, S_UPDATE_ASK
 };
-enum { HI_PLAY, HI_GAME, HI_VIDEO, HI_HUD, HI_CONTROLS, HI_SAVES, HI_LED, HI_DEBUG, HI_RESET, HI_COUNT };
+enum { HI_PLAY, HI_GAME, HI_VIDEO, HI_HUD, HI_CONTROLS, HI_KEYBOARD, HI_SAVES, HI_LED, HI_DEBUG, HI_RESET, HI_COUNT };
 
 static Cfg c;
 static CloudState cloud;
 static int screen = S_SPLASH, sel, capture, quit_flag;
+static int cap_btns[2], cap_n; /* the TURBO row's capture: the buttons pressed so far (one, or a chord of two) */
 static char msg[160], last_err[160], status[160], exe_dir[512] = ".";
 static int launch_pid = -1, launch_pct, launch_started;
 #ifdef _WIN32
@@ -50,6 +51,7 @@ static int launch_fd = -1, status_fd = -1; /* the game's output and its status p
 #endif
 static long launch_t0, splash_t0 = -1;
 static FILE *game_log;
+static long game_log_start; /* where this run begins in logs/game.log */
 static char launch_stage[64] = "CHECKING THE DISC";
 
 /* The game refused the disc (its "port: fatal: disc:" line, psxstack runtime/disc.c): the check doing its job, not a
@@ -84,7 +86,6 @@ enum { CA_CLOUD, CA_LOCAL, CA_RECOMP, CA_CANCEL };
 static char conflict_msg[160], conflict_cloud_info[96], conflict_local_info[96], conflict_recomp_info[96], conflict_recomp_sha[9];
 static int conflict_acts[4] = {CA_CLOUD, CA_LOCAL, CA_CANCEL, CA_CANCEL}, conflict_n = 3, conflict_has_cloud = 1;
 static int conflict_return_screen = S_SAVES, conflict_choice, conflict_step;
-static int save_notice_step;
 static float confirm_pos = 0.0f;
 
 /* Built-in D-Pad file browser state (PC / Android / non-PortMaster) */
@@ -103,24 +104,6 @@ static long trans_t0;
 #define SPLASH_MS 1050
 #define TRANS_MS 210
 
-static const char *ff_label[] = {"OFF", "2X", "4X", "8X", "UNLIMITED"};
-static const char *load_label[] = {"OFF", "2X", "4X", "8X", "INSTANT"};
-static const char *lang_label[] = {"ENGLISH", "PORTUGUÊS (BR)", "FRANÇAIS", "DEUTSCH", "ITALIANO", "ESPAÑOL", "ENGLISH (USA)", "JAPANESE"};
-static const char *buf_label[] = {"OFF", "SHORT", "LONG"};
-/* the "Fight button" row (cfg_fight_place + 1): a layout of the per-action rows that is neither reads CUSTOM, and
- * choosing on it gives the bottom */
-static const char *fight_label[] = {"CUSTOM", "BOTTOM", "RIGHT"};
-#define HUD_FIGHT_ROW (H_COUNT + 2)
-#define HUD_ROWS (H_COUNT + 3)
-static const char *log_label[] = {"OFF", "SOFT", "HEAVY"};
-static const char *lay_label[] = {"PS1", "XBOX", "NINTENDO", "CUSTOM"};
-static const char *filt_label[] = {"NONE", "SHARP", "SCANLINES", "CRT", "SMOOTH"};
-static const char *vert_label[] = {"PS1", "SMOOTH", "SMOOTH + TEXTURES"};
-static const char *act_label[A_COUNT] = {"CONFIRM", "CARD", "BACK", "MENU", "L1", "R1", "START", "SELECT"};
-static const char *hud_label[H_COUNT] = {"FIGHT", "TECH", "DIGIVOLVE", "TAG", "BAG", "RUN", "INFO", "BLAST"};
-/* On-screen order of the pad rows follows the pad: confirm, back, menu, card first. */
-static const int act_order[A_COUNT] = {A_CROSS, A_CIRCLE, A_TRIANGLE, A_SQUARE, A_L1, A_R1, A_START, A_SELECT};
-
 static int home_items[HI_COUNT];
 static int home_n;
 
@@ -128,9 +111,10 @@ static void build_home_list(void) {
     home_n = 0;
     home_items[home_n++] = HI_PLAY;
     home_items[home_n++] = HI_GAME;
-    if (is_pc) home_items[home_n++] = HI_VIDEO;
+    home_items[home_n++] = HI_VIDEO; /* the PC's full screen, the handheld's three rows */
     home_items[home_n++] = HI_HUD;
     home_items[home_n++] = HI_CONTROLS;
+    if (is_pc) home_items[home_n++] = HI_KEYBOARD;
     home_items[home_n++] = HI_SAVES;
     if (!is_pc) home_items[home_n++] = HI_LED;
     home_items[home_n++] = HI_DEBUG;
@@ -138,11 +122,11 @@ static void build_home_list(void) {
 }
 
 static int home_step(void) {
-    return home_n > 7 ? 38 : 44;
+    return home_n > 8 ? 34 : home_n > 7 ? 38 : 44;
 }
 
 static int game_n(void) { return is_portmaster ? 7 : 8; }
-static int game_step(void) { return is_portmaster ? 36 : 30; }
+static int game_step(void) { return is_portmaster ? 31 : 27; }
 
 static int home_index(int id) {
     for (int i = 0; i < home_n; i++) {
@@ -151,8 +135,26 @@ static int home_index(int id) {
     return 0;
 }
 
+static int btn_ok(void);
+static int btn_back(void);
+static int btn_start(void);
+static int btn_select(void);
+
 static void glyph(int code, char *out) {
     int lay = cfg_layout(&c);
+#ifdef DW3_TARGET_PC
+    if (c.kb_hints) { /* the footer's keycaps are the keys the launcher answers to (plat_key_map), the game's own */
+        static const int by_code[] = {K_L1, K_R1, K_L2, K_R2, K_UP, K_DOWN, K_LEFT, K_RIGHT};
+        static const int by_key[] = {KB_L1, KB_R1, KB_L2, KB_R2, KB_UP, KB_DOWN, KB_LEFT, KB_RIGHT};
+        int k = code == btn_ok() ? KB_CROSS : code == btn_back() ? KB_CIRCLE : code == btn_start() ? KB_START :
+                code == btn_select() ? KB_SELECT : -1;
+
+        for (unsigned i = 0; k < 0 && i < sizeof(by_code) / sizeof(by_code[0]); i++) {
+            if (code == by_code[i]) k = by_key[i];
+        }
+        if (k >= 0 && c.keys[k][0]) { snprintf(out, 16, "%s", c.keys[k]); return; }
+    }
+#endif
     if (lay == LAYOUT_PS1) {
         switch (code) {
         case K_SOUTH: strcpy(out, "X"); return;
@@ -216,22 +218,38 @@ static void foot_back(const char *lb) {
     footer(k, w, 1);
 }
 
-#define VIDEO_STEP 30 /* eight rows, like GAME */
+#define VIDEO_STEP 25 /* the PC's ten rows */
+static int video_step(void) { return is_pc ? VIDEO_STEP : 44; } /* a handheld has three */
+#define CTRL_STEP 31 /* the glyph row, eight buttons and TURBO: ten rows above the footer */
+/* The KEYBOARD rows: HINTS, HIDE CURSOR, the fourteen keys in two columns of seven (sel 2 + KB_*), RESET KEYS. */
+#define KB_ROWS (2 + KB_COUNT + 1)
+#define KB_RESET_ROW (KB_ROWS - 1)
+#define KB_COL 7
+static int kb_row_y(int idx) {
+    if (idx < 2) return 78 + idx * 26;
+    if (idx < KB_RESET_ROW) return 142 + (idx - 2) % KB_COL * 24;
+    return 142 + KB_COL * 24 + 8;
+}
+static int kb_row_x(int idx, int *w) {
+    int key = idx >= 2 && idx < KB_RESET_ROW;
+    *w = key ? 276 : W - 80;
+    return key && (idx - 2) >= KB_COL ? 324 : 40;
+}
 static int row_target_y(int s, int idx) {
     switch (s) {
     case S_HOME: return 92 + idx * home_step() - 4;
     case S_GAME: return 90 + idx * game_step() - 4;
-    case S_VIDEO: return 90 + idx * VIDEO_STEP - 4;
+    case S_VIDEO: return 90 + idx * video_step() - 4;
     case S_DEBUG: return 92 + idx * 48 - 4;
     case S_SAVES: return 86 + idx * 46 - 4;
     case S_CLOUD: return 206 + idx * 44 - 4;
     case S_CONFLICT: return (conflict_n > 3 ? 186 + idx * 44 : 194 + idx * 52) - 4;
-    case S_SAVE_NOTICE: return 212 + idx * 52 - 4;
     case S_BACKUPS: return 114 + (idx - bk_scroll) * 38 - 4;
     case S_DEVICES: return 114 + (idx - dev_scroll) * 38 - 4;
     case S_BROWSE: return 114 + (idx - b_scroll) * 36 - 4;
     case S_HUD: return 180 + idx * 23 - 3; /* 23, not 25: the eleventh row (Fight button) clears the footer */
-    case S_CONTROLS: return idx == 0 ? 74 : 128 + (idx - 1) * 36 - 4;
+    case S_CONTROLS: return idx == 0 ? 74 : 124 + (idx - 1) * CTRL_STEP;
+    case S_KEYBOARD: return kb_row_y(idx) - 3;
     }
     return -1;
 }
@@ -274,12 +292,13 @@ static void modal(const char *title, const char *l1, const char *l2, const char 
 
 /* ---- screens ---- */
 static const char *home_name[HI_COUNT] = {
-    "PLAY", "GAME", "VIDEO", "BATTLE HUD", "CONTROLS", "SAVES & CLOUD", "LED BAR", "DEBUG", "RESET SETTINGS"
+    "PLAY", "GAME", "VIDEO", "BATTLE HUD", "CONTROLS", "KEYBOARD", "SAVES & CLOUD", "LED BAR", "DEBUG", "RESET SETTINGS"
 };
 static const char *home_hint[HI_COUNT] = {
-    "Start Digimon World 3 with your saved settings.", "Language, fast-forward, faster loading, skipping and battle text.",
+    "Start Digimon World 3 with your saved settings.", "Language, fast-forward, faster loading and skipping.",
     "Widescreen battles, monitor scale, fullscreen and filter.",
     "Where each battle action sits on your pad.", "Your buttons, and the letters the game shows.",
+    "Your keyboard keys, and whether the game shows them.",
     "Cloud cross-play sync, 1-100 local save rotation and backup restore.",
     "The handheld's LED bar follows your Digimon's HP.", "Logs for the people who help you fix a crash.",
     "Put every setting back to the tuned defaults."};
@@ -292,6 +311,7 @@ static const char *home_value(int id, int *on) {
     case HI_VIDEO: *on = c.widescreen; return c.widescreen ? "AUTO" : "SETTINGS";
     case HI_HUD: return "CUSTOMIZE";
     case HI_CONTROLS: return "REMAP";
+    case HI_KEYBOARD: return "REMAP";
     case HI_SAVES:
         if (cloud.revoked) return "REVOKED";
         if (cloud.registered && c.sync_enabled) { *on = 1; return "CLOUD ON"; }
@@ -363,6 +383,11 @@ static void draw_home(void) {
         case HI_VIDEO: rect(ix - 11, iy - 7, 22, 14, ic, 256); rect(ix - 8, iy - 4, 16, 8, C_BG0, 256); break;
         case HI_HUD: ring(ix, iy, 9, 2, ic); line(ix - 12, iy, ix + 12, iy, ic); line(ix, iy - 12, ix, iy + 12, ic); break;
         case HI_CONTROLS: rect(ix - 10, iy - 3, 20, 6, ic, 256); rect(ix - 3, iy - 10, 6, 20, ic, 256); break;
+        case HI_KEYBOARD:
+            rrect(ix - 12, iy - 8, 24, 16, 3, ic, 256);
+            for (int k = 0; k < 4; k++) rect(ix - 9 + k * 5, iy - 5, 3, 3, C_BG0, 256);
+            rect(ix - 7, iy + 2, 14, 3, C_BG0, 256);
+            break;
         case HI_SAVES:
             rrect(ix - 10, iy - 9, 20, 18, 3, ic, 256);
             rect(ix - 6, iy - 7, 12, 6, C_BG0, 256);
@@ -394,7 +419,17 @@ static void draw_home(void) {
     footer(k, w, 3);
 }
 
-#define VIDEO_N 8
+/* The VIDEO rows, in the order of the PC's screen; the last one is the handheld's. A handheld shows three of them. */
+enum { V_WIDE, V_FULL, V_SCALING, V_WSCALE, V_HZ, V_REND, V_FILTER, V_RES, V_VERT, V_FMV, V_PATH, VIDEO_N };
+static int video_rows(int *out) {
+    static const int pc[] = {V_WIDE, V_FULL, V_SCALING, V_WSCALE, V_HZ, V_REND, V_FILTER, V_RES, V_VERT, V_FMV};
+    static const int hh[] = {V_HZ, V_REND, V_PATH};
+    const int *r = is_pc ? pc : hh;
+    int n = is_pc ? (int)(sizeof(pc) / sizeof(pc[0])) : (int)(sizeof(hh) / sizeof(hh[0]));
+    if (out) for (int i = 0; i < n; i++) out[i] = r[i];
+    return n;
+}
+
 static void draw_video(void) {
     header("DIGIMON WORLD 3", "VIDEO");
     int dw = 1280, dh = 720;
@@ -404,41 +439,54 @@ static void draw_video(void) {
     char sc_val[48], mon[48];
     if (c.scale == 0) snprintf(sc_val, sizeof(sc_val), "AUTO (%dx%d)", gw, gh);
     else snprintf(sc_val, sizeof(sc_val), "%dX (%dx%d)", c.scale, gw, gh);
-    char res_val[24];
-    snprintf(res_val, sizeof(res_val), c.iscale == 1 ? "1X (PS1)" : "%dX", c.iscale);
+    char res_val[48];
+    app_fmt_vram(&c, res_val, sizeof(res_val));
+    /* renderer_pc: 0 gpu (a handheld: auto), 1 software, 2 gles (handhelds only) */
+    static const char *const hh_rend[] = {"AUTO", "SOFTWARE", "GLES"}, *const hh_path[] = {"AUTO", "FBDEV", "SDL2"};
     const char *v[VIDEO_N] = {
         (c.widescreen && c.renderer_pc == 0) ? "AUTO" : "OFF",
         c.fullscreen ? "ON" : "OFF",
         c.fill ? "FILL" : "INTEGER",
         sc_val,
-        c.renderer_pc ? "SOFTWARE" : "GPU",
+        c.hz == 60 ? "60 HZ" : "50 HZ",
+        is_pc ? (c.renderer_pc ? "SOFTWARE" : "GPU") : hh_rend[c.renderer_pc],
         c.renderer_pc ? "-" : filt_label[c.filter],
         c.renderer_pc ? "-" : res_val,
         (c.renderer_pc || c.iscale == 1) ? "-" : vert_label[c.subpixel],
+        c.fmv_autocrop ? "ON" : "OFF",
+        hh_path[c.hh_video],
     };
-    const char *lab[VIDEO_N] = {"WIDESCREEN", "FULLSCREEN", "SCALING", "WINDOW SCALE", "RENDERER", "FILTER",
-                                "RESOLUTION", "3D VERTICES"};
+    const char *lab[VIDEO_N] = {"WIDESCREEN", "FULLSCREEN", "SCALING", "WINDOW SCALE", "REFRESH RATE", "RENDERER", "FILTER",
+                                "RESOLUTION", "3D VERTICES", "FMV AUTOCROP", "VIDEO PATH"};
+    int rows[VIDEO_N], n = video_rows(rows), st = video_step();
     int gy = (int)(cur_y >= 0 && cur_screen == S_VIDEO ? cur_y : row_target_y(S_VIDEO, sel));
-    draw_focus(40, gy, W - 80, 34, 8, 0);
-    for (int i = 0; i < VIDEO_N; i++) {
+    draw_focus(40, gy, W - 80, st < 30 ? st + 1 : 34, 8, 0);
+    for (int k = 0; k < n; k++) {
+        int i = rows[k];
         /* Green means "changed from the PS1's picture": 1X and the PS1 vertices are the console's own. */
-        int on = i == 6 ? c.iscale > 1 : i == 7 ? c.subpixel > 0 : (strcmp(v[i], "OFF") && strcmp(v[i], "-"));
-        row(90 + i * VIDEO_STEP, lab[i], v[i], i == sel, 0, on && strcmp(v[i], "-"), 0);
+        int on = i == V_HZ ? c.hz == 60 : i == V_RES ? c.iscale > 1 : i == V_VERT ? c.subpixel > 0 : (strcmp(v[i], "OFF") && strcmp(v[i], "-"));
+        row(90 + k * st, lab[i], v[i], k == sel, 0, on && strcmp(v[i], "-"), 0);
     }
     static const char *desc[VIDEO_N] = {
         "Battles and field follow the screen's shape, up to 16:9 (auto-selects GPU). Menus stay 4:3.",
         "Open the game in fullscreen (F11 also toggles).",
         "FILL stretches cleanly to screen height; INTEGER uses exact multiples.",
         "Window resolution scale (AUTO fits the detected monitor).",
+        "60 HZ is the game's own NTSC mode (smoother). 50 HZ is the original PAL speed.",
         "GPU enables widescreen and shaders; SOFTWARE is exact PS1.",
         "GPU screen filter (SHARP keeps crisp pixels).",
-        "Draws the game at 1X to 8X the PS1's resolution (GPU only), without dithering.",
-        "Above 1X: PS1 wobbles; SMOOTH steadies 3D; + TEXTURES fixes warping."
+        "Scales full PS1 VRAM (1024x512, 1536x512 in 16:9), not just 320x240.",
+        "Above 1X: PS1 wobbles; SMOOTH steadies 3D; + TEXTURES fixes warping.",
+        "Trims the black bars off videos while they play (off by default).",
+        "How the game reaches the screen. AUTO follows the system. The menu keeps its own path.",
     };
     rect(40, 346, W - 80, 1, C_EDGE, 256);
-    text(44, 358, desc[sel], 15, C_NOTE);
-    snprintf(mon, sizeof(mon), "MONITOR %dx%d", dw, dh);
-    text_r(W - 44, 386, mon, 14, C_CYAN);
+    text(44, 358, !is_pc && rows[sel] == V_REND ? "AUTO: GLES on the Cortex-A35 (RK3326), SOFTWARE elsewhere. SOFTWARE is exact PS1."
+                                                : desc[rows[sel]], 15, C_NOTE);
+    if (is_pc) {
+        snprintf(mon, sizeof(mon), "MONITOR %dx%d", dw, dh);
+        text_r(W - 44, 386, mon, 14, C_CYAN);
+    }
     foot_std("CHANGE");
 }
 
@@ -449,34 +497,34 @@ static void draw_game(void) {
         const char *b = path_last_sep(disc_path);
         disc_lbl = b ? b + 1 : disc_path;
     }
-    const char *v[8] = {lang_label[c.lang < 0 || c.lang > 7 ? 0 : c.lang], ff_label[c.ff], load_label[c.load],
-                        c.hz == 60 ? "60 HZ" : "50 HZ", c.skip ? "ON" : "OFF", c.battles ? "ON" : "OFF", c.battles ? (c.hit ? "ON" : "OFF") : "-",
-                        disc_lbl};
-    const char *lab[8] = {"LANGUAGE", "FAST-FORWARD", "FAST LOAD", "REFRESH RATE", "SKIP DIALOGUES", "SKIP BATTLE ANIMS",
-                          "   HIT REACTION", "DISC IMAGE"};
+    const char *v[8] = {lang_label[c.lang < 0 || c.lang > 6 ? 0 : c.lang], ff_label[c.ff], load_label[c.load],
+                        c.skip ? "ON" : "OFF", c.battles ? "ON" : "OFF", c.battles ? (c.hit ? "ON" : "OFF") : "-",
+                        bt_label[c.btext < 0 || c.btext > 2 ? 1 : c.btext], disc_lbl};
+    const char *lab[8] = {"LANGUAGE", "FAST-FORWARD", "FAST LOAD", "SKIP DIALOGUES", "SKIP BATTLE ANIMS",
+                          "   HIT REACTION", "BATTLE TEXT", "DISC IMAGE"};
     int n = game_n(), st = game_step();
     int gy = (int)(cur_y >= 0 && cur_screen == S_GAME ? cur_y : row_target_y(S_GAME, sel));
-    draw_focus(40, gy, W - 80, 34, 8, 0);
+    draw_focus(40, gy, W - 80, st < 30 ? 28 : 34, 8, 0);
     for (int i = 0; i < n; i++) {
-        int on = (i == 7) ? (disc_path[0] != 0) : (i == 3 ? c.hz == 60 : (strcmp(v[i], "OFF") && strcmp(v[i], "-")));
+        int on = (i == 7) ? (disc_path[0] != 0) : (strcmp(v[i], "OFF") && strcmp(v[i], "-"));
         row(90 + i * st, lab[i], v[i], i == sel, 0, on, 0);
     }
-    static const char *desc[9] = {"Game text language (English, Portuguese BR, French, German, Italian, Spanish).",
+    static const char *desc[8] = {"Game text language (English, Portuguese BR, French, German, Italian, Spanish).",
         NULL, /* the fast-forward row: its chord, below */
         "Reads the game's files faster. Movies keep normal speed. OFF, 2X, 4X, 8X or INSTANT.",
-        "60 HZ is the game's own NTSC mode (smoother). 50 HZ is the original PAL speed.",
         "Dialogue boxes close on their own.",
         "Battle moves play without their animation.", "Keep the hit flinch while animations are skipped.",
-        "SKIP closes battle message boxes so combat flows.", "Pick or change your .cue / .bin disc file."};
+        "SKIP: battle text hidden. ASYNC: queued in the HUD without pausing.", "Pick or change your .cue / .bin disc file."};
     /* The chord that turns fast-forward on and off in the game (cfg.c writes it as the runtime's toggle binding), in the
-     * player's buttons and glyphs; the PC also holds TAB. */
-    char ff_desc[160], gsel[16], gr1[16];
-    glyph(btn_select(), gsel);
-    glyph(c.pad[A_R1].code, gr1);
-    snprintf(ff_desc, sizeof(ff_desc),
-             TR(is_pc ? "The speed. In the game, %s+%s turns it on and off (or hold TAB)."
-                      : "The speed. In the game, %s+%s turns it on and off."),
-             gsel, gr1);
+     * player's buttons and glyphs; the PC's TAB toggles it too. */
+    char ff_desc[160], ffb[48];
+    cfg_fmt_ff(&c, ffb, sizeof(ffb));
+    if (c.ff_n == 0)
+        snprintf(ff_desc, sizeof(ff_desc), "%s", TR(is_pc ? "The speed. No pad button: set TURBO in CONTROLS (TAB still works)."
+                                                           : "The speed. No pad button: set TURBO in CONTROLS."));
+    else
+        snprintf(ff_desc, sizeof(ff_desc), TR(is_pc ? "The speed. In the game, %s or TAB turns it on and off."
+                                                    : "The speed. In the game, %s turns it on and off."), ffb);
     rect(40, 346, W - 80, 1, C_EDGE, 256);
     text(44, 358, sel == 1 ? ff_desc : desc[sel], 16, C_NOTE);
     foot_std("CHANGE");
@@ -544,24 +592,94 @@ static void draw_controls(void) {
     int bad = dup_actions(&c, &dm);
     char v[48];
     int gy = (int)(cur_y >= 0 && cur_screen == S_CONTROLS ? cur_y : row_target_y(S_CONTROLS, sel));
-    int sbd = sel > 0 && (dm >> act_order[sel - 1] & 1);
-    draw_focus(40, gy, W - 80, 36, 8, sbd);
+    int sbd = sel > 0 && sel <= A_COUNT && (dm >> act_order[sel - 1] & 1);
+    draw_focus(40, gy, W - 80, CTRL_STEP - 2, 8, sbd);
     snprintf(v, sizeof(v), "< %s >", lay_label[cfg_layout(&c)]);
     row(78, "BUTTON GLYPHS", v, sel == 0, 0, 0, 0);
     rect(60, 120, W - 120, 1, C_EDGE, 256);
     for (int i = 0; i < A_COUNT; i++) {
-        int a = act_order[i], y = 128 + i * 36, isel = sel == i + 1, bd = dm >> a & 1;
+        int a = act_order[i], y = 128 + i * CTRL_STEP, isel = sel == i + 1, bd = dm >> a & 1;
         char g[16];
         glyph(c.pad[a].code, g);
         if (capture && isel) snprintf(v, sizeof(v), "PRESS A BUTTON...");
         else snprintf(v, sizeof(v), "%s  [%s]", place_display(c.pad[a].code), g);
         row(y, act_label[a], v, isel, bd, 0, 0);
     }
+    {
+        /* TURBO: the fast-forward key, one button or a chord of two (the runtime's toggle binding). */
+        char tb[48];
+        int tsel = sel == A_COUNT + 1, on = c.ff_n > 0;
+        if (capture && tsel) snprintf(tb, sizeof(tb), "%s", cap_n ? "PRESS A 2ND OR LET GO" : "PRESS 1 OR 2 BUTTONS...");
+        else cfg_fmt_ff(&c, tb, sizeof(tb));
+        row(128 + A_COUNT * CTRL_STEP, "TURBO", tb, tsel, 0, on && !(capture && tsel), 0);
+    }
     dup_note(bad);
     char gst[16], gsel[16], gb[16];
     glyph(btn_start(), gst); glyph(btn_select(), gsel); glyph(btn_back(), gb);
     const char *k[] = {gst, "<>", gsel, gb}, *w[] = {"REBIND", "GLYPHS", "RESET", "SAVE"};
     footer(k, w, 4);
+}
+
+static const char *const kb_label[KB_COUNT] = {"UP", "DOWN", "LEFT", "RIGHT", "CONFIRM", "BACK", "MENU", "CARD",
+                                              "L1", "R1", "L2", "R2", "START", "SELECT"};
+static char kb_note[96]; /* the KEYBOARD screen's last word: keys reset, a key refused */
+static int kb_col;       /* the key column the cursor was last in (UP from RESET KEYS goes back to it) */
+
+static int kb_prompt_fits(int k) { return text_w(kb_label[k], 17) + text_w("PRESS A KEY...", 17) <= 276 - 60; }
+
+static void kb_line(int idx, const char *label, const char *val, int bad, int on) {
+    int w, x = kb_row_x(idx, &w), y = kb_row_y(idx), isel = idx == sel;
+    char v[KB_NAME_MAX + 8];
+    snprintf(v, sizeof(v), "%s", val ? val : "");
+    /* a name from keys.map can be anything: cut it to what the column holds */
+    while (strlen(v) > 4 && text_w(v, 17) > w - 48 - text_w(label, 17) - 12) memcpy(v + strlen(v) - 4, "...", 4);
+    text(x + 24, y, label, 17, bad ? C_RED : isel ? C_GOLD : C_TEXT);
+    if (val) text_r(x + w - 24, y, v, 17, bad ? C_RED : on ? C_GREEN : isel ? C_GOLD : C_NOTE);
+}
+
+static void draw_keyboard(void) {
+    header("DIGIMON WORLD 3", "KEYBOARD");
+    unsigned dm = 0;
+    int bad = dup_keys(&c, &dm), fw, fx = kb_row_x(sel, &fw), key = sel >= 2 && sel < KB_RESET_ROW;
+    int gy = (int)(cur_y >= 0 && cur_screen == S_KEYBOARD ? cur_y : row_target_y(S_KEYBOARD, sel));
+    draw_focus(fx, gy, fw, 24, 6, key && (dm >> (sel - 2) & 1));
+    kb_line(0, "HINTS", c.kb_hints ? "KEYBOARD" : "CONTROLLER", 0, c.kb_hints);
+    kb_line(1, "HIDE CURSOR", c.hide_cursor ? "ON" : "OFF", 0, c.hide_cursor);
+    rect(60, 134, W - 120, 1, C_EDGE, 256);
+    for (int k = 0; k < KB_COUNT; k++) {
+        const char *v = c.keys[k][0] ? c.keys[k] : "NONE";
+        /* the prompt where it fits beside the label (English); else dots, the line below says the rest */
+        if (capture && sel == k + 2) v = kb_prompt_fits(k) ? "PRESS A KEY..." : "...";
+        kb_line(k + 2, kb_label[k], v, dm >> k & 1, strcmp(c.keys[k], kb_default(k)) != 0);
+    }
+    kb_line(KB_RESET_ROW, "RESET KEYS", NULL, 0, 0);
+    static const char *const desc[] = {
+        "What the game's button hints show: BUTTON GLYPHS (CONTROLS) or your keys.",
+        "Hides the mouse cursor while the game is fullscreen.",
+        "Choose a row, then press its new key.",
+        "Every key back to the game's defaults.",
+    };
+    rect(40, 346, W - 80, 1, C_EDGE, 256);
+    const char *d = capture ? "Press the new key. ESC cancels." : desc[sel < 2 ? sel : key ? 2 : 3];
+    text(44, 358, d, 15, C_NOTE);
+    if (kb_note[0] && !bad) text(44, 380, kb_note, 15, C_GOLD);
+    if (bad) {
+        rrect(40, H - 80, W - 80, 26, 8, RGB(70, 22, 28), 256);
+        text(56, H - 76, "SAME KEY ON TWO ROWS - FIX IT BEFORE LEAVING", 16, C_RED);
+    }
+    foot_2("CHANGE", "SAVE");
+}
+
+/* UP and DOWN on the KEYBOARD screen: down each column of keys, then RESET KEYS; LEFT and RIGHT cross the columns. */
+static int kb_move(int at, int dir) {
+    if (at >= 2 && at < KB_RESET_ROW) {
+        int k = at - 2, r = k % KB_COL;
+        kb_col = k / KB_COL;
+        if (dir > 0) return r == KB_COL - 1 ? KB_RESET_ROW : at + 1;
+        return r == 0 ? 1 : at - 1;
+    }
+    if (dir > 0) return at == KB_RESET_ROW ? 0 : at == 1 ? 2 + kb_col * KB_COL : at + 1;
+    return at == 0 ? KB_RESET_ROW : at == KB_RESET_ROW ? 2 + kb_col * KB_COL + KB_COL - 1 : at - 1;
 }
 
 static void draw_saves(void) {
@@ -710,8 +828,9 @@ static void draw_pair_host(void) {
     int rem = pair_expires_at > 0 ? pair_expires_at - (int)time(NULL) : 0;
     if (rem < 0) rem = 0;
     char tm[48];
-    snprintf(tm, sizeof(tm), "EXPIRES IN %02d:%02d", rem / 60, rem % 60);
-    text_c(W / 2, 212, tm, 15, rem < 30 ? C_ORANGE : C_CYAN);
+    if (rem <= 0) snprintf(tm, sizeof(tm), "%s", "CODE EXPIRED");
+    else snprintf(tm, sizeof(tm), "EXPIRES IN %02d:%02d", rem / 60, rem % 60);
+    text_c(W / 2, 212, tm, 15, rem <= 0 ? C_RED : rem < 30 ? C_ORANGE : C_CYAN);
 
     if (pair_done) {
         text_c(W / 2, 260, "DEVICE APPROVED AND LINKED!", 20, C_GREEN);
@@ -791,11 +910,7 @@ static void draw_devices(void) {
 }
 
 static void fmt_epoch(long ts, char *out, size_t n) {
-    if (ts <= 0) { snprintf(out, n, "%s", TR("unknown time")); return; }
-    time_t t = (time_t)ts;
-    struct tm tm;
-    localtime_r(&t, &tm);
-    strftime(out, n, "%Y-%m-%d %H:%M", &tm);
+    app_fmt_epoch(ts, TR("unknown time"), out, n);
 }
 
 static void go(int s, int to_sel, int dir, int focus_y);
@@ -985,109 +1100,19 @@ static void draw_conflict_confirm(void) {
     text(bx, ty + 9, "CANCEL", 16, C_TEXT);
 }
 
-static void draw_save_notice(void) {
-    header("DIGIMON WORLD 3", "NEW IN v0.9.1");
-    rrect(40, 82, W - 80, 108, 12, C_PANEL, 256);
-    rrect_line(40, 82, W - 80, 108, 12, C_GOLD);
-    circle(72, 114, 13, C_GOLD, 256);
-    text_c(72, 101, "!", 22, C_BG0);
-    text(96, 98, "START FRESH RECOMMENDED", 20, C_GOLD);
-    text(58, 130, "v0.9.1 overhauls the story, NPC mini-arcs, and bonds.", 15, C_TEXT);
-    text(58, 150, "Continuing an old save can negatively affect your experience.", 15, C_NOTE);
-    text(58, 170, "Your current save is safely backed up in saves_backup/ first.", 13, C_NOTE);
-
-    int gy = (int)(cur_y >= 0 && cur_screen == S_SAVE_NOTICE ? cur_y : row_target_y(S_SAVE_NOTICE, sel));
-    draw_focus(36, gy, W - 72, 46, 8, sel == 1);
-
-    row(212, "START FRESH (RECOMMENDED)", "BACKUP + NEW SAVE", sel == 0, 0, 0, 0);
-    row(264, "KEEP OLD SAVE", "NOT RECOMMENDED", sel == 1, 0, 0, 0);
-
-    const char *hint = sel == 0
-        ? "Backs up your old save and starts clean for the full v0.9.1 experience."
-        : "Keeps your old save (requires 3x confirmation). Some new arcs may be skipped.";
-    rect(40, 368, W - 80, 1, C_EDGE, 256);
-    text(44, 380, hint, 15, C_NOTE);
-    foot_2("CHOOSE", "BACK");
-}
-
-static void draw_save_notice_confirm(void) {
-    draw_save_notice();
-    uint32_t accent = C_ORANGE;
-    char ok_lbl[32];
-
-    rect(0, 0, W, H, C_BG0, 195);
-    rrect(70, 108, W - 140, 266, 14, C_PANEL, 256);
-    rrect_line(70, 108, W - 140, 266, 14, accent);
-    circle(110, 146, 14, accent, 256);
-    text_c(110, 132, "!", 24, C_BG0);
-    text(138, 130, "KEEP OLD SAVE ANYWAY?", 23, C_TEXT);
-    text(102, 176, "Continuing an old save in v0.9.1 may miss new", 16, C_NOTE);
-    text(102, 198, "story choices, NPC mini-arcs, and ally bonds,", 16, C_NOTE);
-    text(102, 220, "negatively affecting your experience.", 16, C_NOTE);
-
-    float pos = confirm_pos < 0.0f ? 0.0f : confirm_pos > 2.0f ? 2.0f : confirm_pos;
-    uint32_t step_col = pos > 1.4f ? accent : C_GOLD;
-
-    int cx = W / 2, dy = 264;
-    rect(cx - 72, dy - 2, 144, 4, C_EDGE, 256);
-    int fill_w = (int)(pos * 72.0f + 0.5f);
-    if (fill_w > 0) rect(cx - 72, dy - 2, fill_w, 4, step_col, 256);
-    for (int i = 0; i < 3; i++) {
-        int dx = cx + (i - 1) * 72;
-        int lit = pos >= (float)i - 0.15f;
-        uint32_t col = lit ? (i == 2 ? accent : C_GOLD) : C_BG1;
-        circle(dx, dy, 12, col, 256);
-        ring(dx, dy, 12, 2, lit ? (i == 2 ? accent : C_GOLD) : C_EDGE);
-        char num[2] = {(char)('1' + i), 0};
-        text_c(dx, dy - 8, num, 14, lit ? C_BG0 : C_OFF);
-    }
-
-    if (save_notice_step < 3) {
-        snprintf(ok_lbl, sizeof(ok_lbl), TR("CONFIRM (%d/3)"), save_notice_step);
-    } else {
-        snprintf(ok_lbl, sizeof(ok_lbl), "%s", TR("KEEP OLD (3/3)"));
-    }
-
-    int tx = 92, tw = 344, ty = 304, th = 36;
-    rrect(tx, ty, tw, th, 18, C_BG1, 256);
-    int ax = tx + 14 + (int)(pos * 74.0f + 0.5f);
-    uint32_t track_col = mix(C_GREEN, accent, (int)(pos * 128.0f));
-    int trail_w = (ax - tx) + 22;
-    if (trail_w > tw) trail_w = tw;
-    rrect(tx, ty, trail_w, th, 18, mix(C_BG1, track_col, 72), 256);
-    rrect_line(tx, ty, tw, th, 18, save_notice_step == 3 ? accent : C_EDGE);
-
-    char ga[16], gb[16];
-    glyph(btn_ok(), ga); glyph(btn_back(), gb);
-    if (save_notice_step == 3) {
-        int wave = (int)(plat_now_ms() % 800);
-        int pulse = wave < 400 ? wave : 800 - wave;
-        ring(ax + 12, ty + th / 2, 16 + pulse * 3 / 400, 2, accent);
-    }
-    int kx = ax + keycap(ax, ty + th / 2, ga, track_col) + 8;
-    text(kx, ty + 9, ok_lbl, 16, C_TEXT);
-
-    int bx = 452;
-    bx += keycap(bx, ty + th / 2, gb, C_RED) + 8;
-    text(bx, ty + 9, "CANCEL", 16, C_TEXT);
-}
-
 /* SEND LOGS: the full zip is saved beside the game as ever, then the capped one goes to the server and is dropped. */
 static void send_logs(void) {
-    char nm[80], up[80], id[40] = "", err[96] = "";
-    if (logs_save(nm, sizeof(nm)) != 0) { snprintf(status, sizeof(status), "COULD NOT SAVE THE ZIP"); return; }
-    if (logs_pack(up, sizeof(up), 1) != 0) { snprintf(status, sizeof(status), "SAVED %s", nm); return; }
-    char zp[1300];
-    snprintf(zp, sizeof(zp), "%s/%s", game_dir, up);
+    /* A report without the game's log cannot be reproduced: the player turns logs on and plays the bug again first. */
+    if (c.logs == 0) {
+        snprintf(status, sizeof(status), "%s", APP_LOGS_OFF);
+        return;
+    }
 #ifdef DW3_LAUNCHER_VERSION
     const char *ver = DW3_LAUNCHER_VERSION;
 #else
     const char *ver = "";
 #endif
-    int rc = cloud_send_logs(&cloud, zp, ver, is_portmaster, id, sizeof(id), err, sizeof(err));
-    unlink(zp);
-    if (rc == 0) snprintf(status, sizeof(status), "SENT. REPORT %s. A COPY IS SAVED", id);
-    else snprintf(status, sizeof(status), "NOT SENT: %s. ZIP SAVED", err);
+    app_send_logs(&cloud, ver, is_portmaster, status, sizeof(status));
 }
 
 static void draw_debug(void) {
@@ -1271,6 +1296,7 @@ static void draw_screen(void) {
     case S_VIDEO: draw_video(); break;
     case S_HUD: draw_hud(); break;
     case S_CONTROLS: draw_controls(); break;
+    case S_KEYBOARD: draw_keyboard(); break;
     case S_SAVES: draw_saves(); break;
     case S_BACKUPS: draw_backups(); break;
     case S_BACKUP_CONFIRM: draw_backups();
@@ -1286,8 +1312,6 @@ static void draw_screen(void) {
               "It will have to re-register or pair again.", "YES, REVOKE", "CANCEL", C_RED); break;
     case S_CONFLICT: draw_conflict(); break;
     case S_CONFLICT_CONFIRM: draw_conflict_confirm(); break;
-    case S_SAVE_NOTICE: draw_save_notice(); break;
-    case S_SAVE_NOTICE_CONFIRM: draw_save_notice_confirm(); break;
     case S_DEBUG: draw_debug(); break;
     case S_BROWSE: draw_browse(); break;
     case S_LED: draw_led(); break;
@@ -1523,6 +1547,106 @@ static int game_reap(int *code, char *why, size_t n) {
 #endif
 }
 
+#define CRASH_SUMMARY_FRAMES 16
+
+/* A report line's value: copied into out when the line starts with key and out is still empty. */
+static void crash_field(const char *line, const char *key, char *out, size_t n) {
+    size_t k = strlen(key);
+    if (!out[0] && !strncmp(line, key, k)) snprintf(out, n, "%.*s", (int)(n - 1), line + k);
+}
+
+/* The crash report (psxstack runtime/crash.c) as one line for game.log: a player's issue often carries only the log's
+ * last lines (RecompLauncher writes it so), which named the report's file and nothing in it. One line, so a short
+ * excerpt keeps all of it; scripts/symbolize.py reads it. out is left empty when the report has no reason or address.
+ * The report's own copy of the log is indented, so it matches no key here. */
+static void crash_summary(const char *report, char *out, size_t n) {
+    char kind[16] = "", build[96] = "", why[96] = "", fault[24] = "", access[12] = "", stage[12] = "", map[12] = "",
+         pc[48] = "", stack[CRASH_SUMMARY_FRAMES * 36] = "";
+    int in_stack = 0, frames = 0;
+    out[0] = 0;
+    for (const char *p = report; *p;) {
+        char line[256];
+        size_t len = strcspn(p, "\r\n");
+        snprintf(line, sizeof(line), "%.*s", (int)(len < sizeof(line) ? len : sizeof(line) - 1), p);
+        p += len;
+        p += strspn(p, "\r\n");
+        crash_field(line, "kind: ", kind, sizeof(kind));
+        crash_field(line, "build: ", build, sizeof(build));
+        crash_field(line, "exception: ", why, sizeof(why));
+        crash_field(line, "signal: ", why, sizeof(why));
+        crash_field(line, "reason: ", why, sizeof(why));
+        crash_field(line, "fault address: ", fault, sizeof(fault));
+        crash_field(line, "access: ", access, sizeof(access));
+        crash_field(line, "stage: ", stage, sizeof(stage));
+        crash_field(line, "map: ", map, sizeof(map));
+        crash_field(line, "pc: ", pc, sizeof(pc));
+        if (!strncmp(line, "stack (", 7)) in_stack = 1;
+        else if (in_stack && !strncmp(line, "  #", 3) && frames < CRASH_SUMMARY_FRAMES) {
+            const char *a = strchr(line + 3, ' ');
+            size_t used = strlen(stack);
+            if (!a) continue;
+            snprintf(stack + used, sizeof(stack) - used, "%s%.*s", frames ? "," : "", (int)strcspn(a + 1, " "), a + 1);
+            frames++;
+        }
+    }
+    if (!why[0] && !pc[0] && !frames) return;
+    const struct { const char *name, *value; } part[] = {
+        {"kind=", kind}, {"build=", build}, {"", why}, {"access=", access}, {"fault=", fault},
+        {"stage=", stage}, {"map=", map}, {"pc=", pc}, {"stack=", stack},
+    };
+    snprintf(out, n, "[launcher] crash:");
+    for (size_t i = 0; i < sizeof(part) / sizeof(part[0]); i++) {
+        size_t used = strlen(out);
+        const char *sep = out[used - 1] == ':' ? " " : " | ";
+        if (part[i].value[0]) snprintf(out + used, n - used, "%s%s%s", sep, part[i].name, part[i].value);
+    }
+}
+
+/* Appends the summary of the report this run named ("port: crash report: PATH") to the open game.log. */
+static void log_crash_summary(void) {
+    static const char head[] = "port: crash report: ";
+    static char report[32 * 1024];
+    char path[1700], tail[8192 + 1], line[1024];
+    fflush(game_log);
+    snprintf(path, sizeof(path), "%s/logs/game.log", game_dir);
+    FILE *f = fopen(path, "rb");
+    if (!f) return;
+    fseek(f, 0, SEEK_END);
+    long from = ftell(f) - (long)(sizeof(tail) - 1);
+    if (from < game_log_start) from = game_log_start; /* never an earlier run's crash */
+    fseek(f, from, SEEK_SET);
+    tail[fread(tail, 1, sizeof(tail) - 1, f)] = 0;
+    fclose(f);
+    const char *hit = NULL;
+    for (const char *p = tail; (p = strstr(p, head)) != NULL; p++) hit = p + sizeof(head) - 1;
+    if (!hit) return;
+    int len = (int)strcspn(hit, "\r\n");
+    int absolute = hit[0] == '/' || hit[0] == '\\' || (hit[0] && hit[1] == ':');
+    snprintf(path, sizeof(path), "%s%s%.*s", absolute ? "" : game_dir, absolute ? "" : "/", len, hit);
+    f = fopen(path, "rb");
+    if (!f) return;
+    report[fread(report, 1, sizeof(report) - 1, f)] = 0;
+    fclose(f);
+    crash_summary(report, line, sizeof(line));
+    if (line[0]) fprintf(game_log, "%s\n", line);
+}
+
+/* The ended game's last output into game.log, then what went wrong; closes the game's channels (the log stays open). */
+static void game_log_end(int code, const char *why) {
+    char buf[1024];
+    long n;
+    while ((n = game_read(0, buf, sizeof(buf))) > 0) {
+        if (game_log) fwrite(buf, 1, (size_t)n, game_log);
+    }
+    game_close();
+    if (!game_log) return;
+    if (code != 0) {
+        log_crash_summary();
+        fprintf(game_log, "[launcher] %s\n", why);
+    }
+    fflush(game_log);
+}
+
 /* The periodic cloud push while the game runs (it only pushes: the running game's card is never overwritten): a child
  * process on Linux, a thread on Windows (a copy of the cloud state; the launcher reloads the file afterwards). */
 #ifdef _WIN32
@@ -1615,16 +1739,6 @@ static void start_game(void) {
         screen = S_ERROR;
         return;
     }
-    if (!c.v091_save_ok) {
-        char card_chk[1024];
-        snprintf(card_chk, sizeof(card_chk), "%s/card1.mcd", game_dir);
-        if (save_is_valid_mc(card_chk, NULL)) {
-            go(S_SAVE_NOTICE, 0, 1, H / 2);
-            return;
-        }
-        c.v091_save_ok = 1;
-        cfg_save(&c);
-    }
     last_err[0] = 0;
     disc_bad = DISC_OK;
     fatal_seen = 0;
@@ -1645,7 +1759,7 @@ static void start_game(void) {
             }
             synced = src == 0;
         }
-        /* After the sync: a v1 file the pull just brought takes the current schema too, and the sync state follows the
+        /* After the sync: a v2 file the pull just brought takes the current schema too, and the sync state follows the
          * migrated bytes (cloud_migrate_saves), so the migration is not a local change to the cloud. */
         cloud_migrate_saves(&cloud, game_dir);
         /* RecompLauncher's mirror (cloud.h): a changed one asks first; else it follows card1.mcd */
@@ -1657,9 +1771,12 @@ static void start_game(void) {
             recomp_mirror_write(game_dir, cloud.device_id, cloud.device_name, cloud.last_seq, 0);
         }
     }
-    /* What the script used to export after its menu: the game reads the player's pad map itself, and the log level
+    /* The game reads the player's pad map itself, and the log level
      * is the DEBUG screen's choice (the game gets "off" unless it was asked for more). */
     if (is_portmaster) setenv("DW3_PAD_REMAP", "1", 1);
+    plat_close_pad(); /* the game opens the same pad in its own process */
+    /* A handheld's VIDEO PATH: the game's own, the menu keeps the one it opened with. AUTO leaves the script's choice. */
+    if (is_portmaster && c.hh_video) setenv("DW3_VIDEO", c.hh_video == 1 ? "fbdev" : "sdl2", 1);
     setenv("DW3_LOG", c.logs == 2 ? "heavy" : c.logs == 1 ? "soft" : "off", 1);
     if (getenv("DW3_NOEXEC")) { /* test hook: the loading screen without a game */
         launch_pid = -2;
@@ -1721,6 +1838,10 @@ static void start_game(void) {
         mkdir(lp, 0755);
         snprintf(lp, sizeof(lp), "%s/logs/game.log", game_dir);
         game_log = fopen(lp, "a");
+        if (game_log) {
+            fseek(game_log, 0, SEEK_END);
+            game_log_start = ftell(game_log);
+        }
     }
     launch_t0 = plat_now_ms();
     launch_pct = 0;
@@ -1790,7 +1911,7 @@ static void pump_game(void) {
     if (launch_pid > 0 && game_reap(&code, why, sizeof(why))) {
         launch_pid = -1;
         ln = sln = 0;
-        game_close();
+        game_log_end(code, why);
         if (game_log) { fclose(game_log); game_log = NULL; }
         if (code == 0) {
             char card_p[1024], smsg[128] = "";
@@ -1829,6 +1950,7 @@ static void leave_edit(int home_id) {
     int back_sel = home_index(home_id);
     if (screen == S_HUD && dup_hud(&c, NULL)) return;
     if (screen == S_CONTROLS && dup_actions(&c, NULL)) return;
+    if (screen == S_KEYBOARD && dup_keys(&c, NULL)) return;
     cfg_save(&c);
     go(S_HOME, back_sel, -1, 92 + back_sel * home_step() + 14);
 }
@@ -1841,6 +1963,7 @@ static void home_enter(void) {
     case HI_VIDEO: go(S_VIDEO, 0, 1, fy); return;
     case HI_HUD: go(S_HUD, 0, 1, fy); return;
     case HI_CONTROLS: go(S_CONTROLS, 0, 1, fy); return;
+    case HI_KEYBOARD: kb_note[0] = 0; kb_col = 0; go(S_KEYBOARD, 0, 1, fy); return;
     case HI_SAVES: go(S_SAVES, 0, 1, fy); return;
     case HI_LED:
         if (led_state(&c) == LED_NONE) {
@@ -1857,6 +1980,7 @@ static void on_press(int code) {
     int d = code == K_LEFT ? -1 : code == K_RIGHT ? 1 : 0;
     int ok = code == btn_ok(), back = code == btn_back();
     int is_start = code == btn_start(), is_select = code == btn_select();
+    if (code == K_KEY && !(screen == S_KEYBOARD && capture)) return; /* a key's name only matters while one is awaited */
     if (screen == S_SPLASH) { go(S_HOME, 0, 1, H / 2); return; }
     if (screen == S_LOADING) { load_press(code); return; }
 #ifdef DW3_TARGET_PC
@@ -1875,7 +1999,7 @@ static void on_press(int code) {
 #endif
     if (is_select) held_select = 1;
     if (is_start) held_start = 1;
-    if (held_select && held_start) { quit_flag = 2; return; } /* leaves without saving the edit in progress */
+    if (held_select && held_start && !capture) { quit_flag = 2; return; } /* leaves without saving the edit in progress */
     if (screen == S_HUD && capture) {
         static const int hud_valid[] = {K_SOUTH, K_EAST, K_WEST, K_NORTH, K_L1, K_R1, K_L2, K_R2};
         if (is_start || is_select) { capture = 0; return; }
@@ -1885,6 +2009,24 @@ static void on_press(int code) {
                 capture = 0;
                 return;
             }
+        }
+        return;
+    }
+    if (screen == S_CONTROLS && capture && sel == A_COUNT + 1) {
+        /* TURBO: the first button waits for a second (a chord) until it is let go; two make the chord at once. */
+        static const int tvalid[] = {K_SOUTH, K_EAST, K_WEST, K_NORTH, K_L1, K_R1, K_L2, K_R2, K_START, K_SELECT, K_L3, K_R3};
+        if (code == K_UP || code == K_DOWN) { capture = 0; return; }
+        for (unsigned i = 0; i < sizeof(tvalid) / sizeof(tvalid[0]); i++) {
+            if (tvalid[i] != code) continue;
+            if (cap_n == 1 && cap_btns[0] == code) return;
+            cap_btns[cap_n++] = code;
+            if (cap_n == 2) {
+                c.ff_n = 2;
+                c.ff_btns[0] = cap_btns[0];
+                c.ff_btns[1] = cap_btns[1];
+                capture = 0;
+            }
+            return;
         }
         return;
     }
@@ -1904,13 +2046,29 @@ static void on_press(int code) {
         }
         return;
     }
+    if (screen == S_KEYBOARD && capture) {
+        /* The keyboard sends K_KEY now (plat_key_capture): any key but ESC is the row's; a pad's UP, DOWN or back
+         * cancels. A key the game keeps is refused. */
+        if (code == K_KEY) {
+            capture = 0;
+            if (!strcasecmp(plat_key_name, "Escape")) return;
+            if (key_reserved(plat_key_name)) {
+                snprintf(kb_note, sizeof(kb_note), "%s", "TAB, P AND F11 ARE THE GAME'S (TURBO, PAUSE, FULLSCREEN)");
+                return;
+            }
+            cfg_set_key(&c, sel - 2, plat_key_name);
+            return;
+        }
+        if (code == K_UP || code == K_DOWN || back) capture = 0;
+        return;
+    }
     int n = 0;
     switch (screen) {
     case S_HOME: n = home_n; break;
     case S_GAME: n = game_n(); break;
-    case S_VIDEO: n = VIDEO_N; break;
+    case S_VIDEO: n = video_rows(NULL); break;
     case S_HUD: n = HUD_ROWS; break;
-    case S_CONTROLS: n = 1 + A_COUNT; break;
+    case S_CONTROLS: n = 1 + A_COUNT + 1; break;
     case S_SAVES: n = 6; break;
     case S_BACKUPS: n = bk_count; break;
     case S_CLOUD: n = cloud_n(); break;
@@ -1944,13 +2102,13 @@ static void on_press(int code) {
         if (back) leave_edit(HI_GAME);
         if (ok || d) {
             switch (sel) {
-            case 0: c.lang = (c.lang + s + 8) % 8; break;
+            case 0: c.lang = (c.lang + s + 7) % 7; break;
             case 1: c.ff = (c.ff + s + 5) % 5; break;
             case 2: c.load = (c.load + s + 5) % 5; break;
-            case 3: c.hz = c.hz == 60 ? 50 : 60; break;
-            case 4: c.skip = !c.skip; break;
-            case 5: c.battles = !c.battles; if (!c.battles) c.hit = 0; break;
-            case 6: if (c.battles) c.hit = !c.hit; break;
+            case 3: c.skip = !c.skip; break;
+            case 4: c.battles = !c.battles; if (!c.battles) c.hit = 0; break;
+            case 5: if (c.battles) c.hit = !c.hit; break;
+            case 6: c.btext = c.btext == 2 ? 1 : 2; break; /* SKIP <-> ASYNC: the original boxes are gone */
             case 7:
                 if (ok) {
                     browse_start_dir(b_dir, sizeof(b_dir));
@@ -1965,21 +2123,29 @@ static void on_press(int code) {
         if (is_start) start_game();
         if (back) leave_edit(HI_VIDEO);
         if (ok || d) {
-            switch (sel) {
-            case 0: c.widescreen = !c.widescreen; if (c.widescreen) c.renderer_pc = 0; break;
-            case 1: c.fullscreen = !c.fullscreen; break;
-            case 2: c.fill = !c.fill; break;
-            case 3: {
+            int rows[VIDEO_N];
+            video_rows(rows);
+            switch (rows[sel]) {
+            case V_WIDE: c.widescreen = !c.widescreen; if (c.widescreen) c.renderer_pc = 0; break;
+            case V_FULL: c.fullscreen = !c.fullscreen; break;
+            case V_SCALING: c.fill = !c.fill; break;
+            case V_WSCALE: {
                 static const int scales[] = {0, 2, 3, 4, 5, 6};
                 int idx = 0;
                 for (; idx < 6; idx++) if (scales[idx] == c.scale) break;
                 c.scale = scales[((idx < 6 ? idx : 0) + s + 6) % 6];
                 break;
             }
-            case 4: c.renderer_pc = !c.renderer_pc; if (c.renderer_pc) c.widescreen = 0; break;
-            case 5: if (!c.renderer_pc) c.filter = (c.filter + s + 5) % 5; break;
-            case 6: if (!c.renderer_pc) c.iscale = (c.iscale - 1 + s + 8) % 8 + 1; break;
-            case 7: if (!c.renderer_pc && c.iscale > 1) c.subpixel = (c.subpixel + s + 3) % 3; break;
+            case V_HZ: c.hz = c.hz == 60 ? 50 : 60; break;
+            case V_REND:
+                if (is_pc) { c.renderer_pc = !c.renderer_pc; if (c.renderer_pc) c.widescreen = 0; }
+                else c.renderer_pc = (c.renderer_pc + s + 3) % 3;
+                break;
+            case V_FILTER: if (!c.renderer_pc) c.filter = (c.filter + s + 5) % 5; break;
+            case V_RES: if (!c.renderer_pc) c.iscale = (c.iscale - 1 + s + 8) % 8 + 1; break;
+            case V_VERT: if (!c.renderer_pc && c.iscale > 1) c.subpixel = (c.subpixel + s + 3) % 3; break;
+            case V_FMV: c.fmv_autocrop = !c.fmv_autocrop; break;
+            case V_PATH: c.hh_video = (c.hh_video + s + 3) % 3; break;
             }
         }
         break;
@@ -2005,14 +2171,33 @@ static void on_press(int code) {
             Cfg def;
             cfg_defaults(&def);
             memcpy(c.pad, def.pad, sizeof(c.pad));
+            c.ff_n = def.ff_n;
+            memcpy(c.ff_btns, def.ff_btns, sizeof(c.ff_btns));
             return;
         }
-        if (sel == 0 && (ok || d)) {
+        if (sel == A_COUNT + 1) {
+            if (is_start) { capture = 1; cap_n = 0; }
+            else if (ok || d) cfg_ff_cycle(&c, d ? s : 1);
+        } else if (sel == 0 && (ok || d)) {
             static const int cyc[] = {LAYOUT_XBOX, LAYOUT_NINTENDO, LAYOUT_PS1};
             int cur = cfg_layout(&c), i = 0;
             for (; i < 3; i++) if (cyc[i] == cur) break;
             cfg_set_layout(&c, cyc[(i + s + 3) % 3]);
         } else if (sel > 0 && is_start) capture = 1;
+        break;
+    case S_KEYBOARD:
+        if (ok || d || back || code == K_UP || code == K_DOWN) kb_note[0] = 0;
+        if (back) { leave_edit(HI_KEYBOARD); break; }
+        if (code == K_UP || code == K_DOWN) { sel = kb_move(sel, code == K_DOWN ? 1 : -1); break; }
+        if (sel == 0 && (ok || d)) c.kb_hints = !c.kb_hints;
+        else if (sel == 1 && (ok || d)) c.hide_cursor = !c.hide_cursor;
+        else if (sel == KB_RESET_ROW && ok) {
+            cfg_reset_keys(&c);
+            snprintf(kb_note, sizeof(kb_note), "%s", "EVERY KEY IS BACK TO ITS DEFAULT");
+        } else if (sel >= 2 && sel < KB_RESET_ROW) {
+            if (ok) capture = 1;
+            else if (d) { sel = 2 + (sel - 2 + KB_COL) % KB_COUNT; kb_col = (sel - 2) / KB_COL; }
+        }
         break;
     case S_SAVES:
         if (is_start) start_game();
@@ -2269,46 +2454,6 @@ static void on_press(int code) {
             }
         }
         break;
-    case S_SAVE_NOTICE:
-        if (back) {
-            go(S_HOME, 0, -1, H / 2);
-        } else if (code == K_UP || code == K_DOWN) {
-            sel = (sel + (code == K_UP ? 1 : 1)) % 2;
-        } else if (ok) {
-            if (sel == 0) {
-                char card_p[1024], def_p[1024];
-                snprintf(card_p, sizeof(card_p), "%s/card1.mcd", game_dir);
-                snprintf(def_p, sizeof(def_p), "%s/card1.def.json", game_dir);
-                if (save_is_valid_mc(card_p, NULL)) {
-                    save_backup_rotate(game_dir, "card1.mcd", c.backup_max);
-                }
-                remove(card_p);
-                remove(def_p);
-                c.v091_save_ok = 1;
-                cfg_save(&c);
-                start_game();
-            } else {
-                save_notice_step = 1;
-                confirm_pos = 0.0f;
-                start_trans(1, row_target_y(S_SAVE_NOTICE, 1) + 14);
-                screen = S_SAVE_NOTICE_CONFIRM;
-            }
-        }
-        break;
-    case S_SAVE_NOTICE_CONFIRM:
-        if (back) {
-            start_trans(-1, row_target_y(S_SAVE_NOTICE, 1) + 14);
-            screen = S_SAVE_NOTICE;
-        } else if (ok) {
-            if (save_notice_step < 3) {
-                save_notice_step++;
-            } else {
-                c.v091_save_ok = 1;
-                cfg_save(&c);
-                start_game();
-            }
-        }
-        break;
     case S_BROWSE:
         if (back) {
             if (!path_is_root(b_dir) && b_count > 0 && strcmp(b_items[0].name, "..") == 0) {
@@ -2383,7 +2528,7 @@ static void on_press(int code) {
 #endif
     case S_RESET:
         if (back) { start_trans(-1, 92 + home_index(HI_RESET) * home_step() + 14); screen = S_HOME; }
-        if (ok) { cfg_defaults(&c); cfg_save(&c); go(S_HOME, 0, -1, 92 + 14); }
+        if (ok) { app_reset_cfg(&c); go(S_HOME, 0, -1, 92 + 14); }
         break;
     case S_CLEAN:
         if (back) { start_trans(-1, 188 + 14); screen = S_DEBUG; }
@@ -2917,7 +3062,253 @@ static int self_test(const char *root) {
     check(!memcmp(&a, &b, sizeof(a)), "settings: read back as written");
     check(!strcmp(disc_path, p), "settings: the disc read back");
     {
-        /* The Fight button (2026-11-23): Fight at the bottom by default; the row swaps it with Tag, and a button another
+        /* The KEYBOARD screen's files: keys.map, settings.json's input.keyboard and video.hide_cursor, tui.state. */
+        char kp[1400], sp[1400], tp[1400];
+        char *t;
+        Cfg k, r;
+        snprintf(kp, sizeof(kp), "%s/keys.map", game_dir);
+        snprintf(sp, sizeof(sp), "%s/settings.json", game_dir);
+        snprintf(tp, sizeof(tp), "%s/tui.state", game_dir);
+        cfg_defaults(&k);
+        int def_ok = !k.kb_hints && !k.hide_cursor && !kb_changed(&k) && !dup_keys(&k, NULL);
+        static const char *const rt[KB_COUNT] = {"Up", "Down", "Left", "Right", "X", "C", "S", "Z", "Q", "E", "1", "3",
+                                                 "Return", "Right Shift"}; /* psxstack runtime/input.c input_map_defaults */
+        for (int i = 0; i < KB_COUNT; i++) def_ok &= !strcmp(k.keys[i], rt[i]);
+        check(def_ok, "keyboard: the defaults are the runtime's keys, controller hints, the cursor shown");
+        cfg_save(&k);
+        t = read_text(kp);
+        check(t && !strcmp(t, "# keys-map\nhints controller\nup Up\ndown Down\nleft Left\nright Right\ncross X\ncircle C\n"
+                              "triangle S\nsquare Z\nl1 Q\nr1 E\nl2 1\nr2 3\nstart Return\nselect Right Shift\n"),
+              "keyboard: keys.map written on every save, every button and the hints");
+        free(t);
+        t = read_text(sp);
+        check(t && !strstr(t, "\"keyboard\"") && !strstr(t, "hide_cursor") && strstr(t, "\"input\": { \"gamepad\": {"),
+              "keyboard: settings.json has no input.keyboard nor hide_cursor on the defaults");
+        free(t);
+
+        /* a rebind, names with spaces, the hints and the cursor */
+        cfg_set_key(&k, KB_CROSS, "Space");
+        cfg_set_key(&k, KB_L2, "Right Ctrl");
+        k.kb_hints = 1;
+        k.hide_cursor = 1;
+        cfg_save(&k);
+        cfg_load(&r);
+        check(!memcmp(&k, &r, sizeof(k)), "keyboard: a rebind, the hints and the cursor read back as written");
+        t = read_text(kp);
+        check(t && strstr(t, "\nhints keyboard\n") && strstr(t, "\ncross Space\n") && strstr(t, "\nl2 Right Ctrl\n") &&
+                  strstr(t, "\nstart Return\n"),
+              "keyboard: keys.map has the hints and the new keys, spaces kept");
+        free(t);
+        t = read_text(sp);
+        check(t && strstr(t, ", \"keyboard\": { \"cross\": \"Space\", \"l2\": \"Right Ctrl\" } }") &&
+                  strstr(t, "\"hide_cursor\": true,") && strstr(t, "\"input\": { \"gamepad\": { \"cross\": \"south\""),
+              "keyboard: settings.json names only the changed keys, and hides the cursor");
+        free(t);
+        k.hide_cursor = 0;
+        cfg_save(&k);
+        t = read_text(sp);
+        check(t && !strstr(t, "hide_cursor"), "keyboard: HIDE CURSOR off leaves hide_cursor out of settings.json");
+        free(t);
+        t = read_text(tp);
+        check(t && strstr(t, "\nhide_cursor=0\n") && strstr(t, "\nkb_hints=1\n") && strstr(t, "\nkey_l2=Right Ctrl\n"),
+              "keyboard: tui.state keeps the three settings");
+        free(t);
+
+        /* without keys.map: tui.state's copy; a tui.state from before the KEYBOARD screen: the defaults */
+        snprintf(q, sizeof(q), "%s.selftest", kp);
+        rename(kp, q);
+        cfg_load(&r);
+        check(!memcmp(&k, &r, sizeof(k)), "keyboard: without keys.map, tui.state's keys");
+        write_text(tp, "schema=2\nhz=50\nbm_fight=south\n");
+        cfg_load(&r);
+        check(r.hz == 50 && !kb_changed(&r) && !r.kb_hints && !r.hide_cursor,
+              "keyboard: an older tui.state and no keys.map load the default keys, hints and cursor");
+        rename(q, kp);
+        cfg_load(&r);
+        check(!strcmp(r.keys[KB_CROSS], "Space") && r.kb_hints, "keyboard: keys.map over an older tui.state");
+
+        /* a keys.map edited by hand: garbled lines skipped, a button alone bound to nothing, unknown names kept */
+        write_text(kp, "# keys-map\n\n   \nhints sideways\nbogus Z\ncrossX\ntriangle    Left Alt  \r\nsquare\tKeypad 5\n"
+                       "circle\nr1 Hyper Key 9\nhints keyboard\n");
+        cfg_load(&r);
+        check(!strcmp(r.keys[KB_TRIANGLE], "Left Alt") && !strcmp(r.keys[KB_SQUARE], "Keypad 5") && !r.keys[KB_CIRCLE][0] &&
+                  !strcmp(r.keys[KB_R1], "Hyper Key 9") && !strcmp(r.keys[KB_CROSS], "X") && !strcmp(r.keys[KB_UP], "Up") &&
+                  r.kb_hints == 1,
+              "keyboard: a hand-edited keys.map: bad lines skipped, a bare button unbound, an unknown name kept");
+        cfg_save(&r);
+        t = read_text(kp);
+        check(t && strstr(t, "\ncircle\n") && strstr(t, "\nr1 Hyper Key 9\n"), "keyboard: ... and written back as read");
+        free(t);
+        t = read_text(sp);
+        check(t && strstr(t, "\"circle\": \"\"") && strstr(t, "\"square\": \"Keypad 5\"") &&
+                  strstr(t, "\"triangle\": \"Left Alt\"") && !strstr(t, "Hyper Key 9"),
+              "keyboard: an unbound button is an empty name in settings.json; a name SDL does not know stays out of it");
+        free(t);
+        snprintf(q, sizeof(q), "%s.selftest", kp);
+        rename(kp, q);
+        write_text(tp, "schema=2\n");
+        cfg_load(&r);
+        check(!kb_changed(&r) && !r.kb_hints, "keyboard: no keys.map, no keys in tui.state: the defaults");
+        remove(q);
+
+        /* all fourteen changed, odd names escaped for JSON */
+        static const char *const all[KB_COUNT] = {"Keypad 8", "Keypad 2", "Keypad 4", "Keypad 6", "Space", "Left Ctrl",
+                                                  "\\", "'", "Left Shift", "Left Alt", "Home", "End", "PageUp", "PageDown"};
+        for (int i = 0; i < KB_COUNT; i++) cfg_set_key(&k, i, all[i]);
+        cfg_save(&k);
+        cfg_load(&r);
+        t = read_text(sp);
+        check(kb_changed(&k) == KB_COUNT && !dup_keys(&k, NULL) && !memcmp(&k, &r, sizeof(k)) && t &&
+                  strstr(t, "\"triangle\": \"\\\\\"") && strstr(t, "\"select\": \"PageDown\" }"),
+              "keyboard: all fourteen keys changed: read back, every one in settings.json");
+        free(t);
+
+        /* the screen: rebind, refuse a key on two rows, cancel, reset, leave */
+        Cfg keep = c;
+        c = k;
+        c.kb_hints = c.hide_cursor = 0;
+        cfg_reset_keys(&c);
+        build_home_list();
+        screen = S_KEYBOARD;
+        sel = 0;
+        capture = 0;
+        kb_col = 0;
+        int nav = 1;
+        static const int downs[] = {1, 2, 3, 4, 5, 6, 7, 8, KB_RESET_ROW, 0};
+        for (size_t i = 0; i < sizeof(downs) / sizeof(downs[0]); i++) { on_press(K_DOWN); nav &= sel == downs[i]; }
+        on_press(K_UP);
+        nav &= sel == KB_RESET_ROW;
+        on_press(K_UP);
+        nav &= sel == 2 + KB_COL - 1;
+        on_press(K_RIGHT);
+        nav &= sel == 2 + 2 * KB_COL - 1;
+        on_press(K_DOWN);
+        on_press(K_UP);
+        nav &= sel == 2 + 2 * KB_COL - 1;
+        check(nav, "keyboard screen: UP and DOWN go down each column to RESET KEYS, LEFT and RIGHT cross the columns");
+        sel = 2 + KB_CIRCLE;
+        on_press(btn_ok());
+        snprintf(plat_key_name, sizeof(plat_key_name), "Right Alt");
+        on_press(K_KEY);
+        check(!capture && !strcmp(c.keys[KB_CIRCLE], "Right Alt"), "keyboard screen: CONFIRM, then a key, rebinds the row");
+        on_press(btn_ok());
+        snprintf(plat_key_name, sizeof(plat_key_name), "Escape");
+        on_press(K_KEY);
+        int ok1 = !capture && !strcmp(c.keys[KB_CIRCLE], "Right Alt");
+        on_press(btn_ok());
+        on_press(K_DOWN);
+        check(ok1 && !capture && sel == 2 + KB_CIRCLE && !strcmp(c.keys[KB_CIRCLE], "Right Alt"),
+              "keyboard screen: ESC or the pad's DOWN cancels, the key stays");
+        on_press(btn_ok());
+        snprintf(plat_key_name, sizeof(plat_key_name), "Tab");
+        on_press(K_KEY);
+        check(!strcmp(c.keys[KB_CIRCLE], "Right Alt") && kb_note[0], "keyboard screen: TAB (turbo) is refused, with a note");
+        on_press(btn_ok());
+        snprintf(plat_key_name, sizeof(plat_key_name), "x");
+        on_press(K_KEY);
+        unsigned dm = 0;
+        on_press(btn_back());
+        check(dup_keys(&c, &dm) == 2 && dm == (1u << KB_CROSS | 1u << KB_CIRCLE) && screen == S_KEYBOARD,
+              "keyboard screen: the same key on two rows (any case) is red, and BACK will not leave");
+        snprintf(q, sizeof(q), "%s/screens", root);
+        mkdir(q, 0755);
+        const char *shot_dir = plat_shot_dir;
+        plat_shot_dir = q;
+        draw_screen();
+        plat_shot("keyboard_dup");
+        c.lang = 3; /* German: the prompt does not fit beside BESTÄTIGEN */
+        ui_set_lang(c.lang);
+        sel = 2 + KB_CROSS;
+        capture = 1;
+        draw_screen();
+        plat_shot("keyboard_capture_l3");
+        capture = 0;
+        c.lang = k.lang;
+        ui_set_lang(c.lang);
+        plat_shot_dir = shot_dir;
+        cfg_set_key(&c, KB_CIRCLE, "Backspace");
+        check(dup_keys(&c, NULL) == 2, "keyboard screen: Backspace stays SELECT's while SELECT keeps Right Shift");
+        cfg_set_key(&c, KB_SELECT, "Right Ctrl");
+        check(!dup_keys(&c, NULL), "keyboard screen: ... and is free once SELECT has another key");
+        cfg_set_key(&c, KB_SELECT, "Right Shift");
+        cfg_set_key(&c, KB_CIRCLE, "C");
+        cfg_set_key(&c, KB_SQUARE, "Z");
+        cfg_set_key(&c, KB_R1, "W");
+        cfg_set_key(&c, KB_R2, "R");
+        check(!dup_keys(&c, NULL), "keyboard screen: two keys with the same first letter are fine");
+        cfg_set_key(&c, KB_CROSS, "C");
+        sel = KB_RESET_ROW;
+        on_press(btn_ok());
+        check(!kb_changed(&c) && !dup_keys(&c, NULL) && kb_note[0], "keyboard screen: RESET KEYS puts every key back");
+        sel = 0;
+        on_press(btn_ok());
+        on_press(K_DOWN);
+        on_press(K_RIGHT);
+        on_press(btn_back());
+        cfg_load(&r);
+        check(screen == S_HOME && r.kb_hints && r.hide_cursor && !kb_changed(&r),
+              "keyboard screen: BACK saves the hints, the cursor and the reset keys");
+        /* the words fit: every label and value in its column, the notes in the panel, every language */
+        int fits = 1;
+        char worst[160] = "";
+        static const char *const notes[] = {
+            "What the game's button hints show: BUTTON GLYPHS (CONTROLS) or your keys.",
+            "Hides the mouse cursor while the game is fullscreen.", "Choose a row, then press its new key.",
+            "Every key back to the game's defaults.", "Press the new key. ESC cancels.",
+            "TAB, P AND F11 ARE THE GAME'S (TURBO, PAUSE, FULLSCREEN)", "EVERY KEY IS BACK TO ITS DEFAULT"};
+        for (int lang = 0; lang < 6; lang++) {
+            ui_set_lang(lang);
+            for (size_t i = 0; i < sizeof(notes) / sizeof(notes[0]); i++)
+                if (text_w(notes[i], 15) > W - 88) { fits = 0; snprintf(worst, sizeof(worst), ": l%d %.60s", lang, notes[i]); }
+            if (text_w("SAME KEY ON TWO ROWS - FIX IT BEFORE LEAVING", 16) > W - 112) { fits = 0; snprintf(worst, sizeof(worst), ": l%d dup", lang); }
+            if (text_w("HIDE CURSOR", 17) + text_w("CONTROLLER", 17) > W - 128 || text_w("HINTS", 17) + text_w("KEYBOARD", 17) > W - 128) {
+                fits = 0;
+                snprintf(worst, sizeof(worst), ": l%d hints", lang);
+            }
+            for (int i = 0; i < KB_COUNT; i++)
+                if (lang == 0 && !kb_prompt_fits(i)) {
+                    fits = 0;
+                    snprintf(worst, sizeof(worst), ": the prompt beside %s", kb_label[i]);
+                }
+        }
+        ui_set_lang(c.lang);
+        snprintf(what, sizeof(what), "keyboard screen: its words fit in every language%s", worst);
+        check(fits, what);
+        c = keep;
+        screen = S_HOME;
+        sel = 0;
+        kb_note[0] = 0;
+        cur_screen = -1; /* no glide left over for the screens drawn below */
+        cur_y = -1.0f;
+        cfg_save(&a); /* the files as the rest of the self-test expects them */
+    }
+    {
+        /* SEND LOGS's zip: a crash report beside the settings and one in crashes/ (where the game writes when
+         * RecompLauncher started it) both go in. The zip is stored, so the names are in its bytes. */
+        char zn[128], zp[1400], cd[1200];
+        snprintf(cd, sizeof(cd), "%s/crashes", game_dir);
+        mkdir(cd, 0755);
+        snprintf(q, sizeof(q), "%s/crash-20260101-000000.txt", game_dir);
+        write_text(q, "dw2003 crash report\n");
+        snprintf(q, sizeof(q), "%s/crash-20260102-000000.txt", cd);
+        write_text(q, "dw2003 crash report\n");
+        int found = 0;
+        if (logs_save(zn, sizeof(zn)) == 0) {
+            snprintf(zp, sizeof(zp), "%s/%s", game_dir, zn);
+            FILE *zf = fopen(zp, "rb");
+            static char zb[1 << 20];
+            size_t zl = zf ? fread(zb, 1, sizeof(zb), zf) : 0;
+            if (zf) fclose(zf);
+            const char *want[] = {"crashes/crash-20260101-000000.txt", "crashes/crash-20260102-000000.txt"};
+            for (int k = 0; k < 2; k++)
+                for (size_t o = 0; o + strlen(want[k]) <= zl; o++)
+                    if (!memcmp(zb + o, want[k], strlen(want[k]))) { found++; break; }
+            remove(zp);
+        }
+        check(found == 2, "send logs: the crash reports beside the settings and in crashes/ are in the zip");
+    }
+    {
+        /* The Fight button: Fight at the bottom by default; the row swaps it with Tag, and a button another
          * action held moves to the row it left; an old tui.state still on the old defaults takes the new one. */
         Cfg f, g;
         char tp[1200];
@@ -2943,13 +3334,13 @@ static int self_test(const char *root) {
         cfg_load(&g);
         check(g.hud[H_FIGHT] == K_WEST && g.hud[H_RUN] == K_EAST, "fight button: a layout of the player's own is kept");
         /* Schema migrations (migrate.h): tui.state's old defaults take the new ones once, a file on the current schema
-         * keeps what the player chose, and the expansion save steps from version 1 to 2 with its old copy kept. */
+         * keeps what the player chose, and the expansion save steps from version 2 (0.9.1+) to 3 with its old copy kept. */
         write_text(tp, "hz=50\nbm_fight=east\nbm_tag=south\nbm_v=1\nff=1\n");
         cfg_load(&g);
         check(g.hz == 60 && cfg_fight_place(&g) == 0, "schema: an old tui.state takes 60 Hz and Fight at the bottom");
         {
             char *t = slurp(tp);
-            check(t && strstr(t, "schema=1") && !strstr(t, "bm_v") && strstr(t, "hz=60"), "schema: tui.state stamped schema=1");
+            check(t && strstr(t, "schema=2") && !strstr(t, "bm_v") && strstr(t, "hz=60"), "schema: tui.state stamped schema=2");
             free(t);
         }
         snprintf(tp, sizeof(tp), "%s/tui.state.v0.bak", game_dir);
@@ -2959,12 +3350,21 @@ static int self_test(const char *root) {
             free(t);
         }
         snprintf(tp, sizeof(tp), "%s/tui.state", game_dir);
-        write_text(tp, "schema=1\nhz=50\nbm_fight=east\nbm_tag=south\n");
+        write_text(tp, "schema=2\nhz=50\nbm_fight=east\nbm_tag=south\n");
         cfg_load(&g);
         {
             char *t = slurp(tp); /* settings.json's refresh wins over tui.state's hz on a read, so the file is what shows */
             check(cfg_fight_place(&g) == 1 && t && strstr(t, "hz=50"), "schema: a tui.state on the current schema keeps the player's Fight right and 50 Hz");
             free(t);
+        }
+        {
+            char *u = strdup("schema=1\nlang=6\n"), *jp = strdup("schema=1\nlang=7\n");
+            int fu = -1, fjp = -1;
+            check(migrate_tui_text(&u, &fu) == MIGRATE_DONE && fu == 1 && strstr(u, "lang=0") && strstr(u, "schema=2"),
+                  "schema: dropped USA lang (6) migrates to english (0)");
+            check(migrate_tui_text(&jp, &fjp) == MIGRATE_DONE && fjp == 1 && strstr(jp, "lang=6") && strstr(jp, "schema=2"),
+                  "schema: japanese lang (7) shifts to 6");
+            free(u); free(jp);
         }
         write_text(tp, "schema=9\nhz=50\n");
         cfg_load(&g);
@@ -2981,7 +3381,7 @@ static int self_test(const char *root) {
             char *crlf = strdup("hz=50\r\nbm_fight=east\r\nbm_tag=south\r\nff=1"); /* CRLF, and no newline at the end */
             int from = -1;
             check(migrate_tui_text(&crlf, &from) == MIGRATE_DONE && from == 0 && strstr(crlf, "hz=60") &&
-                      strstr(crlf, "bm_fight=south") && strstr(crlf, "schema=1") && strstr(crlf, "ff=1"),
+                      strstr(crlf, "bm_fight=south") && strstr(crlf, "schema=2") && strstr(crlf, "ff=1"),
                   "schema: a tui.state with CRLF lines and no last newline migrates");
             free(crlf);
         }
@@ -3001,42 +3401,63 @@ static int self_test(const char *root) {
             free(a1); free(a2); free(a3);
         }
         {
-            char *j = strdup("{\"version\":1,\"slots\":[{\"gen\":3}]}"), *n = strdup("{\"version\":3,\"slots\":[]}"), *o2 = strdup("[1]");
+            char *v1 = strdup("{\"version\":1,\"slots\":[{\"gen\":3}]}"),
+                 *v2_090 = strdup("{\"version\":2,\"slots\":[{\"gen\":3}]}"),
+                 *j = strdup("{\"version\":2,\"slots\":[{\"gen\":3,\"story\":{}}]}"),
+                 *n = strdup("{\"version\":5,\"slots\":[]}"), *o2 = strdup("[1]");
             int from = 0;
-            check(migrate_save_text(&j, &from) == MIGRATE_DONE && from == 1 && !strcmp(j, "{\"version\":2,\"slots\":[{\"gen\":3}]}"),
-                  "schema: the expansion save steps 1 -> 2 and nothing else changes");
-            check(migrate_save_text(&j, &from) == MIGRATE_NONE, "schema: version 2 is current");
-            check(migrate_save_text(&n, &from) == MIGRATE_NEWER && strstr(n, "\"version\":3"), "schema: a newer expansion save is left alone");
+            check(migrate_save_text(&v1, &from) == MIGRATE_NONE && !strcmp(v1, "{\"version\":1,\"slots\":[{\"gen\":3}]}"),
+                  "schema: pre-0.9.1 version 1 save is not migrated");
+            check(migrate_save_text(&v2_090, &from) == MIGRATE_NONE && !strcmp(v2_090, "{\"version\":2,\"slots\":[{\"gen\":3}]}"),
+                  "schema: 0.9.0 version 2 save without story is not migrated");
+            check(migrate_save_text(&j, &from) == MIGRATE_DONE && from == 2 &&
+                      !strcmp(j, "{\"version\":4,\"slots\":[{\"gen\":3,\"story\":{}}]}"),
+                  "schema: 0.9.1+ expansion save steps 2 -> 4 and nothing else changes");
+            check(migrate_save_text(&j, &from) == MIGRATE_NONE, "schema: version 4 is current");
+            check(migrate_save_text(&n, &from) == MIGRATE_NEWER && strstr(n, "\"version\":5"), "schema: a newer expansion save is left alone");
             check(migrate_save_text(&o2, &from) == MIGRATE_NONE && !strcmp(o2, "[1]"), "schema: a file that is not the game's is left alone");
-            free(j); free(n); free(o2);
+            free(v1); free(v2_090); free(j); free(n); free(o2);
         }
         snprintf(tp, sizeof(tp), "%s/card1.def.json", game_dir);
-        write_text(tp, "{\"version\": 1, \"slots\": []}");
+        write_text(tp, "{\"version\": 1, \"slots\": [{\"gen\": 3}]}");
+        check(migrate_saves() == 0, "schema: pre-0.9.1 card1.def.json v1 is not migrated");
+        write_text(tp, "{\"version\": 2, \"slots\": [{\"gen\": 3}]}");
+        check(migrate_saves() == 0, "schema: 0.9.0 card1.def.json v2 without story is not migrated");
+        write_text(tp, "{\"version\": 2, \"slots\": [{\"gen\": 3, \"story\": {}}]}");
         check(migrate_saves() == 1, "schema: card1.def.json migrated");
         {
             char *t = slurp(tp);
-            check(t && strstr(t, "\"version\": 2"), "schema: card1.def.json is on version 2");
+            check(t && strstr(t, "\"version\": 4"), "schema: card1.def.json is on version 4");
             free(t);
-            snprintf(tp, sizeof(tp), "%s/card1.def.json.v1.bak", game_dir);
+            snprintf(tp, sizeof(tp), "%s/card1.def.json.v2.bak", game_dir);
             t = slurp(tp);
-            check(t && strstr(t, "\"version\": 1"), "schema: the old expansion save kept as .v1.bak");
+            check(t && strstr(t, "\"version\": 2"), "schema: the old expansion save kept as .v2.bak");
             free(t);
             check(migrate_saves() == 0, "schema: nothing left to migrate");
             /* a later old file (a restored backup, a pull) gets its own copy: no .bak is ever replaced */
             snprintf(tp, sizeof(tp), "%s/card1.def.json", game_dir);
-            write_text(tp, "{\"version\": 1, \"slots\": [{\"gen\": 8}]}");
+            write_text(tp, "{\"version\": 2, \"slots\": [{\"gen\": 8, \"story\": {}}]}");
             check(migrate_saves() == 1, "schema: a second old file migrates too");
-            snprintf(tp, sizeof(tp), "%s/card1.def.json.v1.2.bak", game_dir);
+            snprintf(tp, sizeof(tp), "%s/card1.def.json.v2.2.bak", game_dir);
             t = slurp(tp);
-            check(t && strstr(t, "\"gen\": 8"), "schema: ... with its own copy, .v1.2.bak");
+            check(t && strstr(t, "\"gen\": 8"), "schema: ... with its own copy, .v2.2.bak");
             free(t);
             unlink(tp);
-            snprintf(tp, sizeof(tp), "%s/card1.def.json.v1.bak", game_dir);
+            snprintf(tp, sizeof(tp), "%s/card1.def.json.v2.bak", game_dir);
             unlink(tp);
             snprintf(tp, sizeof(tp), "%s/card1.def.json", game_dir);
             unlink(tp);
             snprintf(tp, sizeof(tp), "%s/tui.state.v0.bak", game_dir);
             unlink(tp);
+        }
+        snprintf(tp, sizeof(tp), "%s/tui.state", game_dir);
+        write_text(tp, "schema=2\nhz=60\nv091_save_ok=1\n");
+        cfg_load(&g);
+        cfg_save(&g);
+        {
+            char *t = slurp(tp);
+            check(g.hz == 60 && t && !strstr(t, "v091_save_ok"), "schema: old v091_save_ok key in tui.state is ignored and dropped");
+            free(t);
         }
         cfg_save(&a);
         disc_path[0] = 0;
@@ -3084,7 +3505,7 @@ static int self_test(const char *root) {
             SaveBackup bks[8];
             snprintf(ep, sizeof(ep), "%s/card1.def.json", game_dir);
             save_is_valid_mc(cp, sha_card);
-            write_text(ep, "{\"version\":1,\"slots\":[{\"gen\":3}]}");
+            write_text(ep, "{\"version\":2,\"slots\":[{\"gen\":3,\"story\":{}}]}");
             check(save_is_valid_mc(cp, sha_pair) && strcmp(sha_card, sha_pair) != 0,
                   "expansion: its JSON changes the save's sha; with none the card's own sha is kept");
             {
@@ -3096,8 +3517,8 @@ static int self_test(const char *root) {
                 check(cloud_migrate_saves(&cs, game_dir) == 1 && save_is_valid_mc(cp, after) && strcmp(after, sha_pair) != 0 &&
                           !strcmp(cs.last_sha256, after),
                       "schema: migrating a synced save moves the cloud state's sha with it (no false conflict)");
-                write_text(ep, "{\"version\":1,\"slots\":[{\"gen\":3}]}"); /* the checks below use the version 1 file */
-                snprintf(ep, sizeof(ep), "%s/card1.def.json.v1.bak", game_dir);
+                write_text(ep, "{\"version\":2,\"slots\":[{\"gen\":3,\"story\":{}}]}"); /* the checks below use this file */
+                snprintf(ep, sizeof(ep), "%s/card1.def.json.v2.bak", game_dir);
                 unlink(ep);
                 snprintf(ep, sizeof(ep), "%s/cloud_sync.json", game_dir); /* cloud_state_save's file, from the check above */
                 unlink(ep);
@@ -3105,13 +3526,19 @@ static int self_test(const char *root) {
             }
             check(recomp_mirror_write(game_dir, "dev1", "TEST", 4, 1) == 0, "expansion: the mirror is written as a pair");
             int nb = save_backup_list(game_dir, bks, 8);
+            char old_bk[sizeof(bks[0].name)] = "", new_bk[sizeof(bks[0].name)] = "";
+            if (nb > 0) snprintf(old_bk, sizeof(old_bk), "%.95s", bks[0].name);
             save_backup_rotate(game_dir, "card1.mcd", 5);
-            check(save_backup_list(game_dir, bks, 8) == nb + 1, "expansion: a JSON change alone is a new backup");
-            char bj[1300];
-            snprintf(bj, sizeof(bj), "%s/saves_backup/%.*s.def.json", game_dir, (int)strlen(bks[0].name) - 4, bks[0].name);
-            check(access(bj, F_OK) == 0, "expansion: the backup carries the JSON beside the card");
-            write_text(ep, "{\"version\":1,\"slots\":[{\"gen\":9}]}");
-            check(save_backup_restore(game_dir, bks[0].name, 5, err, sizeof(err)) == 0, "expansion: a pair restored");
+            int nb2 = save_backup_list(game_dir, bks, 8);
+            check(nb2 == nb + 1, "expansion: a JSON change alone is a new backup");
+            for (int i = 0; i < nb2; i++) {
+                if (strcmp(bks[i].name, old_bk) != 0) { snprintf(new_bk, sizeof(new_bk), "%.95s", bks[i].name); break; }
+            }
+            char bj[1400];
+            snprintf(bj, sizeof(bj), "%s/saves_backup/%.*s.def.json", game_dir, (int)strlen(new_bk) - 4, new_bk);
+            check(new_bk[0] && access(bj, F_OK) == 0, "expansion: the backup carries the JSON beside the card");
+            write_text(ep, "{\"version\":2,\"slots\":[{\"gen\":9,\"story\":{}}]}");
+            check(save_backup_restore(game_dir, new_bk, 5, err, sizeof(err)) == 0, "expansion: a pair restored");
             cf = fopen(ep, "rb");
             if (cf) { got[fread(got, 1, sizeof(got) - 1, cf)] = 0; fclose(cf); }
             check(strstr(got, "\"gen\":3") != NULL, "expansion: restore brings the backup's JSON back with its card");
@@ -3123,7 +3550,7 @@ static int self_test(const char *root) {
                   "expansion: a format 2 mirror adopted writes the card and its JSON");
             char epv[1300];
             snprintf(epv, sizeof(epv), "%s.prev", ep);
-            check(save_backup_restore(game_dir, bks[nb].name, 5, err, sizeof(err)) == 0 && access(ep, F_OK) != 0 &&
+            check(old_bk[0] && save_backup_restore(game_dir, old_bk, 5, err, sizeof(err)) == 0 && access(ep, F_OK) != 0 &&
                       access(epv, F_OK) == 0,
                   "expansion: a backup from before the JSON leaves none beside the card (the old one moved aside)");
             remove(epv);
@@ -3234,6 +3661,46 @@ static int self_test(const char *root) {
         game_output_line("port: fatal: settings: something else");
         check(disc_bad == DISC_OK && fatal_seen, "refused disc: any other fatal error stays on the error screen");
 
+        /* A crash report as the runtime writes it on Windows (CRLF too), its copy of the log included. */
+        char sum[1024];
+        crash_summary("dw2003 crash report\r\nkind: crash\nstatus: -1073741819\nbuild: 0.9.1 (abc)\n"
+                      "stage: 3\nmap: 258\n\nlog (last 1 lines):\n  pc: not this one\n\nexception: "
+                      "EXCEPTION_ACCESS_VIOLATION (0xc0000005)\nfault address: 0x10\naccess: read\npc: exe+0x1a2b\n"
+                      "\nstack (unwound):\n  #0 exe+0x1a2b\n  #1 0x7ff812340000 ?\n  #2 exe+0x3c4d\n",
+                      sum, sizeof(sum));
+        check(!strcmp(sum, "[launcher] crash: kind=crash | build=0.9.1 (abc) | EXCEPTION_ACCESS_VIOLATION "
+                           "(0xc0000005) | access=read | fault=0x10 | stage=3 | map=258 | pc=exe+0x1a2b | "
+                           "stack=exe+0x1a2b,0x7ff812340000,exe+0x3c4d"),
+              "crash report: one line with its reason and addresses");
+        crash_summary("not a report\n", sum, sizeof(sum));
+        check(!sum[0], "crash report: nothing to say, no line");
+
+        /* Into game.log, from the report this run named; an earlier run's line in the same log is not this run's. */
+        char lp[1700], rp[1700], got[2048];
+        snprintf(lp, sizeof(lp), "%s/logs", game_dir);
+        mkdir(lp, 0755);
+        snprintf(lp, sizeof(lp), "%s/logs/game.log", game_dir);
+        snprintf(rp, sizeof(rp), "%s/selftest-crash.txt", game_dir);
+        FILE *rf = fopen(rp, "wb");
+        if (rf) { fputs("kind: crash\npc: exe+0x1a2b\n", rf); fclose(rf); }
+        for (int old = 0; old < 2; old++) {
+            game_log = fopen(lp, "wb");
+            if (!game_log) { check(0, "crash report: the self-test's game.log"); break; }
+            fputs("port: crash report: selftest-crash.txt\n", game_log);
+            game_log_start = old ? ftell(game_log) : 0;
+            log_crash_summary();
+            fclose(game_log);
+            game_log = NULL;
+            rf = fopen(lp, "rb");
+            got[rf ? fread(got, 1, sizeof(got) - 1, rf) : 0] = 0;
+            if (rf) fclose(rf);
+            check((strstr(got, "[launcher] crash: kind=crash | pc=exe+0x1a2b") != NULL) == !old,
+                  old ? "crash report: an earlier run's report is left alone" : "crash report: the line reaches game.log");
+        }
+        game_log_start = 0;
+        remove(rp);
+        remove(lp);
+
         /* Every language fits the panel (16 px inside its right edge), for both reasons and each way the launcher
          * runs: its own (CHOOSE DISC), under RecompLauncher, on PortMaster. */
         const char *rl_env = getenv("RECOMPLAUNCHER");
@@ -3313,6 +3780,22 @@ static int self_test(const char *root) {
         check(ufits, what);
     }
 #endif
+    {
+        /* SEND LOGS refused while LOGS is OFF: nothing is written, and its line fits the DEBUG screen in every language
+         * (status at x 64, 16 px). */
+        Cfg keep = c;
+        status[0] = 0;
+        c.logs = 0;
+        send_logs();
+        int refused = !strcmp(status, APP_LOGS_OFF);
+        int lfits = 1;
+        for (int lang = 0; lang < 6; lang++) {
+            if (text_w(ui_tr_lookup(APP_LOGS_OFF, lang), 16) > W - 64 - 24) lfits = 0;
+        }
+        c = keep;
+        status[0] = 0;
+        check(refused && lfits, "send logs: refused with LOGS at OFF, and the reason fits in every language");
+    }
     /* The game beside the launcher (the release's layout) and its mods; with a disc, 300 frames from PLAY. */
     const char *real = getenv("DW3_SELFTEST_GAME");
     if (!real) return st_fails;
@@ -3498,12 +3981,35 @@ int main(int argc, char **argv) {
     for (;;) {
         int ty = row_target_y(screen, sel);
         int cursor_moving = ty >= 0 && cur_screen == screen && (cur_y - ty > 0.5f || ty - cur_y > 0.5f);
-        int animating = trans_active || cursor_moving || screen == S_SPLASH || screen == S_LOADING || screen == S_UPDATING || screen == S_CONFLICT_CONFIRM || screen == S_SAVE_NOTICE_CONFIRM;
+        int animating = trans_active || cursor_moving || screen == S_SPLASH || screen == S_LOADING || screen == S_UPDATING || screen == S_CONFLICT_CONFIRM;
         Ev ev = {0};
+        plat_key_capture(capture && screen == S_KEYBOARD);
+        {
+            /* the launcher answers to the keys the player set for the game (the KEYBOARD page): its confirm is the
+             * CONFIRM key, its back the BACK key, PLAY the START key */
+            const char *const kn[] = {c.keys[KB_CROSS], c.keys[KB_CIRCLE], c.keys[KB_START], c.keys[KB_SELECT], c.keys[KB_UP],
+                                      c.keys[KB_DOWN], c.keys[KB_LEFT], c.keys[KB_RIGHT], c.keys[KB_L1], c.keys[KB_R1],
+                                      c.keys[KB_L2], c.keys[KB_R2]};
+            const int kc[] = {btn_ok(), btn_back(), btn_start(), btn_select(), K_UP, K_DOWN, K_LEFT, K_RIGHT, K_L1, K_R1,
+                              K_L2, K_R2};
+            plat_key_map(kn, kc, 12);
+        }
         int r = plat_poll(&ev, animating ? 16 : 33);
         if (r < 0) break;
+        /* The pad's confirm and back follow the player's pad.map (the east button confirms on a Nintendo layout); the
+         * keyboard's do not: Enter or Z confirms and X, Esc or Backspace goes back, as the footer says. */
+        if (ev.key && !capture && ev.code == K_SOUTH) ev.code = btn_ok();
+        else if (ev.key && !capture && ev.code == K_EAST) ev.code = btn_back();
         if (r > 0 && ev.code) {
             if (ev.down) on_press(ev.code);
+            else if (capture && screen == S_CONTROLS && sel == A_COUNT + 1 && cap_n == 1 && ev.code == cap_btns[0]) {
+                /* let go with only one button down: TURBO is that one button */
+                c.ff_n = 1;
+                c.ff_btns[0] = cap_btns[0];
+                capture = 0;
+                if (ev.code == btn_select()) held_select = 0;
+                if (ev.code == btn_start()) held_start = 0;
+            }
             else if (ev.code == btn_select()) held_select = 0;
             else if (ev.code == btn_start()) held_start = 0;
         }
@@ -3515,9 +4021,8 @@ int main(int argc, char **argv) {
             draw();
             go(S_HOME, 0, 1, H / 2);
         }
-        if (screen == S_CONFLICT_CONFIRM || screen == S_SAVE_NOTICE_CONFIRM) {
-            int step = screen == S_CONFLICT_CONFIRM ? conflict_step : save_notice_step;
-            float target = (float)(step - 1);
+        if (screen == S_CONFLICT_CONFIRM) {
+            float target = (float)(conflict_step - 1);
             float diff = target - confirm_pos;
             if (diff > -0.01f && diff < 0.01f) confirm_pos = target;
             else confirm_pos += diff * (dt >= 32 ? 0.45f : 0.25f);
@@ -3638,14 +4143,7 @@ int main(int argc, char **argv) {
 
                 if (syncing && sync_end(1, &sync_ok) && sync_ok) cloud_state_load(&cloud, game_dir);
 
-                while ((n = game_read(0, buf, sizeof(buf))) > 0) {
-                    if (game_log) { fwrite(buf, 1, (size_t)n, game_log); fflush(game_log); }
-                }
-                game_close();
-                if (code != 0 && game_log) {
-                    fprintf(game_log, "[launcher] %s\n", why);
-                    fflush(game_log);
-                }
+                game_log_end(code, why);
 
                 /* Final local backup rotation + cloud push on game exit */
                 if (save_is_valid_mc(card1_p, cur_sha)) {

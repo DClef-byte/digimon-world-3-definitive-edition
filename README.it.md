@@ -128,9 +128,11 @@ Dispositivi testati, dettagli di installazione e problemi noti: [`.ci-cd/portmas
    `INTEGER`**, la **risoluzione** interna (3X di default), il renderer **GPU** o software e i **filtri** dello schermo. Il
    launcher si aggiorna da solo quando esce una nuova versione.
 
-**Vieni da una versione precedente?** Il tuo salvataggio si apre e funziona. Per dargli le nuove tabelle di MP e TP,
-esegui una volta `tools/convert_save_mp.py card1.mcd` (ne conserva un backup). Il launcher aggiorna da solo le sue impostazioni e il salvataggio di
-espansione accanto alla card (`card1.def.json`), tenendo il file vecchio come backup.
+**Vieni da una versione precedente?** I salvataggi dalla **0.9.1 in poi** si aprono e funzionano: il launcher aggiorna
+da solo le sue impostazioni e il salvataggio di espansione accanto alla card (`card1.def.json`), conservando un backup.
+I salvataggi **precedenti alla 0.9.1** non vengono migrati (inizia una nuova partita). Anche i salvataggi PS1
+originali si aprono e funzionano — esegui una volta `tools/convert_save_mp.py card1.mcd` per le nuove tabelle di MP e
+TP (conserva un backup).
 
 ---
 
@@ -363,8 +365,8 @@ La Definitive Edition non cambia dove va la storia. Cambia come viene raccontata
   e centinaia di battute successive cambiano in base alle tue scelte. Ogni decisione viene ricordata — plasmando legami,
   reputazione e 10 battaglie boss, rendendo l'avventura più facile o più difficile.
 - **Una sceneggiatura riscritta** (scritta, rivista e curata personalmente in portoghese brasiliano con lo slang e lo
-  spirito dei doppiaggi anime classici anni '80/'90, e tradotta direttamente in inglese; in italiano si gioca la campagna
-  originale del disco): le battute infantili sono cresciute, l'ordine e le missioni sono intatti, e l'eroe è scritto per
+  spirito dei doppiaggi anime classici anni '80/'90, e tradotta da lì in inglese, francese, tedesco, italiano e
+ spagnolo): le battute infantili sono cresciute, l'ordine e le missioni sono intatti, e l'eroe è scritto per
   chiunque stia giocando.
 - **Una figura incappucciata** sbarra la strada nel Bug Maze, e **una stanza in cui il tempo si ferma** aspetta prima
   del punto di non ritorno, per assicurarsi che tu sia pronto.
@@ -394,7 +396,7 @@ abbatti paga un cristallo e sblocca una **skin da eroe**.
 ## Il tuo eroe, a modo tuo
 
 **Girls Power**: a New Game, scegli **Kail** o **Junior** come eroe. I ruoli si scambiano negli sprite sul campo, nei
-filmati, nelle azioni sul campo e nei menu, con ogni frame che mancava a Kail disegnato a mano, e il testo della storia
+filmati, nelle azioni sul campo e nei menu, con ogni frame che mancava a Kail disegnato pixel per pixel, e il testo della storia
 segue lo scambio. Tredici **skin da eroe** delle cacce Super Rare ricolorano i capelli e i vestiti del tuo eroe.
 
 ## Comfort e qualità della vita
@@ -440,15 +442,26 @@ Il gioco è giocabile dall'inizio alla fine, e ogni sistema descritto sopra è i
 stata giocata solo poche volte, quindi aspettati qualche spigolo e hotfix frequenti. Ciò che resta:
 
 - **Revisione delle traduzioni.** La storia riscritta è stata scritta, rivista e curata personalmente in portoghese
-  brasiliano (con slang e tono da anime classici anni '80/'90) e tradotta direttamente in inglese. Francese, tedesco,
-  italiano e spagnolo coprono i testi propri della Definitive Edition (tradotti con l'aiuto della macchina, non ancora
-  letti in gioco da madrelingua: aspettati frasi goffe e qualche etichetta troppo larga per il suo riquadro); in queste
-  quattro lingue si gioca la campagna originale del disco.
+  brasiliano (con slang e tono da anime classici anni '80/'90) e tradotta da lì in inglese, francese, tedesco, italiano
+  e spagnolo. Le ultime quattro non sono ancora state lette in gioco da madrelingua: aspettati frasi goffe e qualche
+  etichetta troppo larga per il suo riquadro.
 - **Il bilanciamento generale del gioco.** Finora è stato bilanciato solo a calcolo. Lo sto giocando in parallelo e
   rilascio hotfix man mano, Chosen Evolution e battaglie segrete di fine gioco comprese.
+- **Crash noti.** Alcuni giocatori hanno crash che non riusciamo ancora a riprodurre, soprattutto su Windows (codice
+  `0xC0000005`). Se succede anche a te, imposta DEBUG > LOG su COMPLETO (o LEGGERO, per inviare meno), gioca finché non
+  succede di nuovo, poi DEBUG > INVIA LOG: il log del gioco e il suo rapporto del crash sono ciò che rende possibile una
+  correzione. Basta inviarlo; una issue con il codice del rapporto ci permette di risponderti.
 
 Nient'altro è in programma: da qui in avanti il lavoro sono hotfix. I bug vanno nell'
 [issue tracker](https://github.com/al4xdev/digimon-world-3-definitive-edition/issues).
+
+### Ritmo degli aggiornamenti
+
+- **0.9.3 – 0.9.5** (dopo la 0.9.2): aggiornamenti settimanali.
+- **0.9.6 – 0.9.9**: aggiornamenti ogni due settimane. Alla 0.9.9 verrà valutato lo stato del progetto, con fino a cinque aggiornamenti aggiuntivi se necessari prima della 1.0.
+- **Dalla 1.0 in poi**: hotfix mensili raggruppati e nessuna scadenza fissa per nuove funzionalità.
+
+**Gestione delle issue:** le nuove issue vengono di norma esaminate entro 1-4 giorni e contrassegnate con `next-release` quando rientrano nella prossima finestra di aggiornamento, oppure con `help wanted` se non riesco a risolverle da solo. Essendo un progetto con un solo maintainer, è difficile rispondere su tutti i canali — fai riferimento soprattutto alle issue e alle loro etichette.
 
 ## Sotto il cofano
 

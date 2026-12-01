@@ -1,19 +1,19 @@
-# The release (docs/RELEASE.md): one Linux x86_64 AppImage, one Windows x86_64 zip, and the PortMaster ARM (armhf)
-# zip (`dw3.zip`), built on ubuntu-24.04. Players bring their own disc and never compile anything; nothing of the disc
+# The release (docs/RELEASE.md): one Linux x86_64 AppImage, one Windows x86_64 zip, the PortMaster ARM zip
+# (`dw3.zip`, armhf and aarch64) and the Android arm64 APK, built on ubuntu-24.04. Players bring their own disc and never compile anything; nothing of the disc
 # is ever packed (.ci-cd/common/check_release_contents.py holds every package to the list of files a release has, before it
 # is kept and again before it is published).
 #
 # When it runs:
 #   - a pushed tag vX.Y.Z (v0.3.0, also v0.3.0-rc1; not the decomp's milestone tags such as v0.1-matching-closed):
-#     all three packages, then a GitHub Release for the tag with every file and generated notes, published (a
+#     every package, then a GitHub Release for the tag with every file and generated notes, published (a
 #     pre-release when the tag has a suffix; a draft instead when the repository variable RELEASE_DRAFT is "true"),
 #     and (when PORTMASTER_REPO_TOKEN is set) synced to al4xdev/PortMaster-MV-New + its release workflow triggered,
 #     except for a tag with a suffix (v0.8.18-beta1): a pre-release never reaches PortMaster unless `sync_portmaster` is set;
 #   - by hand (Actions > Release > Run workflow; `gh workflow run release.yml --ref <branch> [-f tag=v0.3.0]`): all
-#     three packages as the run's artifacts (kept 30 days); with `tag`, the release too, the tag created on the run's
+#     the packages as the run's artifacts (kept 30 days); with `tag`, the release too, the tag created on the run's
 #     commit when the repository has none. `sync_portmaster=true` also syncs PortMaster-MV-New on a manual run.
 # The disc is optional. With the maintainers' secret GAMEDATA_DEPLOY_KEY (a read-only deploy key of the private data
-# checkout <owner>/dw2003-gamedata) the game's Release build passes the port's M1 test and both PC smoke tests run the
+# checkout <owner>/dw2003-gamedata) the game's Release build passes the port's replay test and both PC smoke tests run the
 # bundled game on the disc; without it each PC package gets the disc-free smoke test.
 # With the repository variable RELEASE_RUN_CI = "true" the whole of ci.yml runs first and a failure there stops the
 # release; otherwise tag a commit whose CI is green.
@@ -120,7 +120,7 @@ jobs:
       # The release's game is a Release build (the runtime at -O3, the game's C at -O0: port/CMakeLists.txt), the
       # tests' have the default flags: its headless build must replay the layer-2 scripts the same way (the emulator's
       # checkpoints, two identical runs).
-      - name: The game's Release build passes the port's M1 test
+      - name: The game's Release build passes the port's replay test
         if: env.HAS_DATA == 'true'
         run: |
           cmake -S port -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -457,15 +457,17 @@ jobs:
           [[ "$TAG" == *-* ]] && flags+=(--prerelease)
           # --target: a manual run's tag that does not exist yet is created on the commit the packages were built from.
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" "${flags[@]}" \
-            --title "Digimon World 3: Definitive Edition $TAG" --generate-notes --notes "The PC & handheld builds: the launcher, the game and its mods, for Linux x86_64, Windows x86_64, RK3326 PortMaster (armhf) and Android (arm64).
-          Bring your own disc image of Digimon World 2003 (PS1, Europe, raw .bin + .cue; the launcher checks its SHA-1). These files hold no game data.
+            --title "Digimon World 3: Definitive Edition $TAG" --generate-notes --notes "The PC & handheld builds: the launcher, the game and its mods, for Linux x86_64, Windows x86_64, PortMaster (armhf and aarch64) and Android (arm64).
+          Bring your own disc image of Digimon World 2003 (PS1, Europe, raw .bin + .cue; the game checks its SHA-1). These files hold no game data.
 
           **Linux x86_64**: \`dw2003-*-x86_64.AppImage\`: \`chmod +x\` it, then run it. Needs glibc 2.39 or newer (Ubuntu 24.04, Fedora 40, Debian 13 or later).
-          **Windows x86_64**: \`dw2003-*-windows-x86_64.zip\`: unzip, run \`dw2003-launcher.exe\` (unsigned: SmartScreen's \"More info\", \"Run anyway\"). Windows 10 or newer. Tested on Linux under Wine; reports from real Windows are welcome in the issues.
-          **PortMaster (RK3326 armhf)**: \`dw3.zip\`: unpack into \`ports/\` and put your \`.bin\` + \`.cue\` in \`ports/dw3/game/\`.
+          **Windows x86_64**: \`dw2003-*-windows-x86_64.zip\`: unzip, run \`dw2003-launcher.exe\` (unsigned: SmartScreen's \"More info\", \"Run anyway\"). Windows 10 or newer. Tested on Windows 11 and on Linux under Wine.
+          **PortMaster (armhf and aarch64)**: \`dw3.zip\`: unpack into \`ports/\` and put your \`.bin\` + \`.cue\` in \`ports/dw3/game/\`.
           **Android (arm64)**: \`dw2003-*-android-arm64-v8a.apk\`: install it (allow installs from your browser or file manager), then pick your \`.bin\` (and \`.cue\`) in the launcher; it copies them into the app. Android 7 or newer; a touch pad is on screen, and it hides while a gamepad is connected.
-          **Widescreen battles**: the launcher's Mods screen; it needs Video > Renderer \"gpu\".
-          The .debug file and the -symbols.zip are the programs' debug info for crash reports (not needed to play)." \
+          **Widescreen**: the launcher's VIDEO screen, WIDESCREEN; it needs RENDERER \"gpu\".
+          The .debug file and the -symbols.zip are the programs' debug info for crash reports (not needed to play).
+
+          **Known crashes**: some players hit crashes we cannot reproduce yet, mostly on Windows (\`0xC0000005\`). If it happens to you, set DEBUG > LOGS to HEAVY (or SOFT, to send less), play until it happens again, then DEBUG > SEND LOGS: the game's log and its crash report are what makes a fix possible. Sending it is enough; a [bug report](https://github.com/al4xdev/digimon-world-3-definitive-edition/issues/new?template=bug_report.yml) with the report code lets us answer you." \
             "${files[@]}"
           echo "### Release $TAG ($([[ $DRAFT == true ]] && echo draft || echo published))" >> "$GITHUB_STEP_SUMMARY"
 

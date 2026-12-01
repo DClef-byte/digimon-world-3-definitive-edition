@@ -17,7 +17,7 @@ The `$Id` dates bound the SDK from below (libgpu from Jan 1998 means Psy-Q ≥ 4
 Psy-Q releases kept those object revisions, so the strings alone can't pin the exact version.
 
 ## Psy-Q libraries in the EU EXE
-`tools/psyq_match.py` (our matcher, over lab313ru/psx_psyq_signatures for Psy-Q 2.6–4.7) on `SLES_039.36`:
+Matching lab313ru/psx_psyq_signatures (Psy-Q 2.6–4.7) against `SLES_039.36`:
 - **Psy-Q 4.7.** 284 library objects (123 KB) placed, every one consistent with 4.7, and 4.7 is the only
   version consistent with all of them. Four objects exist only in 4.7: LIBPAD `PDRESRES`, LIBGTE `MSC00`,
   LIBAPI `C114`, LIBSPU `S_SR`. ghidra_psx_ldr's own detection (headless) also reports `4.7.0`.
@@ -64,7 +64,7 @@ the tables that store them. All are named in `config/symbol_addrs.txt`.
 | `8002E77C` | `CdDataCallback` (LIBCD S_023) | `StUnSetRing` calls it with `CdReadyCallback(0)` in CD mode; `CdRead2` uses it |
 | `8002E7CC` | `DsDataCallback` (LIBDS DSCB_4) | `StUnSetRing`'s other branch (`D_8005AB40 == 1`, DS mode) calls it... |
 | `8002E7AC` | `DsReadyCallback` (LIBDS DSCB_2) | ...with this one, mirroring the CD branch's Data + Ready pair |
-| `8002BADC`, `8002E10C` | `CdPosToInt` (LIBCD SYS), `CdIntToPos` (LIBCD S_002) | the LIBDS twins would only be linked if referenced; the only LIBDS code in the EXE is the two callbacks above, pulled in by `StUnSetRing`. Callers: `StGetBackloc` (LIBCD) and the game (`filetable_get_cdloc`, `func_80013694`) |
+| `8002BADC`, `8002E10C` | `CdPosToInt` (LIBCD SYS), `CdIntToPos` (LIBCD S_002) | the LIBDS twins would only be linked if referenced; the only LIBDS code in the EXE is the two callbacks above, pulled in by `StUnSetRing`. Callers: `StGetBackloc` (LIBCD) and the game (`filetable_get_cdloc`, `cdload_check_sector`) |
 | `8003224C`, `800322AC`, `800322DC`, `8003230C` | `_SsSetNrpnVabAttr15/17/18/19` (LIBSND DE_15/17/18/19) | LIBSND fills its attribute-handler table in code: attribute N is stored at `0x44 + 4N`, and the four go to `0x80/0x88/0x8C/0x90` (`_SsSetNrpnVabAttr16`, uniquely matched, sits at `0x84`) |
 | `8003498C` | `SsUtReverbOff` (LIBSND UT_ROFF) | `SpuSetReverb(0)` (`SpuInit` would call `_SpuInit`) |
 | `800349AC` | `SsUtReverbOn` (LIBSND UT_RON) | `SpuSetReverb(1)` |
@@ -98,7 +98,7 @@ come out exactly with 2.8.0, 2.8.1 and 2.95.2. 2.7.2 addresses through `$at` (6 
 2.91.66 allocates `v1` instead of `v0`. One function proves little, but it fits the 2.8.x prior.
 
 ## Compiler-ID experiment: GCC 2.8.x, mostly `-G0`
-`tools/compiler_id.py` (reproducible, ~15 s): 275 game functions (4–139 instructions; no jump tables,
+Over 275 game functions (4–139 instructions; no jump tables,
 rodata references or split switch cases). m2c `--valid-syntax` drafts each one with no hand edits, the
 draft is compiled with all 5 GCCs at `-G0` and `-G8` via `tools/cc_psx.sh`, and objdiff scores it against
 the original. 259 functions scored; 16 drafts fail to compile on every compiler (m2c errors).
@@ -119,7 +119,7 @@ the original. 259 functions scored; 16 drafts fail to compile on every compiler 
 - Only 26% of unedited m2c drafts match outright; the misses have a median of 80.5% and 39 are ≥95%. That is
   normal for raw m2c output and doesn't count against 2.8.x.
 - **`-G`:** 12 functions match only at `-G0` (none use `$gp`); 11 match only at `-G8` (all in the `$gp` area).
-  34 of 343 game functions use `$gp`: `main`, `func_80013780`, and a cluster `0x8001D3F4`–`0x8001FF9C`, over
+  34 of 343 game functions use `$gp`: `main`, `cdload_sync_callback`, and a cluster `0x8001D3F4`–`0x8001FF9C`, over
   9 variables at `0x8005CCB4`–`0x8005CD20`.
 - **ASPSX (and maspsx) only use `$gp` for symbols defined earlier in the same file**, never for `.extern`s
   (cc1 writes those at the end of the file, and ASPSX is one-pass). So the original defined each `$gp`
@@ -130,5 +130,4 @@ the original. 259 functions scored; 16 drafts fail to compile on every compiler 
 ## Outcome
 The toolchain this page points to is the one that builds the game: GCC 2.8.1 with maspsx, `-O2`, `-G8` for the EXE's
 C and `-G0` for every overlay (`configure.py` `DEFAULT_G`; there are no per-file overrides). All game code, the
-EU-only post-game code included, rebuilds byte-identical (DECISIONS "Compiler: GCC 2.8.1 with maspsx"; progress in
-[`PROGRESS.md`](PROGRESS.md)).
+EU-only post-game code included, rebuilds byte-identical.

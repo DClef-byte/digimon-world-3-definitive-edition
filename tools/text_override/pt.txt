@@ -1,5 +1,5 @@
 # Brazilian Portuguese. Entries here are either the disc's English text translated earlier (no English override touches
-# them) or the translation of tools/text_override/en.txt (checked by tools/check_pt_text.py).
+# them) or the translation of tools/text_override/en.txt.
 
 AMTMAP 1: Gym Lendário
 AMTMAP 2: Lago de Gelo
@@ -4154,7 +4154,7 @@ $Resist: Resist
 $Neutral: -
 $Unknown: ???
 $BlastTempt: Blast chama...
-$BlastNoGauge: Encha o Blast Gauge primeiro<1>(fraquezas, atordoamento,<1>One More, OVERFINISH).
+$BlastNoGauge: Encha o Blast Gauge primeiro<1>(fraquezas,<1>One More, OVERFINISH).
 $BlastOverheated: Superaquecido demais para<1>usar o Blast agora.
 $BlastNoTp: O Blast exige 10 TP.
 $ChosenNoRookie: Você precisa estar na forma<1>base (Rookie) para ativar<1>a Chosen Evolution.
@@ -4278,14 +4278,14 @@ $HuntSpace: " "
 $PersonaMark: "! "
 $InfoShiftTurnsA: "SHIFT cada "
 $InfoShiftTurnsB: " turnos"
-$InfoShiftStagger: SHIFT ao atordoar
+$InfoShiftStagger: SHIFT ao dar WEAK!
 $InfoShiftWeak: nova fraqueza
 $InfoShiftGuard: guarda liga/desliga
 $InfoShiftBoth: fraqueza + guarda
 $InfoShiftRed: guarda muda de cor
 $InfoGuardA: "Só "
 $InfoGuardB: %do dano
-$InfoGuardUntil: até ser atordoado
+$InfoGuardUntil: até WEAK!
 $InfoGuardRed: exceto fraquezas
 $InfoSpeedA: "Velocidade "
 $InfoSpeedB: x a sua
@@ -5045,3 +5045,43 @@ $MidiMore: Linha verde: toca nas batalhas.
 $MidiSet: Pronto: as batalhas tocam esta música.
 $MidiOwnSet: Pronto: a música original voltou.
 $MidiCut: Pronto. Música longa: o fim é cortado.
+
+# O guia dos ginásios (port/game/definitive_gym_guide.c): ver o comentário do en.txt.
+$GymAsk: O que vai ser hoje?
+$GymTrain: Treinar
+$GymGuide: Consultar guia
+$GymBye: Sair
+$GymTitle: GUIA DO GINÁSIO
+$GymKeys: ←→: Página   Botão ×: Avançar<1>Botão △: Lista
+$GymKeysList: ↑↓: Escolher   Botão ×: Ler<1>Botão △: Voltar
+$GymListHint: Leia todas as páginas de um tópico<1>para marcá-lo e ganhar 100 BIT.
+$GymRead: LIDO
+$GymReward: +100 BIT
+$GymPaid: Concluído! +100 BIT
+$GymSlash: /
+$GymT0: Fraquezas e ONE MORE!
+$GymT0P0: Cada inimigo é FRACO a alguns<1>elementos. São 7, em 5 pares:<1>☆ Fogo   ★● Água e Gelo   ◆ Vento<1>■▲ Trovão e Máquina   ▼ Trevas<1>Os dois de um par andam juntos:<1>fraco a ★ Água = fraco a ● Gelo.
+$GymT0P1: MAGIA é a técnica com elemento.<1>Acertou a fraqueza com magia?<1>Aparece WEAK!: o inimigo fica<1>atordoado (em WEAK!) e você ganha<1>ONE MORE!: age de novo, na hora.
+$GymT0P2: Com o inimigo em WEAK!:<1>- outra fraqueza: outro ONE MORE!<1>- qualquer golpe bate mais forte<1>- TAG (trocar de Digimon) não<1>  gasta o turno: é o Baton Pass<1>Dica: o botão INFO da luta mostra<1>as fraquezas que você já achou.
+$GymT1: Dano físico
+$GymT1P0: O punho ℃ é o ícone da Força.<1>Golpe FÍSICO: o ataque básico e as<1>técnicas que mostram o ℃.<1>Mais ℃ Força sua e menos ￥ Defesa<1>do inimigo: mais dano.
+$GymT1P1: Golpe físico não tem elemento:<1>não dá WEAK!, mas nada o resiste.<1>Dica: há inimigos que resistem a<1>todos os elementos. Neles o INFO<1>diz "Recebe mais dano": bata com<1>golpe físico.
+$GymT2: Dano mágico
+$GymT2P0: MAGIA: técnica com elemento<1>(☆ ★ ● ◆ ■ ▲ ▼) ou com o $.<1>$ é o Espírito: magia pura, sem<1>elemento (não dá WEAK!).<1>O seu $ Espírito contra o $ do<1>inimigo decide o seu dano.
+$GymT2P1: Elemento que ele resiste: metade<1>do dano.<1>Quando a magia é DELE, quem te<1>protege é a sua ￥ Defesa.<1>Dica: magia gasta MP. Guarde para<1>a fraqueza.
+$GymT3: Afinidade
+$GymT3P0: Cada Digimon tem uma AFINIDADE com<1>cada elemento (☆ ★ ● ◆ ■ ▲ ▼).<1>Quanto maior, mais forte a sua<1>magia daquele elemento.<1>Ela ajuda na fraqueza ou com o<1>inimigo em WEAK!. Os dois juntos:<1>ajuda em dobro.
+$GymT3P1: Os últimos pontos valem muito.<1>Num mundo antigo, isso só servia<1>para resistir a um elemento. Aqui,<1>é o que leva a sua magia além do<1>seu poder máximo naquele elemento.<1>Dica: treine aqui e foque um ou<1>dois elementos.
+$GymT4: Velocidade
+$GymT4P0: {29} Velocidade é PRECISÃO.<1>Mais rápido que o inimigo: você<1>erra menos e ele erra mais.<1>Mais lento: o contrário.<1>Nível alto também ajuda a acertar.
+$GymT4P1: Num mundo antigo, o mais rápido<1>atacava duas vezes. Aqui não: ser<1>rápido só dá uma chance pequena<1>de agir de novo.<1>Mas um inimigo MUITO mais rápido<1>age duas vezes seguidas.<1>Dica: não fique para trás.
+$GymT5: Sabedoria
+$GymT5P0: Alguns golpes causam EFEITOS:<1>Envenenado!, Sono!, Confuso! e<1>Congelado!.<1>¢ Sabedoria decide se o efeito<1>pega: mais ¢ que o inimigo, pega<1>mais. Em WEAK!, pega muito mais.
+$GymT5P1: Chefes também pegam efeitos, mas<1>com menos chance.<1>Congelado! nunca pega em chefe.<1>¢ Sabedoria também deixa suas<1>curas mais fortes.<1>Dica: primeiro o WEAK!, depois<1>o efeito.
+$GymT5P2: Cada efeito tem um preço:<1>Envenenado!: o inimigo perde HP<1>todo turno. Sobe com a sua ¢,<1>o seu $ e a afinidade com ◆.<1>Sono!: ele não age, mas recupera<1>HP. Qualquer golpe o acorda.
+$GymT5P3: Confuso!: ele fica sem agir um<1>tempo, mas volta com mais força<1>de ataque. Cuidado!<1>Congelado!: às vezes ele perde<1>o turno.<1>Dica: Sono! e Confuso! dão tempo<1>para curar, não dano.
+$GymT6: Inimigos especiais
+$GymT6P0: No INFO, um ! antes do nome diz<1>que o inimigo tem regra própria,<1>com um ícone e a explicação:<1>- Escudo: toma pouco dano até<1>  você acertar a fraqueza.<1>- Escudo vermelho: só a fraqueza<1>  passa inteira, sempre.
+$GymT6P1: - SHIFT!: a fraqueza dele muda.<1>  Olhe o INFO de novo.<1>No INFO, a fila mostra quem age:<1>losango vermelho é o inimigo,<1>círculo azul é você. Dois losangos<1>antes do círculo: ele age 2 vezes.<1>Dica: cure ou defenda antes.
+$GymT7: Buffs e debuffs
+$GymT7P0: BUFF sobe um atributo (ataque,<1>defesa, velocidade); DEBUFF baixa.<1>Uma seta para cima ou para baixo<1>ao lado do Digimon mostra cada um.<1>Iguais não somam: vale o maior.<1>Resist Down (uma técnica) cria<1>uma fraqueza nova no inimigo.<1>Dica: chefe recebe debuff inteiro.

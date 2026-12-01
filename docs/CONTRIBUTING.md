@@ -42,7 +42,7 @@ This page covers what you need before you open a pull request. Background on the
   or [`help wanted`](https://github.com/al4xdev/digimon-world-3-definitive-edition/labels/help%20wanted).
 - **Planned work** on the [project board](https://github.com/users/gascarcella/projects/1).
 - **Names and types:** many overlay functions and fields are still `func_…`/`unk_…`.
-- **Matching workarounds:** every function matches ([`PROGRESS.md`](PROGRESS.md): 3606 of 3606), but some need
+- **Matching workarounds:** every function matches (3606 of 3606), but some need
   tricks to get there; `tools/venv/bin/python tools/hacks.py --list` shows each one, and cleaner C that still matches
   is welcome.
 - **Play-testing the PC port** against the original and reporting differences.
@@ -81,10 +81,11 @@ match are in [`docs/MATCHING.md`](MATCHING.md). In short:
 
 - A function is **matching** when it compiles from C and the full build is byte-identical. Work-in-progress C goes
   under `#ifdef NON_MATCHING` beside the `INCLUDE_ASM` and must still compile with `-DNON_MATCHING`.
-- **Naming** ([`DECISIONS.md`](DECISIONS.md) "Naming conventions"): game symbols are `<module>_<verb>_<noun>` in
-  snake_case, with the module prefix being the source file's name (`src/main/filetable.c` → `filetable_get_lba`);
-  types are PascalCase, constants `MODULE_UPPER_SNAKE`, unknown fields `unk_1C`. Unnamed symbols keep splat's defaults
-  (`func_8001xxxx`, `D_8001xxxx`, `jtbl_…`; in overlays `func_FIELDSTG_8008xxxx`). Name only what you understand.
+- **Naming**: game symbols are `<module>_<verb>_<noun>` in snake_case, with the module prefix being the source file's
+  name (`src/main/filetable.c` → `filetable_get_lba`); types are PascalCase, constants `MODULE_UPPER_SNAKE`, unknown
+  fields `unk_1C`, padding `pad_<offset>`; an original name found in the binary wins and Psy-Q names stay Sony's.
+  Unnamed symbols keep splat's defaults (`func_8001xxxx`, `D_8001xxxx`, `jtbl_…`; in overlays
+  `func_FIELDSTG_8008xxxx`). Name only what you understand.
 - New names go in `config/symbol_addrs.txt` (the EXE, `name = 0x80012345; // type:func`) or
   `config/<overlay>.symbols.txt` (overlays).
 - The C must also compile for the PC port: `tools/venv/bin/python tools/port_inventory.py probe` must pass. Use the
@@ -108,8 +109,8 @@ without a trailing slash if the directory is not already ignored). `setup.sh` in
 ### Documentation
 
 `docs/` holds reference documentation only: how things are and why. Plans go in the project board, problems in
-issues; there is no session log. Update [`docs/STATUS.md`](STATUS.md) when the state changed, and record a decision
-that changes how the project works in [`docs/DECISIONS.md`](DECISIONS.md) (a few lines: what and why).
+issues; history is in git. Update [`docs/STATUS.md`](STATUS.md)
+when the state changed.
 
 ## Checks before a pull request
 
@@ -139,7 +140,6 @@ areas your change touches.
   why.
 - Fill in the [pull request template](../.github/PULL_REQUEST_TEMPLATE.md): what changed, how you tested it, and the
   checklist.
-- Update progress with `tools/venv/bin/python tools/progress.py --readme` if your change affects the counts.
 - A maintainer reviews and merges. CI must be green.
 
 ## Reporting issues

@@ -337,6 +337,9 @@ s32 stdwtitl_title_apply_choice(StdwtitlTitle *obj, StdwtitlTitleData *data) {
             ret = 1;
             gamestate_data.funcs.new_game();
             gamestate_data.funcs.reset_playtime();
+#ifdef PC_PORT
+            def_playclock_anchor();
+#endif
             records_state.clear_gauges();
             memcard_funcs.set_file_name();
             gamestate_data.funcs.set_next_map(0x2D7, 0);

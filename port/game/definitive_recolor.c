@@ -1,4 +1,4 @@
-/* The rare foes' colours (the owner's "shiny"): a regional Rare Target and a Super
+/* The rare foes' colours ("shiny"): a regional Rare Target and a Super
  * Rare come with their palette swapped, a real palette swap (their texture's CLUT turned on the colour wheel as it is
  * uploaded), not a tint.
  *
@@ -36,7 +36,7 @@ extern void port_log(const char *fmt, ...);
 #define RC_CLUTS 32 /* CLUTs turned per page (a model names a few) */
 #define RC_POOL 8192 /* a persona's CLUTs as they loaded, kept to turn them again when its phase changes */
 
-/* The turn of the colour wheel, in degrees, per kind: the regional Rare's and the Super Rare's (owner-tunable). An
+/* The turn of the colour wheel, in degrees, per kind: the regional Rare's and the Super Rare's. An
  * enemy persona with its own colours (definitive_persona.h HUES) is DEF_RECOLOR_PERSONA, turned rc_persona_deg. */
 static const int rc_degrees[DEF_RECOLOR_KINDS] = { 0, 120, 200, 0, 0, 0, 0, 0 };
 static int rc_persona_deg;
@@ -75,6 +75,13 @@ void def_recolor_model_added(const void *model, int id) {
             rc_party_kind = DEF_RECOLOR_NONE;
         }
         return;
+    }
+    if (id == 0) {
+        /* The battle's opening script adds the party's model with id 0: forget the last battle's Blast/Chosen model.
+         * Models are allocated in the same places battle after battle, so a stale pointer would match the new
+         * rookie and paint it dark. */
+        rc_party_model = NULL;
+        rc_party_kind = DEF_RECOLOR_NONE;
     }
     if (id < RC_ENEMY_SLOT_ID) {
         return;
@@ -143,7 +150,7 @@ static unsigned short rotate(unsigned short c, const double m[3][3]) {
     return (unsigned short)(o | (c & 0x8000));
 }
 
-/* The Blast Gauge's dark forms (owner, 2026-11-17: "paint them black"): the colour's luminance, dimmed to
+/* The Blast Gauge's dark forms ("paint them black"): the colour's luminance, dimmed to
  * RC_DARK_PCT and tinted RC_DARK_TINT (a little purple), so the shapes still read. 0 stays 0, the STP bit stays, and a
  * colour never becomes 0 (transparent). */
 #define RC_DARK_PCT 40

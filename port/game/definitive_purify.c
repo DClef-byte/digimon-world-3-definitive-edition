@@ -1,4 +1,4 @@
-/* The Blast Gauge's quest (owner's redesign, 2026-11-17): Gennai, the Velvet Room's old
+/* The Blast Gauge's quest: Gennai, the Velvet Room's old
  * man, his simulator and the Chosen Evolution.
  *
  * The stages (def_record_blast_quest), each opened by his talk (the panel comes after his line, definitive_velvet.c):
@@ -68,7 +68,7 @@ extern const unsigned char def_str_PfDomTitle[], def_str_PfDominated[], def_str_
 #define PF_SND_MOVE 0x8004513E
 #define PF_SND_OK 0x8004503C
 #define PF_SND_BACK 0x800450BD
-#define PF_SND_CURSE 0x800429BF /* the black screen's: a field event's sound (owner-tunable) */
+#define PF_SND_CURSE 0x800429BF /* the black screen's: a field event's sound */
 #define PF_FADE 90              /* frames of the black screen */
 #define PF_PROGRESS_SPECIAL 0x2B /* fieldstg_start_battle sends every battle elsewhere at this progress (the DRI's) */
 
@@ -627,7 +627,7 @@ static void list_of(unsigned int mask) {
     put_forms(t_list, &p, sizeof(t_list), mask);
 }
 
-/* The Blast's boost on sale (owner, 2026-11-17): a step for each form recorded, the next one's price. */
+/* The Blast's boost on sale: a step for each form recorded, the next one's price. */
 static int boost_offer(void) {
     return def_record_blast_quest() == DEF_BLAST_QUEST_DECEIVED && def_record_blast_boost() < def_record_blast_count();
 }

@@ -25,19 +25,9 @@ SRC = ROOT / "tools/text_override/en.txt"
 SRC_PT = ROOT / "tools/text_override/pt.txt"
 OUT = ROOT / "port/game/definitive_text.c"
 OUT_PT = ROOT / "port/game/definitive_text_lang.inc"
-# The story rewrite: English lines that replace the game's story text, the Kaili hero
-# mode's variants of them, and the hero's choice points (definitive_story.c reads the tables).
-SRC_STORY = ROOT / "tools/text_override/en_story.txt"
-SRC_KAILI = ROOT / "tools/text_override/en_kaili.txt"
-SRC_CHOICES = ROOT / "tools/text_override/en_choices.txt"
-# Lines that remember an earlier answer (a choice's or a dream's): said instead of the entry's line while it holds.
-SRC_ECHOES = ROOT / "tools/text_override/en_echoes.txt"
-# Girls Power's Kaili mode in Portuguese: only the lines the name swap below cannot fix (the brother's).
-SRC_KAILI_PT = ROOT / "tools/text_override/pt_kaili.txt"
-# The story rewrite in Portuguese (translated from the English files, never from the older pt.txt lines): same formats.
-SRC_STORY_PT = ROOT / "tools/text_override/pt_story.txt"
-SRC_CHOICES_PT = ROOT / "tools/text_override/pt_choices.txt"
-SRC_ECHOES_PT = ROOT / "tools/text_override/pt_echoes.txt"
+# The story rewrite: the lines that replace the game's story text, the Kaili hero mode's variants of them, the hero's
+# choice points and the lines that remember an earlier answer, in every language (STORY_LANGS, below render_pt;
+# definitive_story.c reads the tables).
 OUT_STORY = ROOT / "port/game/definitive_story_text.c"
 ALIAS = {
     "-": "−", "–": "−", "—": "―",
@@ -61,6 +51,9 @@ def inverse(tables):
 
 
 CONTROL = re.compile(r"<(\d+(?:,\d+)*)>")
+# `{HH}`: the extra glyph 01 HH by its code, for the pictures no character reaches (01 29, the Speed picture, whose
+# Shift-JIS twin '£' is taken by the European pound sign); the gym's guide draws the stat pictures this way.
+ICON = re.compile(r"\{([0-9A-Fa-f]{2})\}")
 
 
 def encode(text, inv, src_name=SRC.name):
@@ -76,6 +69,11 @@ def encode(text, inv, src_name=SRC.name):
             if len(nums) + 1 != want:
                 sys.exit(f"{src_name}: control code <{m.group(1)}> must have {want - 2} argument(s): {text!r}")
             out += bytes([2] + nums)
+            i = m.end()
+            continue
+        m = ICON.match(text, i)
+        if m:
+            out += bytes([1, int(m.group(1), 16)])
             i = m.end()
             continue
         ch = ALIAS.get(text[i], text[i])
@@ -156,8 +154,9 @@ def roundtrip(tables, inv):
 # every text with no line of its own in en_kaili.txt / pt_kaili.txt names Junior as Ivy, and Ivy or Kail as Junior;
 # Smith Junior, the Black Market's boy, keeps his name. A line that no longer fits its box is rewrapped within its page.
 # Portuguese swaps the same names: its rewrite is written without gendered words next to them and without articles before
-# them (tools/check_pt_text.py warns), and a line that still needs its own Girls Power wording has one in pt_kaili.txt.
-NAMES = re.compile(r"(?<!Smith )(?<![A-Za-z])(Junior|Ivy|Kail)(?![a-z])")
+# them, and a line that still needs its own Girls Power wording has one in pt_kaili.txt.
+# (Smith Junior, the Black Market's boy, is Herrero Junior on the Spanish disc)
+NAMES = re.compile(r"(?<!Smith )(?<!Herrero )(?<![A-Za-z])(Junior|Ivy|Kail)(?![a-z])")
 NAMES_PT = NAMES
 NAME_AS = {"Junior": "Ivy", "Ivy": "Junior", "Kail": "Junior"}
 
@@ -207,13 +206,13 @@ def kaili_swap(text, width, max_lines=3, names=NAMES):
     return head + "<2,2>".join(out)
 
 
-def disc_name_entries(tables):
-    """{(FILE[:sub], index): text} of every English disc text entry that names Junior, Ivy or Kail (dump_text's
-    notation)."""
+def disc_name_entries(tables, lang="ENG"):
+    """{(FILE[:sub], index): text} of every disc text entry of `lang` (ENG, FRA, GER, ITA, SPN) that names Junior, Ivy
+    or Kail (dump_text's notation)."""
     found = {}
     for e in df.files():
         p = e.path.split("/")
-        if len(p) != 5 or p[2] != "COUNTRY" or p[3] != "ENG":
+        if len(p) != 5 or p[2] != "COUNTRY" or p[3] != lang:
             continue
         d = (df.DISC / e.path).read_bytes()
         for sub, offs in dt.tables_of(d):
@@ -434,7 +433,7 @@ def parse_choice_fx(label):
     return label, ally, bdelta, rdelta
 
 
-def load_choices(path=SRC_CHOICES):
+def load_choices(path):
     """`Q<n> FILE[:sub] index@<k>: label [fx] | text` -> {(name, index): (n, [(k, label, text, ally, bdelta, rdelta)])}."""
     out = {}
     if not path.exists():
@@ -467,7 +466,7 @@ DREAMS = 8  # story answers 0..7 are Igor's dreams (definitive_story.c), 3 optio
 MAX_QUESTIONS = 512
 
 
-def load_echoes(choices, path=SRC_ECHOES):
+def load_echoes(choices, path):
     """`Q<n>=<k>[,<k>...] [kaili] FILE[:sub] index: text` -> [(name, index, n, mask, kaili, text)] in the file's order.
     k=0 matches when the player ignored/missed the question. `kaili` marks the Girls Power line."""
     out = []
@@ -493,33 +492,50 @@ def load_echoes(choices, path=SRC_ECHOES):
     return out
 
 
-def render_story(tables, inv, en_rows, pt_rows):
-    def arr(sym, b, static=True):
-        return (("static " if static else "") + f"const unsigned char {sym}[] = {{ "
-                + ", ".join(f"0x{x:02X}" for x in b) + " };")
+# The story layer's languages, in def_lang()'s order (DEF_STORY_LANGS on the C side): each has <code>_story.txt,
+# _choices.txt, _echoes.txt and _kaili.txt (same formats as the English files). Portuguese is the source the others are
+# translated from; the English stands in, entry by entry, for
+# what a language lacks. Under the rewrite each language keeps its own disc text (STORY_DISC; Portuguese has pt.txt).
+STORY_LANGS = ["en", "pt", "fr", "de", "it", "es"]
+STORY_SOURCE = "pt"
+STORY_DISC = {"en": "ENG", "fr": "FRA", "de": "GER", "it": "ITA", "es": "SPN"}
 
-    lines = ["/* Generated by tools/gen_text_override.py from tools/text_override/en_story.txt, en_kaili.txt,",
-             " * en_choices.txt and pt_kaili.txt (+ en.txt, pt.txt and the disc for the Kaili mode's name swap): do not",
-             " * edit. */", '#include "definitive.h"', ""]
-    story = sorted(((jpn_id(n), i, n, t) for n, i, t in load_source(SRC_STORY) if not n.startswith("$")),
-                   key=lambda r: (r[0], r[1]))
-    for k, (fid, idx, name, text) in enumerate(story):
-        lines.append(arr(f"st_line_{k}", encode(text, inv, SRC_STORY.name) + b"\0"))
-    lines += ["", "const DefStoryLine def_story_lines[] = {"]
-    lines += [f"    {{ 0x{fid:X}, {idx}, 0, st_line_{k} }}, /* {name} {idx} */" for k, (fid, idx, name, _) in enumerate(story)]
-    lines += ["    { 0, 0, 0, 0 },", "};", f"const int def_story_line_count = {len(story)};", ""]
-    story_pt_rows = [(n, i, t) for n, i, t in load_source(SRC_STORY_PT) if not n.startswith("$")]
-    story_pt = sorted(((jpn_id(n), i, n, t) for n, i, t in story_pt_rows), key=lambda r: (r[0], r[1]))
-    for k, (fid, idx, name, text) in enumerate(story_pt):
-        lines.append(arr(f"st_pt_line_{k}", encode(text, inv, SRC_STORY_PT.name) + b"\0"))
-    lines += ["", "const DefStoryLine def_story_lines_pt[] = {"]
-    lines += [f"    {{ 0x{fid:X}, {idx}, 0, st_pt_line_{k} }}, /* {name} {idx} */" for k, (fid, idx, name, _) in enumerate(story_pt)]
-    lines += ["    { 0, 0, 0, 0 },", "};", f"const int def_story_line_pt_count = {len(story_pt)};", ""]
+
+def story_src(code, kind):
+    return ROOT / f"tools/text_override/{code}_{kind}.txt"
+
+
+def render_story(tables, inv, en_rows, lang_rows):
+    def arr(sym, b):
+        return f"static const unsigned char {sym}[] = {{ " + ", ".join(f"0x{x:02X}" for x in b) + " };"
+
+    def per_lang(decl, cells):
+        return f"{decl}[DEF_STORY_LANGS] = {{ " + ", ".join(cells) + " };"
+
+    lines = ["/* Generated by tools/gen_text_override.py from tools/text_override/<lang>_story.txt, _kaili.txt,",
+             " * _choices.txt and _echoes.txt for every language of STORY_LANGS (+ en.txt, pt.txt, fr.txt... and the disc",
+             " * for the Kaili mode's name swap): do not edit. */", '#include "definitive.h"', ""]
+
+    # the rewrite's lines, one table per language
+    story_rows = {c: [(n, i, t) for n, i, t in load_source(story_src(c, "story")) if not n.startswith("$")]
+                  for c in STORY_LANGS}
+    counts = []
+    for code in STORY_LANGS:
+        src = story_src(code, "story")
+        rows = sorted(((jpn_id(n), i, n, t) for n, i, t in story_rows[code]), key=lambda r: (r[0], r[1]))
+        for k, (_, _, _, text) in enumerate(rows):
+            lines.append(arr(f"st_{code}_line_{k}", encode(text, inv, src.name) + b"\0"))
+        lines += ["", f"static const DefStoryLine st_{code}_lines[] = {{"]
+        lines += [f"    {{ 0x{fid:X}, {idx}, 0, st_{code}_line_{k} }}, /* {name} {idx} */"
+                  for k, (fid, idx, name, _) in enumerate(rows)]
+        lines += ["    { 0, 0, 0, 0 },", "};", ""]
+        counts.append(str(len(rows)))
+    lines += [per_lang("const DefStoryLine *const def_story_lines", [f"st_{c}_lines" for c in STORY_LANGS]),
+              per_lang("const int def_story_line_count", counts), ""]
 
     def kaili_rows(hand, base, src_name, hero_keys=frozenset(), names=NAMES):
         """The hand-written lines of `hand`, then every text of `base` ({(FILE, index): text}) that names Junior, Ivy or
-        Kail (or that
-        the English moves to the hero: `hero_keys`) with the name swapped."""
+        Kail (or that the English moves to the hero: `hero_keys`) with the name swapped."""
         rows = {}
         for n, i, t in load_source(hand):
             if not n.startswith("$"):
@@ -540,157 +556,141 @@ def render_story(tables, inv, en_rows, pt_rows):
             out.append((jpn_id(n), i, n, t[len(">hero "):] if hero else t, hero))
         return sorted(out, key=lambda r: (r[0], r[1]))
 
-    def table(sym, count, rows, prefix, src_name):
-        for k, (fid, idx, name, text, hero) in enumerate(rows):
-            lines.append(arr(f"{prefix}_{k}", encode(text, inv, src_name) + b"\0"))
-        lines.extend(["", f"const DefStoryLine {sym}[] = {{"])
-        lines.extend(f"    {{ 0x{fid:X}, {idx}, {int(hero)}, {prefix}_{k} }}, /* {name} {idx} */"
-                     for k, (fid, idx, name, _, hero) in enumerate(rows))
-        lines.extend(["    { 0, 0, 0, 0 },", "};", f"const int {count} = {len(rows)};", ""])
+    def kaili_base(code):
+        """{(FILE, index): text} the Kaili mode swaps the names in: the language's text under the rewrite (Portuguese:
+        pt.txt, the others: the disc's entries that name them, and their port's own entries), the rewrite's over it. An
+        entry of the rewrite the language lacks is not taken from under it: the English rewrite's stands in for it."""
+        if code == "pt":
+            base = {(n, i): t for n, i, t in lang_rows["pt"] if not n.startswith("$")}
+        else:
+            base = disc_name_entries(tables, STORY_DISC[code])
+            base.update({(n, i): t for n, i, t in (en_rows if code == "en" else lang_rows[code])
+                         if not n.startswith("$") and ":" not in n})
+        base = {k: t for k, t in base.items() if k not in rewritten}
+        base.update({(n, i): t for n, i, t in story_rows[code]})
+        return base
 
-    # English: the rewrite's line, else en.txt's, else the disc's
-    base = disc_name_entries(tables)
-    base.update({(n, i): t for n, i, t in en_rows if not n.startswith("$") and ":" not in n})
-    base.update({(n, i): t for n, i, t in load_source(SRC_STORY) if not n.startswith("$")})
-    kaili = kaili_rows(SRC_KAILI, base, SRC_KAILI.name)
-    table("def_kaili_lines", "def_kaili_line_count", kaili, "st_kaili", SRC_KAILI.name)
-    # Portuguese (pt.txt's lines; the rewrite is English only until it is translated): the lines the English gives the
-    # hero go to her too
-    hero_keys = frozenset((n, i) for _, i, n, _, hero in kaili if hero)
-    pt_base = {(n, i): t for n, i, t in pt_rows if not n.startswith("$")}
-    pt_base.update({(n, i): t for n, i, t in story_pt_rows})  # the rewrite's Portuguese wins over the disc-derived lines
-    table("def_kaili_lines_pt", "def_kaili_line_pt_count", kaili_rows(SRC_KAILI_PT, pt_base, SRC_KAILI_PT.name,
-                                                                      hero_keys, NAMES_PT), "st_kaili_pt", SRC_KAILI_PT.name)
+    # the Kaili mode's lines; the lines the English gives the hero go to her in every language
+    rewritten = {(n, i) for c in STORY_LANGS for n, i, _ in story_rows[c]}
+    kaili = {"en": kaili_rows(story_src("en", "kaili"), kaili_base("en"), story_src("en", "kaili").name)}
+    hero_keys = frozenset((n, i) for _, i, n, _, hero in kaili["en"] if hero)
+    for code in STORY_LANGS[1:]:
+        kaili[code] = kaili_rows(story_src(code, "kaili"), kaili_base(code), story_src(code, "kaili").name, hero_keys,
+                                 NAMES_PT)
+    for code in STORY_LANGS:
+        src = story_src(code, "kaili")
+        for k, (fid, idx, name, text, hero) in enumerate(kaili[code]):
+            lines.append(arr(f"st_{code}_kaili_{k}", encode(text, inv, src.name) + b"\0"))
+        lines += ["", f"static const DefStoryLine st_{code}_kaili[] = {{"]
+        lines += [f"    {{ 0x{fid:X}, {idx}, {int(hero)}, st_{code}_kaili_{k} }}, /* {name} {idx} */"
+                  for k, (fid, idx, name, _, hero) in enumerate(kaili[code])]
+        lines += ["    { 0, 0, 0, 0 },", "};", ""]
+    lines += [per_lang("const DefStoryLine *const def_kaili_lines", [f"st_{c}_kaili" for c in STORY_LANGS]),
+              per_lang("const int def_kaili_line_count", [str(len(kaili[c])) for c in STORY_LANGS]), ""]
 
-    loaded = load_choices()
-    # a choice's lines are said in both heroes' games as written: no name the Kaili mode swaps, and no entry that mode
-    # says its own way
-    kaili_keys = {(n.upper(), i) for n, i, _ in load_source(SRC_KAILI)}
-    for (name, idx), (q, opts) in loaded.items():
-        if (name, idx) in kaili_keys:
-            sys.exit(f"{SRC_CHOICES.name}: Q{q} {name} {idx} has a line of its own in {SRC_KAILI.name}")
-        if any(NAMES.search(text) for _, _, text, _, _, _ in opts):
-            sys.exit(f"{SRC_CHOICES.name}: Q{q} {name} {idx} names Junior, Ivy or Kail (the Kaili mode cannot swap it)")
-    loaded_pt = load_choices(SRC_CHOICES_PT)
-    for (name, idx), (q, opts) in loaded_pt.items():
-        if (name, idx) in loaded and loaded[(name, idx)][0] != q:
-            sys.exit(f"{SRC_CHOICES_PT.name}: Q{q} {name} {idx} has different question number than {SRC_CHOICES.name}")
-        if any(NAMES.search(text) for _, _, text, _, _, _ in opts):
-            sys.exit(f"{SRC_CHOICES_PT.name}: Q{q} {name} {idx} names Junior, Ivy or Kail (the Kaili mode cannot swap it)")
-    all_choice_keys = set(loaded.keys()) | set(loaded_pt.keys())
-    all_choices_union = dict(loaded)
-    for key, val in loaded_pt.items():
-        all_choices_union.setdefault(key, val)
-    choices = sorted(
-        (jpn_id(name), idx, name, loaded[k][0] if k in loaded else loaded_pt[k][0],
-         sorted(loaded[k][1]) if k in loaded else None,
-         sorted(loaded_pt[k][1]) if k in loaded_pt else None)
-        for k in all_choice_keys for name, idx in [k]
-    )
-    for c, (fid, idx, name, q, en_opts, pt_opts_list) in enumerate(choices):
-        if en_opts is not None:
-            for k, label, text, _, _, _ in en_opts:
-                lines.append(arr(f"st_choice_{c}_label_{k}", encode(label, inv, SRC_CHOICES.name)
-                                 .replace(b"\xe6", b"\x01\x09") + b"\0"))
-                lines.append(arr(f"st_choice_{c}_line_{k}", encode(text, inv, SRC_CHOICES.name) + b"\0"))
-        if pt_opts_list is not None and (en_opts is None or [x[0] for x in pt_opts_list] == [x[0] for x in en_opts]):
-            for k, label, text, _, _, _ in pt_opts_list:
-                lines.append(arr(f"st_choice_{c}_plabel_{k}", encode(label, inv, SRC_CHOICES_PT.name)
-                                 .replace(b"\xe6", b"\x01\x09") + b"\0"))
-                lines.append(arr(f"st_choice_{c}_pline_{k}", encode(text, inv, SRC_CHOICES_PT.name) + b"\0"))
+    # the choices: the source's questions, options and effects; a language says them in its own words
+    loaded = {c: load_choices(story_src(c, "choices")) for c in STORY_LANGS}
+    ref = loaded[STORY_SOURCE]
+    kaili_keys = {c: {(n.upper(), i) for n, i, _ in load_source(story_src(c, "kaili"))} for c in STORY_LANGS}
+    for code in STORY_LANGS:
+        src = story_src(code, "choices").name
+        for key, (q, opts) in loaded[code].items():
+            name, idx = key
+            if key not in ref:
+                sys.exit(f"{src}: Q{q} {name} {idx} is not a choice of {story_src(STORY_SOURCE, 'choices').name}")
+            rq, ropts = ref[key]
+            if q != rq or sorted(o[0] for o in opts) != sorted(o[0] for o in ropts):
+                sys.exit(f"{src}: Q{q} {name} {idx}: not the question number and options of the source's Q{rq}")
+            fx = {o[0]: o[3:] for o in ropts}
+            if any(o[3:] != (-1, 0, 0) and o[3:] != fx[o[0]] for o in opts):
+                sys.exit(f"{src}: Q{q} {name} {idx}: an effect tag differs from the source's")
+            # a choice's lines are said in both heroes' games as written: no name the Kaili mode swaps, and no entry
+            # that mode says its own way
+            if key in kaili_keys[code]:
+                sys.exit(f"{src}: Q{q} {name} {idx} has a line of its own in {story_src(code, 'kaili').name}")
+            if any(NAMES.search(text) for _, _, text, _, _, _ in opts):
+                sys.exit(f"{src}: Q{q} {name} {idx} names Junior, Ivy or Kail (the Kaili mode cannot swap it)")
+    keys = sorted(ref, key=lambda k: (jpn_id(k[0]), k[1]))
+    for c, key in enumerate(keys):
+        for code in STORY_LANGS:
+            if key in loaded[code]:
+                src = story_src(code, "choices").name
+                for k, label, text, _, _, _ in sorted(loaded[code][key][1]):
+                    lines.append(arr(f"st_choice_{c}_{code}_label_{k}",
+                                     encode(label, inv, src).replace(b"\xe6", b"\x01\x09") + b"\0"))
+                    lines.append(arr(f"st_choice_{c}_{code}_line_{k}", encode(text, inv, src) + b"\0"))
+
+    def cells(c, key, what):
+        out = []
+        for code in STORY_LANGS:
+            opts = sorted(loaded[code][key][1]) if key in loaded[code] else []
+            out.append("{ " + ", ".join([f"st_choice_{c}_{code}_{what}_{o[0]}" for o in opts] + ["0"] * (3 - len(opts)))
+                       + " }")
+        return "{ " + ", ".join(out) + " }"
+
     lines += ["", "const DefStoryChoice def_story_choices[] = {"]
-    for c, (fid, idx, name, q, en_opts, pt_opts_list) in enumerate(choices):
-        ref_opts = pt_opts_list if pt_opts_list is not None else en_opts
-        n_opts = len(ref_opts)
-        if en_opts is not None:
-            labels = ", ".join(f"st_choice_{c}_label_{k}" for k, _, _, _, _, _ in en_opts) + ", 0" * (3 - len(en_opts))
-            texts = ", ".join(f"st_choice_{c}_line_{k}" for k, _, _, _, _, _ in en_opts) + ", 0" * (3 - len(en_opts))
-        else:
-            labels = texts = "0, 0, 0"
-        if pt_opts_list is not None and (en_opts is None or [x[0] for x in pt_opts_list] == [x[0] for x in en_opts]):
-            plabels = ", ".join(f"st_choice_{c}_plabel_{k}" for k, _, _, _, _, _ in pt_opts_list) + ", 0" * (3 - len(pt_opts_list))
-            ptexts = ", ".join(f"st_choice_{c}_pline_{k}" for k, _, _, _, _, _ in pt_opts_list) + ", 0" * (3 - len(pt_opts_list))
-        else:
-            plabels = ptexts = "0, 0, 0"
-        allies = ", ".join(str(x[3]) for x in ref_opts) + ", -1" * (3 - n_opts)
-        bdeltas = ", ".join(str(x[4]) for x in ref_opts) + ", 0" * (3 - n_opts)
-        rdeltas = ", ".join(str(x[5]) for x in ref_opts) + ", 0" * (3 - n_opts)
-        lines.append(f"    {{ 0x{fid:X}, {idx}, {q}, {n_opts}, {{ {labels} }}, {{ {texts} }}, {{ {plabels} }}, "
-                     f"{{ {ptexts} }}, {{ {allies} }}, {{ {bdeltas} }}, {{ {rdeltas} }} }}, /* {name} {idx} */")
-    lines += ["    { 0, 0, 0, 0, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { -1, -1, -1 }, { 0, 0, 0 }, { 0, 0, 0 } },", "};",
-              f"const int def_story_choice_count = {len(choices)};", ""]
+    for c, key in enumerate(keys):
+        q, opts = ref[key]
+        opts = sorted(opts)
+        n = len(opts)
+        allies = ", ".join(str(x[3]) for x in opts) + ", -1" * (3 - n)
+        bdeltas = ", ".join(str(x[4]) for x in opts) + ", 0" * (3 - n)
+        rdeltas = ", ".join(str(x[5]) for x in opts) + ", 0" * (3 - n)
+        lines.append(f"    {{ 0x{jpn_id(key[0]):X}, {key[1]}, {q}, {n}, {cells(c, key, 'label')}, {cells(c, key, 'line')}, "
+                     f"{{ {allies} }}, {{ {bdeltas} }}, {{ {rdeltas} }} }}, /* {key[0]} {key[1]} */")
+    lines += ["    { 0, 0, 0, 0, { { 0 } }, { { 0 } }, { -1, -1, -1 }, { 0, 0, 0 }, { 0, 0, 0 } },", "};",
+              f"const int def_story_choice_count = {len(keys)};", ""]
 
-    # the echoes: mode 0 both heroes, 1 without Girls Power, 2 with it (its own line, or the names swapped)
-    en_echo_list = load_echoes(loaded)
-    pt_echo_list = load_echoes(all_choices_union, SRC_ECHOES_PT)
-    echoes, hand_k = [], {(n, i, q, mask) for n, i, q, mask, k, _ in en_echo_list if k}
-    echo_pt = {(n, i, q, mask, k): t for n, i, q, mask, k, t in pt_echo_list}
-    en_echo_keys = {(n, i, q, mask) for n, i, q, mask, _, _ in en_echo_list}
-
-    def pt_swapped(n, i, q, mask, mode):
-        """The Portuguese text of an echo record in `mode` (2: Girls Power's own, else the names swapped), or None."""
-        if mode != 2:
-            return echo_pt.get((n, i, q, mask, False))
-        if (n, i, q, mask, True) in echo_pt:
-            return echo_pt[(n, i, q, mask, True)]
-        plain = echo_pt.get((n, i, q, mask, False))
-        if plain is None:
-            return None
-        sw = kaili_swap(plain, 22 if plain.startswith("<7>") else 38, names=NAMES_PT)
-        if sw is None:
-            sys.exit(f"{SRC_ECHOES_PT.name}: {n} {i} does not fit its box with the names swapped: give it a kaili line")
-        return re.sub(r"^<7>.*?<7>", "<7><9><7>", sw) if (n, i) in hero_keys else sw
-
-    for order, (n, i, q, mask, k, text) in enumerate(en_echo_list):
-        if k:
-            echoes.append((n, i, q, mask, 2, text, order))
-            continue
-        swapped = kaili_swap(text, 22 if text.startswith("<7>") else 38)
-        if swapped is None:
-            sys.exit(f"{SRC_ECHOES.name}: {n} {i} does not fit its box with the names swapped: give it a kaili line")
-        if (n, i) in hero_keys:
-            swapped = re.sub(r"^<7>.*?<7>", "<7><9><7>", swapped)
-        if (n.upper(), i) in kaili_keys and (n, i, q, mask) not in hand_k:
-            sys.exit(f"{SRC_ECHOES.name}: Q{q} {n} {i} has a line of its own in {SRC_KAILI.name}: give the echo a kaili twin")
-        if (n, i, q, mask) in hand_k or swapped != text:
-            echoes.append((n, i, q, mask, 1, text, order))
-            if (n, i, q, mask) not in hand_k:
-                echoes.append((n, i, q, mask, 2, swapped, order))
+    # the echoes, in the source's order (the first that holds is said): mode 0 in both heroes' games, 1 without Girls
+    # Power, 2 with it (its own line, `kaili`, or the names swapped); a language without an echo has the English's
+    plain = {c: {} for c in STORY_LANGS}
+    hand = {c: {} for c in STORY_LANGS}
+    order = {}
+    for code in [STORY_SOURCE] + [c for c in STORY_LANGS if c != STORY_SOURCE]:
+        src = story_src(code, "echoes").name
+        for n, i, q, mask, k, text in load_echoes(ref, story_src(code, "echoes")):
+            key = (n, i, q, mask)
+            if code == STORY_SOURCE:
+                order.setdefault(key, len(order))
+            elif key not in order:
+                sys.exit(f"{src}: Q{q} {n} {i} is not an echo of {story_src(STORY_SOURCE, 'echoes').name}")
+            (hand if k else plain)[code][key] = text
+        for key in hand[code]:
+            if key not in plain[code]:
+                sys.exit(f"{src}: Q{key[2]} {key[0]} {key[1]}: a kaili echo is the twin of a plain one")
+        for key in plain[code]:
+            if (key[0].upper(), key[1]) in kaili_keys[code] and key not in hand[code]:
+                sys.exit(f"{src}: Q{key[2]} {key[0]} {key[1]} has a line of its own in {story_src(code, 'kaili').name}: "
+                         "give the echo a kaili twin")
+    echoes = []
+    for key, pos in order.items():
+        n, i, q, mask = key
+        texts = {c: plain[c].get(key) for c in STORY_LANGS}
+        swapped = {}
+        for code in STORY_LANGS:
+            if key in hand[code] or texts[code] is None:
+                swapped[code] = hand[code].get(key)
+                continue
+            t = texts[code]
+            sw = kaili_swap(t, 22 if t.startswith("<7>") else 38, names=NAMES if code == "en" else NAMES_PT)
+            if sw is None:
+                sys.exit(f"{story_src(code, 'echoes').name}: {n} {i} does not fit its box with the names swapped: "
+                         "give it a kaili line")
+            swapped[code] = re.sub(r"^<7>.*?<7>", "<7><9><7>", sw) if (n, i) in hero_keys else sw
+        if any(key in hand[c] for c in STORY_LANGS) or swapped != texts:
+            echoes += [(n, i, q, mask, 1, texts, pos), (n, i, q, mask, 2, swapped, pos)]
         else:
-            echoes.append((n, i, q, mask, 0, text, order))
-    # PT-BR-only echoes (not yet ported to en_echoes.txt)
-    pt_only_base = len(en_echo_list)
-    pt_hand_k = {(n, i, q, mask) for n, i, q, mask, k, _ in pt_echo_list if k}
-    for order, (n, i, q, mask, k, text) in enumerate(pt_echo_list):
-        if (n, i, q, mask) in en_echo_keys:
-            continue
-        if k:
-            echoes.append((n, i, q, mask, 2, None, pt_only_base + order))
-            continue
-        swapped = kaili_swap(text, 22 if text.startswith("<7>") else 38, names=NAMES_PT)
-        if swapped is None:
-            sys.exit(f"{SRC_ECHOES_PT.name}: {n} {i} does not fit its box with the names swapped: give it a kaili line")
-        if (n, i, q, mask) in pt_hand_k or swapped != text:
-            echoes.append((n, i, q, mask, 1, None, pt_only_base + order))
-            if (n, i, q, mask) not in pt_hand_k:
-                echoes.append((n, i, q, mask, 2, None, pt_only_base + order))
-        else:
-            echoes.append((n, i, q, mask, 0, None, pt_only_base + order))
-    echoes.sort(key=lambda r: (jpn_id(r[0]), r[1], r[6]))
-    pt_texts = []
-    for k, (n, i, q, mask, mode, text, _) in enumerate(echoes):
-        if text is not None:
-            lines.append(arr(f"st_echo_{k}", encode(text, inv, SRC_ECHOES.name) + b"\0"))
-        ptext = pt_swapped(n, i, q, mask, mode)
-        pt_texts.append(ptext)
-        if ptext is not None:
-            lines.append(arr(f"st_echo_pt_{k}", encode(ptext, inv, SRC_ECHOES_PT.name) + b"\0"))
+            echoes.append((n, i, q, mask, 0, texts, pos))
+    echoes.sort(key=lambda r: (jpn_id(r[0]), r[1], r[6], r[4]))
+    for k, (_, _, _, _, _, texts, _) in enumerate(echoes):
+        for code in STORY_LANGS:
+            if texts[code] is not None:
+                lines.append(arr(f"st_echo_{k}_{code}", encode(texts[code], inv, story_src(code, "echoes").name) + b"\0"))
     lines += ["", "const DefStoryEcho def_story_echoes[] = {"]
-    lines += [f"    {{ 0x{jpn_id(n):X}, {i}, {q}, 0x{mask:X}, {mode}, "
-              f"{f'st_echo_{k}' if text is not None else '0'}, "
-              f"{f'st_echo_pt_{k}' if pt_texts[k] is not None else '0'} }}, /* {n} {i} */"
-              for k, (n, i, q, mask, mode, text, _) in enumerate(echoes)]
-    lines += ["    { 0, 0, 0, 0, 0, 0, 0 },", "};", f"const int def_story_echo_count = {len(echoes)};", ""]
+    for k, (n, i, q, mask, mode, texts, _) in enumerate(echoes):
+        cells_ = ", ".join(f"st_echo_{k}_{c}" if texts[c] is not None else "0" for c in STORY_LANGS)
+        lines.append(f"    {{ 0x{jpn_id(n):X}, {i}, {q}, 0x{mask:X}, {mode}, {{ {cells_} }} }}, /* {n} {i} */")
+    lines += ["    { 0, 0, 0, 0, 0, { 0 } },", "};", f"const int def_story_echo_count = {len(echoes)};", ""]
     return "\n".join(lines)
 
 
@@ -708,7 +708,7 @@ def main():
     pt_rows = lang_rows["pt"]
     text = render(en_rows, lang_rows, tables, inv)
     text_pt = render_pt(en_rows, lang_rows, tables, inv)
-    text_story = render_story(tables, inv, en_rows, pt_rows)
+    text_story = render_story(tables, inv, en_rows, lang_rows)
     if a.check:
         ok = OUT.exists() and OUT.read_text(encoding="utf-8") == text
         ok_pt = OUT_PT.exists() and OUT_PT.read_text(encoding="utf-8") == text_pt

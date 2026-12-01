@@ -69,7 +69,7 @@ static int log_on(void) {
 static void persona_battle_begin(void);
 static const DefPersona *persona_at(int slot);
 
-/* Blast Gauge phase 1: the Digimon (bits by id) that took their Blast form this battle (def_blast_started), whose price
+/* Blast Gauge: the Digimon (bits by id) that took their Blast form this battle (def_blast_started), whose price
  * the battle's end takes (def_blast_price). Emptied when a battle begins. */
 static unsigned char blast_cursed;
 /* A party member was knocked out this battle: a critical moment, when a full gauge tempts (def_blast_tempt). */
@@ -88,7 +88,7 @@ static unsigned char plug_last_stand_notice; /* 1 until the next battle menu sho
 static signed char plug_last_stand_slot = -1; /* the slot it revived, until its Blast (-1: none); wfightmn sets the form
                                                 * before def_blast_form, so the Rookie is the member's base_digimon then */
 
-/* The Blast opens at the Ogremon (owner, 2026-11-18, so nobody sets it off by accident before the tutorial): in the tutorial
+/* The Blast opens at the Ogremon (so nobody sets it off by accident before the tutorial): in the tutorial
  * hunt's battle, and for good once that hunt is won. */
 static int blast_unlocked(void) {
     return def_super_tutorial_battle() || def_super_done() > DEF_SUPER_TUTORIAL;
@@ -120,7 +120,7 @@ void def_log_begin(void) {
     def_dri_battle_begin(); /* whether this battle is the DRI simulation just set up */
     def_flee_ask_reset();   /* the escape's question: a new battle's heap */
     def_battle_prompt_reset();
-    def_purify_battle_begin(); /* Blast phase 2: whether it is a purification's wave */
+    def_purify_battle_begin(); /* whether this battle is a purification's wave */
     def_time_battle_begin();   /* the Time Room: whether it is a trial */
     def_story_battle_begin();  /* the Oikawa's arc: whether it is his */
     def_finale_battle_begin(); /* Extended Final Act: Dark Galacticmon / Super Chosen Evolution */
@@ -220,7 +220,7 @@ static int target_class(int e, const short *resists, int species) {
         return 3;
     }
     /* Dark is the enemy table's mark (dark_mark), not its resistance; a persona's own map writes its Dark weakness
-     * into resists[6] (def_persona_resists), so that is read instead (a WEAK(DARK) row used to never stagger). */
+     * into resists[6] (def_persona_resists), so that is read instead. */
     return (def_weakness_mask(resists, persona_map_of(species) != NULL ? resists[6] <= DEF_WEAK_MAX : dark_mark(species)) >>
             e) & 1
                ? 1
@@ -650,7 +650,7 @@ void def_log_end(int result) {
     def_super_battle_end(result, fightstg_battle.state.members[1][0].hp);
     def_dri_battle_end(result);  /* a DRI simulation's stages felled and their rewards */
     def_persona_battle_end();      /* won, lost or fled: the same encounter again starts from phase A */
-    def_purify_battle_end(result); /* Blast phase 2: the dark forms felled, the next wave or the TP back */
+    def_purify_battle_end(result); /* the purification: the dark forms felled, the next wave or the TP back */
     def_time_battle_end(result);   /* the Time Room: a trial won or lost */
     def_story_battle_end(result);  /* the Oikawa's arc */
     if (!log_on()) {
@@ -732,8 +732,8 @@ void *def_text_override(void *data, s32 i) {
         if (def_story_text(match_file, i) != NULL) {
             return (void *)def_story_text(match_file, i); /* a line a story hook changes while it holds the story */
         }
-        if ((records_language == 1 || records_language == 2) && def_story_line(match_file, i) != NULL) {
-            return (void *)def_story_line(match_file, i); /* the story rewrite (in Portuguese: pt_story.txt, the English for an entry not translated yet) */
+        if (def_story_line(match_file, i) != NULL) {
+            return (void *)def_story_line(match_file, i); /* the story rewrite in the language shown (the English for an entry not translated yet) */
         }
         if (match_file == 0x63 && i == 76 && def_blast_chosen_mode()) {
             extern unsigned char def_str_PlugRevive[];
@@ -780,13 +780,14 @@ void *def_text_override(void *data, s32 i) {
 extern const unsigned char def_str_Fire[], def_str_Water[], def_str_Ice[], def_str_Wind[], def_str_Thunder[],
     def_str_Machine[], def_str_Dark[], def_str_Weak[], def_str_Resist[], def_str_Neutral[];
 
-/* Turn order by Speed, asymmetric: a faster party counts only the square root of its lead (4x the enemy's Speed to
- * act twice every time, where the disc needs 2x), so the party's extra actions come from One More and Baton Pass; a
- * faster enemy keeps the disc's rule, its answer to having no One More. Both delays of a pair read the same speeds,
- * so def_turn_queue stays right. side is the acting one's (0 the party, 0x10 the enemy). */
+/* Turn order by Speed, asymmetric: a faster party's lead gives it no earlier turns (its Speed counts as the enemy's,
+ * so the turns alternate); its lead is a draw instead, made as each of its turns is spent (def_party_turn_delay).
+ * The party's sure extra actions are One More's and Baton Pass's (owner, 2026-11-30: Speed is already accuracy, and
+ * acting twice on a timer made the opening turn a free double). A faster enemy keeps the disc's rule, its answer to
+ * having no One More. Both delays of a pair read the same speeds, so def_turn_queue stays right. side is the acting
+ * one's (0 the party, 0x10 the enemy). */
 void def_turn_speeds(int side, int *own, int *other) {
     int *party = side == 0 ? own : other, *enemy = side == 0 ? other : own;
-    int product, root = 999, i;
     const DefPersona *p = persona_at(fightstg_battle.state.current[1] % 3);
 
     if (p != NULL && p->speed_x != 0 && *party > 0) { /* SPEED_X: its Speed is the party's times n */
@@ -795,11 +796,49 @@ void def_turn_speeds(int side, int *own, int *other) {
     if (!def_on() || *party <= *enemy || *enemy <= 0) {
         return;
     }
-    product = *party * *enemy;
-    for (i = 0; i < 10; i++) {
-        root = (root + product / root) / 2;
+    *party = *enemy;
+}
+
+/* The delay of the party's next turn as its command is spent: `delay` (get_delay(0, 0), just asked), or 0 when a
+ * faster party wins its Speed draw, (sqrt(party / enemy) - 1) / 2, at most DEF_SPEED_EXTRA_MAX_PM per mille: 300
+ * against 197 is 12%, against 240 6%, 4x the enemy's Speed 50% before the cap. The speeds are the ones get_delay
+ * read, SPEED_X included. */
+s32 def_party_turn_delay(s32 delay) {
+    int party, enemy, chance;
+    long long q, root, prev;
+    const DefPersona *p;
+
+    if (!def_on()) {
+        return delay;
     }
-    *party = root; /* the geometric mean: the lead p/e becomes sqrt(p/e) */
+    party = fightstg_rules.get_stats(0, 1, fightstg_battle.state.current[0])->stats[4];
+    enemy = fightstg_rules.get_stats(0x10, 0, fightstg_battle.state.current[1])->stats[4];
+    p = persona_at(fightstg_battle.state.current[1] % 3);
+    if (p != NULL && p->speed_x != 0 && party > 0) {
+        enemy = party * p->speed_x;
+    }
+    if (party <= enemy || enemy <= 0) {
+        return delay;
+    }
+    q = (long long)party * 1000000 / enemy; /* (party / enemy) x 1000^2: its root is the lead in per mille */
+    root = q;
+    do { /* Newton from above: falls to floor(sqrt(q)) */
+        prev = root;
+        root = (root + q / root) / 2;
+    } while (root < prev);
+    chance = (int)(prev - 1000) / 2;
+    if (chance > DEF_SPEED_EXTRA_MAX_PM) {
+        chance = DEF_SPEED_EXTRA_MAX_PM;
+    }
+    /* pad_random draws 12 bits (0..4095): scaled to per mille, not taken modulo 1000, which favoured the low values
+     * (26.8% at the 25% cap) */
+    if ((int)((pad_random.next() & 0xFFF) * 1000 / 4096) >= chance) {
+        return delay;
+    }
+    if (log_on()) {
+        LOG("speed extra action (party %d enemy %d chance %d/1000)", party, enemy, chance);
+    }
+    return 0;
 }
 
 /* The next turns, for the INFO panel's queue: with the command menu open, E the time left to the enemy's turn, Pe
@@ -926,7 +965,7 @@ int def_tech_element(int tech) {
     return stat >= 2 && stat <= 8 ? stat - 2 : -1;
 }
 
-/* A technique's picture where the game drew its class (red physical, blue magic; owner, 2026-11-22): a physical blow is
+/* A technique's picture where the game drew its class (red physical, blue magic): a physical blow is
  * physical only, so it shows the fist (the Strength picture, glyph 01 25); magic shows its element, or the Spirit
  * picture (01 27: Spirit is the magic attack) when it has none. Healing and support techniques keep the game's own
  * class picture: empty text here, and def_tech_class_sprite says to draw it. */
@@ -1118,6 +1157,7 @@ void def_savestate(struct PortState *s) {
     def_bestiary_savestate(s);
     def_hunt_savestate(s);
     def_rush_savestate(s); /* the floating Rush's panel and the field's heap it points into */
+    def_map_banner_savestate(s);
     def_flee_ask_savestate(s); /* the escape's question and the battle's heap it points into */
     def_battle_prompt_savestate(s);
     PORT_STATE_VAR(s, hit_class);
@@ -1135,7 +1175,7 @@ void def_savestate(struct PortState *s) {
     PORT_STATE_VAR(s, boost_logged);
     PORT_STATE_VAR(s, plug_last_stand_used);
     def_dri_savestate(s); /* a battle loaded mid-DRI-simulation is still one */
-    def_purify_savestate(s); /* Blast phase 2: and mid-purification */
+    def_purify_savestate(s); /* and mid-purification */
     def_finale_savestate(s); /* Extended Final Act & Post-Credits Farewell */
     def_superhunt_screen_savestate(s); /* the Sepikmon's board and the hunts' reward panel */
     def_respec_savestate(s); /* the pig's stat swap */
@@ -1145,6 +1185,7 @@ void def_savestate(struct PortState *s) {
     def_skin_savestate(s);
     port_girls_savestate(s); /* what the hero's files in memory were painted for (Kaili, the skin) */
     def_guide_savestate(s); /* the Guide's screen and notice, with the field's heap they point into */
+    def_gym_savestate(s);   /* the gym's question and guide, the same way */
     def_bm_savestate(s);    /* the Black Market's screen, the same way */
     def_recipe_savestate(s); /* the open shop, whose regions' recipes it shows */
     dw3_velvet_savestate(s); /* the Velvet Room: the map is the room, and its shopkeeper's turn */
@@ -1196,7 +1237,7 @@ void def_party_turn_begins(void) {
     }
 }
 
-/* ---- Blast Gauge, phase 1: the acting Digimon's gauge (records_state.gauges, by Digimon, as the game keeps it). */
+/* ---- Blast Gauge: the acting Digimon's gauge (records_state.gauges, by Digimon, as the game keeps it). */
 static FightstgMember *blast_member(void) {
     return &fightstg_battle.state.members[0][fightstg_battle.state.current[0]];
 }
@@ -1223,7 +1264,7 @@ static void blast_add(int amount, const char *why) {
     }
 }
 
-/* ---- The dark forms in sequence, their record, and the Chosen Evolution (owner's redesign, 2026-11-17). */
+/* ---- The dark forms in sequence, their record, and the Chosen Evolution. */
 
 
 int def_blast_chosen_mode(void) {
@@ -1271,7 +1312,7 @@ int def_blast_form(int partner, int band) {
         k = atoi(force) % DEF_BLAST_STEPS;
     } else if (plug_last_stand_slot >= 0 && plug_last_stand_slot == fightstg_battle.state.current[0] &&
                fightstg_battle.state.members[0][plug_last_stand_slot].base_digimon == records_digimon[partner].id) {
-        /* The last stand (owner, 2026-11-21): the Rookie the DV Plug got back up with 1 HP and 1 MP so it can Blast takes
+        /* The last stand: the Rookie the DV Plug got back up with 1 HP and 1 MP so it can Blast takes
          * the strongest dark form its level reaches, not the sequence's next (which can be the Champion's); the
          * sequence is left where it was, so the Gennai quest's forms still come in turn. */
         k = def_blast_top_step(level);
@@ -1371,7 +1412,7 @@ int def_blast_boost_pct(void) {
 }
 
 /* fightstg_rules_get_stats, the party's side: a member in its Blast or Chosen form fights with the boost on its five
- * stats. Only the Chosen goes past 999 (the owner: it is the one power that breaks the cap; the last bosses are scaled
+ * stats. Only the Chosen goes past 999 (it is the one power that breaks the cap; the last bosses are scaled
  * for it), up to 9999 to keep the damage formulas in range; the Blast's boost stops at the game's 999 (a stat already
  * past it keeps its value). */
 void def_blast_boost_stats(int member, FightstgStats *out) {
@@ -1384,7 +1425,7 @@ void def_blast_boost_stats(int member, FightstgStats *out) {
     if (!def_on() || boost_off || !m->blasted || def_purify_fighting()) {
         return;
     }
-    /* The blessed Blast (the tutorial's, or the game's first): every stat at the 999 cap (owner, 2026-11-20: a +50% was
+    /* The blessed Blast (the tutorial's, or the game's first): every stat at the 999 cap (a +50% was
      * too weak, and a tutorial must not be lost). */
     if (!def_blast_chosen_mode() && (blessed_now || def_super_tutorial_battle())) {
         for (i = 0; i < 5; i++) {
@@ -1535,7 +1576,7 @@ void def_blast_price(void) {
 
 extern void fightstg_events_add_gauge_full(void);
 
-/* After the quest the DV Plug revives each fallen partner in its Rookie form with 1 HP and 1 MP (the owner: one who
+/* After the quest the DV Plug revives each fallen partner in its Rookie form with 1 HP and 1 MP (one who
  * fell after spending the Chosen stays a weak Rookie; one who still has it can take it and be healed). The item runs
  * the game's revive path (item 0x46, fightstg_8008D3B4.c), which calls this per fallen slot and writes the HP returned.
  * A fallen member keeps the form it fell in, so the Rookie is set here, with the Blast flag off. */
@@ -1654,7 +1695,7 @@ int def_blast_ready(void) {
            (blast_blessed() || gamestate_data.funcs.get_record(id)->stats.values[1] >= DEF_BLAST_PLUG_TP);
 }
 
-/* The temptation (owner's brief: "the temptation to use it at critical moments"): the gauge is full and the moment is
+/* The temptation (to tempt the player at critical moments): the gauge is full and the moment is
  * critical, a partner fell this battle or the acting Digimon is at DEF_BLAST_TEMPT_HP_PCT of its HP or less. The battle
  * menu then pulses the Blast button and says so; nothing is forced. None after the quest: the curse is gone. */
 int def_blast_tempt(void) {
@@ -1761,7 +1802,7 @@ void def_action_resolved(u8 side, s32 id, s32 value) {
         blast_add(def_blast_gain(weak, was, overfinish_hit, chain.cur_extra), "hit");
     }
     def_chain_player_hit(&chain, target, value > 0, weak ? hit_elem : -1, weak);
-    if (value > 0 && hit_id == id && (hit_class == 1 || hit_class == 3)) { /* a weakness or a resistance found out */
+    if (value > 0 && hit_id == id && hit_class != 0) { /* a weakness, a resistance or a neutral found out: the panel stops saying ??? */
         if (def_persona_hides_species(persona_at(target % 3))) { /* an encounter's own map: learnt for it alone */
             def_persona_learn(target % 3, def_family_bits(hit_elem));
         } else {
@@ -1849,7 +1890,7 @@ const unsigned char *def_baton_label(void) {
     return def_str_BatonPass;
 }
 
-/* The player chose Tag (party command 5). Owner's rule (2026-11-12): only Baton Pass, offered only while the enemy is
+/* The player chose Tag (party command 5). Only Baton Pass, offered only while the enemy is
  * open (and once a window), keeps the turn; a plain Switch spends it, unless Relay made the next swap free. */
 void def_swap_chosen(void) {
     if (!def_on()) {
@@ -1963,8 +2004,8 @@ int def_tech_effect(u8 side, int tech, int *msg) {
         *msg = 1;
         return 1;
     }
-    /* Resist Down / Mega Break, and in an enemy's hands all four (owner's choice: Libra and Relay mean nothing to an
-     * enemy): the target's resists of the user's best families go down, both elements of a pair (owner, 2026-11-13: a
+    /* Resist Down / Mega Break, and in an enemy's hands all four (Libra and Relay mean nothing to an
+     * enemy): the target's resists of the user's best families go down, both elements of a pair (a
      * pair is one affinity). The best is the user's highest affinity as the multiplier counts it (def_affinity_fine: a pair's
      * squares), ties by the family order. On the player they are its affinities. */
     me = fightstg_rules.get_stats(side, 1, fightstg_battle.state.current[enemy]);
@@ -2006,15 +2047,14 @@ const unsigned char *def_message(int i) {
 
 /* The records the techniques and Digimon forms change (written with the MP rows, every time: the reset restores the table). */
 /* The player's elemental physical techniques that patch_techniques makes magic, with their magic power. 88 (WarGreymon's
- * special, Fire) and 103 (Beelzemon's, Dark) had no element as physical blows: patch_techniques gives them one
- * (owner, 2026-11-24). Their power keeps the place the physical blow had among the player's signatures of about the
+ * special, Fire) and 103 (Beelzemon's, Dark) had no element as physical blows: patch_techniques gives them one. Their power keeps the place the physical blow had among the player's signatures of about the
  * same MP, moved to the same place among the player's magic of that MP (medians, +-20 MP; at equal stats the physical
  * and magic formulas both give 1x the power): WarGreymon's 480 is 1.2x the physical median of 400 at 140 MP, and the magic
  * median there is 490, so 590; Beelzemon's 300 is 0.67x the median 450 at 250 MP, and the magic median there is 750,
  * so 500 by the ranking. His blow strikes 3 times (hit_count 3, kind 9, kept), which the ranking above did not count: the
- * method gives 350 a hit. The owner chose 400 a hit, 1200 in all, a little over the 3-hit magic 171 and Inferno (350 a hit)
+ * method gives 350 a hit. 400 a hit, 1200 in all, a little over the 3-hit magic 171 and Inferno (350 a hit)
  * so it stays the strongest magic of the player, and took Dark away from Galacticmon's second phase (466) to keep the
- * last bosses from falling to it (owner, 2026-11-24). */
+ * last bosses from falling to it. */
 static const struct {
     short tech, power;
 } to_magic[] = {
@@ -2031,7 +2071,7 @@ static const struct {
  * damage; so does Hookmon's Captain Cannon (62, kind 11): the critical chance it has is a physical blow's (a magic's
  * critical roll does not read it). Their power (to_magic) is each blow's power x hits ranked among the player's signatures of about the same MP,
  * carried to the same rank among the player's magic of that MP, the ratio kept within 0.7..1.4 and the power per hit
- * within the strongest single hit of the player's magic (800) (owner, 2026-11-24, from the list he researched). */
+ * within the strongest single hit of the player's magic (800) (from the list he researched). */
 static const struct {
     short tech;
     unsigned char stat, power;
@@ -2106,7 +2146,7 @@ static void patch_techniques(void) {
     records_techniques[195 - 1].hit_sound = 49;
     records_techniques[195 - 1].anim_script = 16;
 
-    /* Only magic carries an element (owner, 2026-11-22): the player's elemental physical techniques become magic, so a
+    /* Only magic carries an element: the player's elemental physical techniques become magic, so a
      * physical blow is purely physical and WEAK!/One More come from magic alone. The power is recalibrated to the magic
      * table (the median power per MP of the player's elemental magic, by MP band: x5 up to 60 MP, x5.5 up to 100, x3.15
      * past it), since the magic formula is clamped to 0.5x..2x of the power while the physical one scales with
@@ -2580,8 +2620,8 @@ int def_train_no_stat_loss(void) {
     return def_on() && def_train_no_stat_loss_on();
 }
 
-/* ---- Overlevel Rush: a random battle against enemies DEF_OVERLEVEL_GAP levels or more under the party's best is
- * offered as a skip (the field asks; fieldstg_rush_update). Taken, the battle is not loaded: the field leaves for the
+/* ---- Overlevel Rush: a random battle against enemies DEF_OVERLEVEL_GAP levels or more under the party's best
+ * (DEF_OVERLEVEL_GAP_SUPER with the Demon Bell) is offered as a skip (the field asks; fieldstg_rush_update). Taken, the battle is not loaded: the field leaves for the
  * battle's report (STFGTREP, map 0x1400) with the results a win by the first member would have left, so experience,
  * Bits and the drop come from the game's own routine. With DEF_RUSH_FLOAT the field stays instead and
  * the report's routines give them there, shown in a panel over the player (definitive_rush_panel.c, def_rush_float).
@@ -2616,7 +2656,7 @@ int def_rush_offer(void) {
             worst = records_state.enemies[i].level;
         }
     }
-    if (rush_test() == 0 && best - worst < DEF_OVERLEVEL_GAP) {
+    if (rush_test() == 0 && best - worst < (def_super_on() ? DEF_OVERLEVEL_GAP_SUPER : DEF_OVERLEVEL_GAP)) {
         return 0;
     }
     if (log_on() || rush_test()) {
@@ -2670,6 +2710,7 @@ void def_rush_results(void) {
 
     for (i = 2; i >= 0; i--) {
         id = gamestate_data.funcs.get_party_member(i);
+        port_party_xp_knocked_out(i, 0);
         if (id >= 0 && gamestate_data.digimon[id].record.stats.values[2] > 0) {
             lead = i;
         }
@@ -2771,7 +2812,7 @@ void def_enemy_status_turn(void) {
     }
 }
 
-/* ---- Waves (Option A, owner 2026-11-21): when the battle's last enemy member falls, a mode with more to come (the DRI's
+/* ---- Waves: when the battle's last enemy member falls, a mode with more to come (the DRI's
  * Mega) sets a fallen enemy slot up again as the next one, and wfightmn_knockout brings it in with the DRI's entrance (its
  * model is loaded then, as for any stage). The slot's port state goes with the one that fell there: a wave starts clean. */
 int def_enemy_next_wave(void) {

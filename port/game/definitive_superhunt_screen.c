@@ -1,15 +1,15 @@
 /* The Super Rare hunts, the game's side (the rules are definitive_superhunt.c).
  *
  * The Sepikmon of the Velvet Room (definitive_velvet.c) says his line and his board opens: every hunt with its level,
- * its state and its target's name (locked ones too: the owner wants the levels shown from the start, "whoever wants to
+ * its state and its target's name (locked ones too: the levels are shown from the start, "whoever wants to
  * try, tries"), and for the one under the cursor where it roams, the HP it has left or the crystals held and their
  * price. The confirm button starts an open or finished hunt (one at a time) or, pressed twice, cancels the active one
  * (its target heals); the square sells one of the chosen hunt's crystals for its price. The first time the board opens
  * it gives the tutorial hunt (Ogremon in Central Park) at once. R1 turns the board to the hero's skins (definitive_skins.c:
- * each hunt won unlocks one, so the hunts' master hands them out; the owner's of 2026-11-17, no NPC of their own): the
+ * each hunt won unlocks one, so the hunts' master hands them out; no NPC of their own): the
  * confirm button wears an unlocked one, a locked one names the hunt that opens it; L1 turns back.
  *
- * The story sends the player to him (definitive_story.c, owner's of 2026-11-17): in Seiryu City the Leader is gone
+ * The story sends the player to him (definitive_story.c): in Seiryu City the Leader is gone
  * and the Guide asks for the Sepikmon, whose tutorial is the hunt that finds him. Meeting him earlier through any inn's
  * door counts the same.
  *
@@ -94,9 +94,13 @@ extern void *fieldstg_dialog_create_talk(FieldstgActor *actor, s32 message);
 #define SH_CMP_LAYER 0x1004 /* the Rush's layer, over the field's sprites */
 #define SH_CMP_X 8
 #define SH_CMP_Y 8
+#define SH_CMP_AREA_Y 48 /* under the area name's panel */
 #define SH_CMP_W 92
 #define SH_CMP_H 30
 #define SH_CMP_SIZE 160     /* 8.8 of the callouts' 16-pixel letters: 10 pixels */
+/* The layer's back entry (0x1004 has two on the field, entry 0 drawn last): the talk bubbles, the area's banner and the
+ * Rush panel queue on entry 0, so the compass sits under them instead of over their text (issue #31). */
+#define SH_CMP_DEPTH 1
 
 enum { SH_BOARD = 1, SH_DEBRIEF };
 
@@ -316,12 +320,12 @@ static const char *hunter_hint_text(int hunt) {
             continue;
         }
         if (p->phases > 1 && p->turns == 0) {
-            return def_pick("Adapts its affinity whenever staggered.",
-                            "Muda de afinidade ao levar stagger.",
-                            "Change d'affinite apres un stagger.",
-                            "Wechselt Affinitaet bei Taumeln.",
-                            "Cambia affinita dopo uno stagger.",
-                            "Cambia de afinidad al aturdirlo.");
+            return def_pick("Adapts its affinity on every WEAK! hit.",
+                            "Muda de afinidade a cada WEAK!.",
+                            "Change d'affinite a chaque WEAK!.",
+                            "Wechselt Affinitaet bei jedem WEAK!.",
+                            "Cambia affinita a ogni WEAK!.",
+                            "Cambia de afinidad en cada WEAK!.");
         }
         if (p->phases > 1 && def_persona_shifts_map(p)) {
             return def_pick("Shifts its affinities every few turns.",
@@ -1048,7 +1052,7 @@ void def_superhunt_board_offer(void) {
 static void cmp_quad(GfxLayer *layer, s32 x, s32 y, s32 w, s32 h, s32 abr, u8 r, u8 g, u8 b) {
     POLY_F4 *poly = gfx_module.funcs.get_packet();
     DR_TPAGE *tpage = (DR_TPAGE *)(poly + 1);
-    u32 *ot = layer->get_ot_entry(layer, 0);
+    u32 *ot = layer->get_ot_entry(layer, SH_CMP_DEPTH);
 
     setPolyF4(poly);
     setSemiTrans(poly, abr >= 0);
@@ -1060,7 +1064,7 @@ static void cmp_quad(GfxLayer *layer, s32 x, s32 y, s32 w, s32 h, s32 abr, u8 r,
     gfx_module.funcs.set_packet(tpage + 1);
 }
 
-static void compass_draw(void) {
+void def_superhunt_compass(void) {
     /* the reading's word and its colour, cold blue to burning red; the segments lit up to the reading */
     static const char *const en[DEF_TEMP_COUNT] = { "", "COLD", "COOL", "WARM", "HOT", "BURNING!" };
     static const char *const pt[DEF_TEMP_COUNT] = { "", "FRIO", "MORNO", "QUENTE", "MUITO QUENTE", "FERVENDO!" };
@@ -1077,9 +1081,9 @@ static void compass_draw(void) {
     GfxLayer *layer;
     const char *word;
     char prox_text[16];
-    int map, t, p, i, w, lit;
+    int map, t, p, i, w, lit, x0, y0;
 
-    if (def_super_active() < 0 || fieldstg_stage.menu_open || fieldstg_stage.title_shown || dw3_velvet_in_room()) {
+    if (!def_on() || def_super_active() < 0 || fieldstg_stage.menu_open || fieldstg_stage.title_shown || dw3_velvet_in_room()) {
         return;
     }
     player = (FieldstgActor *)heap_objects.find(5, -1, 0);
@@ -1093,30 +1097,36 @@ static void compass_draw(void) {
     }
     layer = gfx_module.funcs.get_layer(SH_CMP_LAYER);
     word = words[def_lang() < 6 ? def_lang() : 0][t];
-    w = def_poly_text_width(SH_CMP_SIZE, word) + 12;
+    /* On the target's map the exact proximity (0..100%) takes the temperature panel's place: it says the same thing
+     * with more precision, and two big panels on the field were one too many. */
+    p = def_super_proximity(map, player->pixel_pos.x, player->pixel_pos.y);
+    w = p >= 0 ? SH_CMP_W : def_poly_text_width(SH_CMP_SIZE, word) + 12;
     if (w < SH_CMP_W) {
         w = SH_CMP_W;
     }
-    /* what is queued first is drawn last: the word, the segments, then the panel under them */
-    def_poly_text(layer, 0, SH_CMP_X + 6, SH_CMP_Y + 4, SH_CMP_SIZE, word, rgb[t]);
-    def_poly_text(layer, 0, SH_CMP_X + 7, SH_CMP_Y + 5, SH_CMP_SIZE, word, edge);
-    for (i = 1; i < DEF_TEMP_COUNT; i++) {
-        s32 x = SH_CMP_X + 6 + (i - 1) * 16;
+    /* the top-left, where the compass always was, but under the panel in which the game announces the area's name (it
+     * is about 43 pixels tall from y 5: the compass used to be drawn over it). The top-centre is the objective's
+     * banner and the top-right the field's bubble buffer, so the left it stays. */
+    x0 = SH_CMP_X;
+    y0 = SH_CMP_AREA_Y;
+    if (p < 0) {
+        /* what is queued first is drawn last: the word, the segments, then the panel under them */
+        def_poly_text(layer, SH_CMP_DEPTH, x0 + 6, y0 + 4, SH_CMP_SIZE, word, rgb[t]);
+        def_poly_text(layer, SH_CMP_DEPTH, x0 + 7, y0 + 5, SH_CMP_SIZE, word, edge);
+        for (i = 1; i < DEF_TEMP_COUNT; i++) {
+            s32 x = x0 + 6 + (i - 1) * 16;
 
-        if (i <= t) {
-            cmp_quad(layer, x, SH_CMP_Y + 19, 14, 6, -1, rgb[i][0], rgb[i][1], rgb[i][2]);
-        } else {
-            cmp_quad(layer, x, SH_CMP_Y + 19, 14, 6, -1, 30, 34, 60);
+            if (i <= t) {
+                cmp_quad(layer, x, y0 + 19, 14, 6, -1, rgb[i][0], rgb[i][1], rgb[i][2]);
+            } else {
+                cmp_quad(layer, x, y0 + 19, 14, 6, -1, 30, 34, 60);
+            }
         }
-    }
-    cmp_quad(layer, SH_CMP_X, SH_CMP_Y, w, 1, 1, 214, 160, 80);
-    cmp_quad(layer, SH_CMP_X, SH_CMP_Y + SH_CMP_H - 1, w, 1, 1, 214, 160, 80);
-    cmp_quad(layer, SH_CMP_X, SH_CMP_Y, w, SH_CMP_H, 2, 60, 40, 20);
-
-    /* Second high-precision thermometer on the target's map: shows exact proximity 0..100% to the spawn point. */
-    p = def_super_proximity(map, player->pixel_pos.x, player->pixel_pos.y);
-    if (p >= 0) {
-        s32 y2 = SH_CMP_Y + SH_CMP_H + 2;
+        cmp_quad(layer, x0, y0, w, 1, 1, 214, 160, 80);
+        cmp_quad(layer, x0, y0 + SH_CMP_H - 1, w, 1, 1, 214, 160, 80);
+        cmp_quad(layer, x0, y0, w, SH_CMP_H, 2, 60, 40, 20);
+    } else {
+        s32 y2 = y0;
         s32 h2 = 30;
         s32 bar_w = p * 79 / 100;
         const char *pfx = def_pick("POS ", "ALVO ", "CIBLE ", "ZIEL ", "META ", "META ");
@@ -1142,10 +1152,10 @@ static void compass_draw(void) {
         if (p == 0) {
             lit = 0;
         }
-        def_poly_text(layer, 0, SH_CMP_X + 6, y2 + 4, SH_CMP_SIZE, prox_text, rgb[c]);
-        def_poly_text(layer, 0, SH_CMP_X + 7, y2 + 5, SH_CMP_SIZE, prox_text, edge);
+        def_poly_text(layer, SH_CMP_DEPTH, x0 + 6, y2 + 4, SH_CMP_SIZE, prox_text, rgb[c]);
+        def_poly_text(layer, SH_CMP_DEPTH, x0 + 7, y2 + 5, SH_CMP_SIZE, prox_text, edge);
         for (i = 0; i < 10; i++) {
-            s32 x = SH_CMP_X + 6 + i * 8;
+            s32 x = x0 + 6 + i * 8;
             int sc = i >= 8 ? 5 : i >= 6 ? 4 : i >= 4 ? 3 : i >= 2 ? 2 : 1;
 
             if (i < lit) {
@@ -1155,12 +1165,12 @@ static void compass_draw(void) {
             }
         }
         if (bar_w > 0) {
-            cmp_quad(layer, SH_CMP_X + 6, y2 + 25, bar_w, 2, -1, rgb[c][0], rgb[c][1], rgb[c][2]);
+            cmp_quad(layer, x0 + 6, y2 + 25, bar_w, 2, -1, rgb[c][0], rgb[c][1], rgb[c][2]);
         }
-        cmp_quad(layer, SH_CMP_X + 6, y2 + 25, 79, 2, -1, 30, 34, 60);
-        cmp_quad(layer, SH_CMP_X, y2, w, 1, 1, 214, 160, 80);
-        cmp_quad(layer, SH_CMP_X, y2 + h2 - 1, w, 1, 1, 214, 160, 80);
-        cmp_quad(layer, SH_CMP_X, y2, w, h2, 2, 60, 40, 20);
+        cmp_quad(layer, x0 + 6, y2 + 25, 79, 2, -1, 30, 34, 60);
+        cmp_quad(layer, x0, y2, w, 1, 1, 214, 160, 80);
+        cmp_quad(layer, x0, y2 + h2 - 1, w, 1, 1, 214, 160, 80);
+        cmp_quad(layer, x0, y2, w, h2, 2, 60, 40, 20);
     }
 }
 
@@ -1213,8 +1223,7 @@ int def_superhunt_frame(void) {
                 return 1;
             }
         } else {
-            compass_draw();
-            return 0;
+            return 0; /* the compass is drawn by fieldstg_manager_update once no screen owns the field */
         }
     }
     fieldstg_stage.event_running = 1;

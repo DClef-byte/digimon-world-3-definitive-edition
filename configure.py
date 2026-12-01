@@ -57,7 +57,7 @@ TARGETS = [
                 "STITSHOP", "STPLNMET", "STSTATUS")),
 ]
 
-# ---- Tier-2 overlays (docs/DISC_LAYOUT.md "Overlays", DECISIONS "Overlays link against the EXE and their parent") ----
+# ---- Tier-2 overlays (docs/DISC_LAYOUT.md "Overlays") ----
 # A tier-2 overlay is loaded at TIER2_BASE (overlay_load_file) while its parent, the tier-1 overlay that
 # loads it, stays resident below TIER2_BASE; it calls and reads the parent as well as the EXE. So it links
 # against the EXE's symbols (EXE_SYMS) and the parent's: the linker gets the parent ELF's global symbols in
@@ -103,8 +103,8 @@ TARGETS += [Target(n.lower(), f"config/{n.lower()}.yaml", f"build/{n}.PRO", f"co
 # A file listed in WSTAG_C (one name per line) is a C unit: its .rodata (if any) and .text are the C file
 # src/wstag/wstag###.c (one src directory for all of them; splat writes the INCLUDE_ASM stub the first time).
 # Its .data stays generated asm unless the line says `data` (WSTAG### data): then the .data is the C file's too
-# (tools/wstag_data.py writes it; the file is DATA_IN_C). Every other file is asm units only. tools/wstag_groups.py groups the files by
-# code shape. unit_diff: `tools/unit_diff.py wstag### -t wstag` (expected objects go to build/expected/<src dir>/).
+# (the file is DATA_IN_C). Every other file is asm units only.
+# unit_diff: `tools/unit_diff.py wstag### -t wstag` (expected objects go to build/expected/<src dir>/).
 # A file's own names and sizes, if any, are in WSTAG_SYMBOLS (the files share addresses, so one each).
 # A `split=R:T:D` flag makes the file one more C unit src/wstag/wstag###_<.text vram>.c from those offsets
 # (wstag_c_splits; WSTAG924, whose jump tables start 4 mod 8 after the setup's CVECTOR).
@@ -258,10 +258,10 @@ def write_wstag_configs():
         write_if_changed(out / f"{name}.PRO.sha1", f"{sha1[name]}  {name}.PRO\n")
 
 # Compiler per C file; anything not listed uses DEFAULT_CC (tools/cc_psx.sh picks the matching
-# ASPSX version for maspsx). GCC 2.8.1 is confirmed by tools/compiler_id.py (docs/TOOLCHAIN.md).
+# ASPSX version for maspsx). GCC 2.8.1: docs/TOOLCHAIN.md.
 DEFAULT_CC = "2.8.1"
 CC_OVERRIDES: dict[str, str] = {}      # "src/main/foo.c": "2.7.2"
-# -G per target (docs/DECISIONS.md): the EXE's game files are -G8 (all match at -G8, 10 need it, and
+# -G per target: the EXE's game files are -G8 (all match at -G8, 10 need it, and
 # its .data/.bss hold no variable of 8 bytes or less); overlay code is -G0 (it keeps %hi of the EXE's
 # small .sdata variables in registers and puts their lui in delay slots, which -G8 can't produce; an
 # overlay can't have .sdata). Exceptions by C path in G_OVERRIDES.
@@ -275,7 +275,7 @@ def g_for(src: str) -> int:
 
 # C files that define all their own data (every .data/.sdata/.sbss/.bss subsegment of theirs in the
 # YAML is the C object's): compiled without maspsx's --use-comm-section, so their variables without
-# an initializer get storage in the object (DECISIONS "Data in C, split per object"). The other C
+# an initializer get storage in the object. The other C
 # files' tentative definitions stay COMMON and resolve to the data asm.
 DATA_IN_C: set[str] = {
     "src/main/card.c",
@@ -294,7 +294,7 @@ DATA_IN_C: set[str] = {
     "src/main/sound.c",
     "src/main/sprite.c",
     "src/main/tim.c",
-    # Tier-1 overlays (DECISIONS "Data in C, split per object").
+    # Tier-1 overlays.
     "src/cardgame/cardgame_80083E34.c",
     "src/cardgame/cardgame_80085DE8.c",
     "src/cardgame/cardgame_800954F8.c",
@@ -438,7 +438,7 @@ def write_parent_names(parent: str):
 
 def align_small_data(ld_script: Path):
     """psylink starts every game object's .sdata, .sbss and .bss 8-aligned (.data and .text only
-    4-aligned; DECISIONS "Data in C, split per object"). splat's linker script (SUBALIGN(4)) gets
+    4-aligned). splat's linker script (SUBALIGN(4)) gets
     `. = ALIGN(8);` in front of those sections of the EXE's game units, C or asm (an asm subsegment
     already ends with the padding, so it is a no-op there). Psy-Q objects are left alone."""
     text = ld_script.read_text()
@@ -508,7 +508,7 @@ def main():
                 split(t)
         # The stage overlays are small and independent once FIELDSTG's names exist: split them in parallel.
         print(f"splat: {len(WSTAG_TARGETS)} WSTAG configs ({GEN_CONFIG}/wstag*.yaml)")
-        # DW3_JOBS limits it (parallel agents on one machine share its memory; docs/MATCHING.md "Working in parallel").
+        # DW3_JOBS limits it (builds sharing a machine share its memory).
         with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("DW3_JOBS", os.cpu_count()))) as pool:
             list(pool.map(split, WSTAG_TARGETS, [True] * len(WSTAG_TARGETS)))
 

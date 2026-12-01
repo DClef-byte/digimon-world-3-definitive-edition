@@ -128,9 +128,11 @@ Getestete Geräte, Installationsdetails und bekannte Probleme: [`.ci-cd/portmast
    `INTEGER`**, die interne **Auflösung** (standardmäßig 3X), den **GPU**- oder Software-Renderer und die
    Bildschirm-**Filter**. Der Launcher aktualisiert sich selbst, sobald eine neue Version erscheint.
 
-**Du kommst von einer älteren Version?** Dein Spielstand lässt sich öffnen und spielen. Um ihm die neuen MP- und
-TP-Tabellen zu geben, führe einmal `tools/convert_save_mp.py card1.mcd` aus (es legt ein Backup an). Der Launcher bringt seine Einstellungen und den Erweiterungsspielstand neben der
-Karte (`card1.def.json`) selbst auf den neuesten Stand und behält die alte Datei als Backup.
+**Du kommst von einer älteren Version?** Spielstände ab **0.9.1** lassen sich öffnen und spielen: Der Launcher bringt
+seine Einstellungen und den Erweiterungsspielstand neben der Karte (`card1.def.json`) selbst auf den neuesten Stand
+und behält ein Backup. Spielstände **vor 0.9.1** werden nicht migriert (starte einen neuen Spielstand). Originale
+PS1-Spielstände lassen sich ebenfalls öffnen und spielen — führe einmal `tools/convert_save_mp.py card1.mcd` für die
+neuen MP- und TP-Tabellen aus (es legt ein Backup an).
 
 ---
 
@@ -365,8 +367,8 @@ Stimme darin.
   und Hunderte spätere Zeilen ändern sich nach deiner Wahl. Jede Entscheidung bleibt im Gedächtnis — sie prägt Bande, Ruf
   und 10 Bosskämpfe und kann das Abenteuer leichter oder schwerer machen.
 - **Ein neu geschriebenes Drehbuch** (persönlich auf brasilianischem Portugiesisch im Slang und Stil klassischer
-  80er/90er-Anime-Synchros verfasst und kuratiert, direkt ins Englische übersetzt; auf Deutsch läuft die Originalkampagne
-  der Disc): die kindischen Zeilen erwachsen geworden, Reihenfolge und Quests unangetastet, und der Held so geschrieben,
+  80er/90er-Anime-Synchros verfasst und kuratiert, daraus ins Englische, Französische, Deutsche, Italienische und Spanische
+ übersetzt): die kindischen Zeilen erwachsen geworden, Reihenfolge und Quests unangetastet, und der Held so geschrieben,
   dass er zu jedem passt, der gerade spielt.
 - **Eine Gestalt mit Kapuze** versperrt im Bug Maze den Weg, und **ein Raum, in dem die Zeit stillsteht**, wartet vor
   dem Point of no Return, um sicherzugehen, dass du bereit bist.
@@ -396,7 +398,7 @@ stärker zurück. Jedes, das du erledigst, zahlt einen Kristall und schaltet ein
 ## Dein Held, auf deine Art
 
 **Girls Power**: Wähle bei New Game **Kail** oder **Junior** als Helden. Die Rollen tauschen sich in den
-Feld-Sprites, Zwischensequenzen, Feldaktionen und Menüs, wobei jedes Frame, das Kail fehlte, von Hand gezeichnet
+Feld-Sprites, Zwischensequenzen, Feldaktionen und Menüs, wobei jedes Frame, das Kail fehlte, Pixel für Pixel gezeichnet
 wurde, und der Text der Geschichte folgt dem Tausch. Dreizehn **Heldenskins** aus den Super-Rare-Jagden färben Haar
 und Kleidung deines Helden um.
 
@@ -443,15 +445,26 @@ Das Spiel ist von Anfang bis Ende spielbar, und jedes oben beschriebene System i
 Manches wurde erst ein paar Mal durchgespielt, rechne also mit Ecken und Kanten und häufigen Hotfixes. Was bleibt:
 
 - **Durchsicht der Übersetzungen.** Die neu geschriebene Story wurde vollständig auf brasilianischem Portugiesisch
-  verfasst, überarbeitet und persönlich kuratiert (im Stil klassischer 80er/90er-Animes) und direkt ins Englische
-  übersetzt. Französisch, Deutsch, Italienisch und Spanisch decken die eigenen Texte der Definitive Edition ab
-  (maschinengestützt übersetzt, noch nicht von Muttersprachlern im Spiel gelesen: rechne mit holprigen Sätzen und ein
-  paar Beschriftungen, die zu breit für ihr Feld sind); in diesen vier Sprachen läuft die Originalkampagne der Disc.
+  verfasst, überarbeitet und persönlich kuratiert (im Stil klassischer 80er/90er-Animes) und daraus ins Englische,
+  Französische, Deutsche, Italienische und Spanische übersetzt. Die letzten vier wurden noch nicht von Muttersprachlern
+  im Spiel gelesen: rechne mit holprigen Sätzen und ein paar Beschriftungen, die zu breit für ihr Feld sind.
 - **Die allgemeine Spielbalance.** Bisher wurde sie nur rechnerisch ausbalanciert. Ich spiele es parallel durch und
   liefere Hotfixes nach, sobald sie fertig sind, die Chosen Evolution und die geheimen Endgame-Kämpfe eingeschlossen.
+- **Bekannte Abstürze.** Manche Spieler haben Abstürze, die wir noch nicht nachstellen können, meist unter Windows
+  (Code `0xC0000005`). Wenn es dir passiert, stell DEBUG > LOGS auf VOLL (oder LEICHT, um weniger zu senden), spiel, bis
+  es wieder passiert, und dann DEBUG > LOGS SENDEN: Das Log des Spiels und sein Absturzbericht machen eine Korrektur erst
+  möglich. Das Senden reicht; ein Issue mit dem Berichtscode erlaubt uns, dir zu antworten.
 
 Sonst ist nichts geplant: ab jetzt besteht die Arbeit aus Hotfixes. Fehler gehören in den
 [Issue Tracker](https://github.com/al4xdev/digimon-world-3-definitive-edition/issues).
+
+### Update-Rhythmus
+
+- **0.9.3 – 0.9.5** (nach 0.9.2): wöchentliche Updates.
+- **0.9.6 – 0.9.9**: alle zwei Wochen. Bei 0.9.9 wird geprüft, ob weitere Updates nötig sind — bis zu fünf zusätzliche Updates vor 1.0 sind möglich.
+- **Ab 1.0**: monatlich gebündelte Hotfixes und kein fester Zeitplan für neue Features.
+
+**Issue-Triage:** Neue Issues schaue ich mir normalerweise innerhalb von 1 bis 4 Tagen an und versehe sie mit `next-release` (für das nächste Update-Fenster eingeplant) oder `help wanted` (wenn ich es allein nicht lösen kann). Da das Projekt nur einen Maintainer hat, ist es schwierig, auf allen Kanälen zu antworten — orientiere dich am besten direkt an den Issues und ihren Labels.
 
 ## Unter der Haube
 

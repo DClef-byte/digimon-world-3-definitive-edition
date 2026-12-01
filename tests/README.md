@@ -1,7 +1,7 @@
 # Reference tests
 
-Tests that pin down what the original game does, so that the PC port (`port/` in this repository; DECISIONS "Going public: the working repo is public")
-can be checked against it. The direction is DECISIONS "Reference tests: three layers"; the status of
+Tests that pin down what the original game does, so that the PC port (`port/` in this repository)
+can be checked against it. The status of
 each layer is in `docs/STATUS.md`.
 
 ## The three layers
@@ -16,18 +16,18 @@ each layer is in `docs/STATUS.md`.
 
 - **Tests never change the matching build.** `scripts/build.sh --check` must stay byte-identical: tests live in
   `tests/` and `tools/`, never in `src/`, `include/` or `config/`. A test that needs a change in `src/` has found a bug;
-  prove it with a golden and ask before touching the source.
+  prove it with a golden before touching the source.
 - **One entry point:** `scripts/test.sh` runs every layer that is available on this machine (emulator and disc present,
-  host compiler present) and exits non-zero on the first failure. It runs headless with `DW3_JOBS=1`, as cloud sessions do;
+  host compiler present) and exits non-zero on the first failure. It runs headless, by default with `DW3_JOBS=1`;
   with `DW3_JOBS=N` the layer-2 replays and the mods' tests run N at a time (CI: 4). `--layer` picks layers (`1`, `2`, `3`,
-  `port`, `mods`), `--m32` adds the port's -m32 build to the M1 test.
+  `port`, `mods`), `--m32` adds the port's -m32 build to the replay test.
   Before the layers it runs the PC port's host-compile gate (`tools/port_inventory.py probe` and `link`, ~5 s: every unit
   compiles at `-m64` with no pointer/int cast, implicit declaration or incompatible pointer type, and no global is defined
   twice; `--no-probe` skips it). The gate needs only the host gcc and nm (no disc, not even `include/asm_generated/`), so
   CI also runs it in its disc-free part (`.github/workflows/ci.yml`, Ubuntu's GCC 13).
 - **Every golden and expected file is tagged** with the commit of the matching tree that produced it, the emulator build
   (`tools/redux/app/.../version.json`: `bf4c9ceb`, build 359) and the BIOS (name and SHA-1). Bumping the emulator is a
-  decision (DECISIONS "Project-local, pinned toolchain"); OpenBIOS is the default and the retail BIOS a cross-check only, never the
+  decision; OpenBIOS is the default and the retail BIOS a cross-check only, never the
   source of a committed file. A second generation run must reproduce a committed file exactly.
 - **No emulator savestates, memory cards or disc data are committed.** Scripts start from boot; the driver gives each run
   fresh empty memory cards in its output directory. Scratch output goes to a temp dir (or `--out`).
@@ -37,9 +37,9 @@ each layer is in `docs/STATUS.md`.
 `tests/golden/oracle.py gen [families]` runs every case of every family in **one emulator boot** (about 30 s) and writes
 `tests/golden/<family>.json`; `oracle.py check` regenerates and requires the committed file to be reproduced exactly
 (that is what `tests/golden/run.sh`, hence `scripts/test.sh`, runs); `oracle.py list` names the families. `--bios retail`
-is a cross-check for `check` only; `gen` refuses it (DECISIONS "Layer-1 goldens: calls on the running game").
+is a cross-check for `check` only; `gen` refuses it.
 
-The oracle is the game itself (DECISIONS "Layer-1 goldens: calls on the running game"): `tests/golden/oracle.lua`
+The oracle is the game itself: `tests/golden/oracle.lua`
 boots the disc with `-debugger -interpreter`, waits until CNTY_SEL is loaded (so the EXE's code and data are resident and
 idle), then an exec breakpoint on `pad_update` hijacks the main loop: for each job it saves the regions a job may write,
 applies the fixture and the scratch buffers, loads `a0..a3`, sets `ra` to a sentinel address (`0x80010000`, the EXE's
@@ -76,7 +76,7 @@ fixtures: {name: [...]}, cases: [{name, comment, fixture, buffers, calls: [{func
 | `sprite_draw` | `sprite_draw` (no scale or rotation) | the SPRT path into a scratch packet buffer (`gfx_module.packet`, `sprite_current` pointed at scratch buffers): one opaque cell, the frame search by list position with three cells drawn last to first and the CLUT row sums, a texture-page change (4-bit u 0/256, 8-bit u 200) with its DR_TPAGEs, blend modes 0 and 2; the reads skip each primitive's link address (4 cases) |
 | `fieldstg_encounter` | `fieldstg_encounter_reset` | the random-encounter timer's redraw (`FIELDSTG.PRO` copied into the slot per case, restored after it): `r = next() % 2304`, `r < 256 ? r : (r + 256) / 2`, at RNG indexes whose draw is 254 and 257 (the two branches agree at 255 and 256, so these pin the threshold), 2303 (the top, 1279), 2304 and 4095 (the `% 2304` wrap) (5 cases) |
 | `wfightmn_enemy_ai` | `fightstg_enemy_check_condition`, `fightstg_enemy_get_action`, `fightstg_enemy_turn_find_target` | the `fightstg_rules` fixture (imported; its own kept setup case); named to run after `gamestate_flags`: the enemy's action conditions at their boundaries (the roll `next() % 128 < value` at 31/32; the HP thresholds `(s16)(max_hp / 100) * (value * 100 / 128)`, both truncated: max_hp 450, value 26 -> 80, so hp 80 is not under (an exact 91 or 90 would be), max_hp 99 -> 0; the complement `<=`; the party's member; the party Digimon among `records_digimon[0..7]`, index 7 in, 8 out; another live enemy by Digimon, the current slot excluded, value 0 = any; `turns % value` at turn 0), the action types (2/3 the current enemy's record's techniques, 4..8 -> -1..-5), and the called member (refused when dead or the current member's Digimon: an ID compare; -5: one candidate without a draw, two by `next() & 1`); a `FightstgEnemyTurn` buffer (`enemy_turn`) carries the action (21 cases) |
-| `wfightmn_events` | `fightstg_events_get_delay`, `_take_next`, `_add_knockout` (`_add_first`), `_add_party_turn`, `_start_final_phase`; `wfightmn_note_copied_tech` | the `fightstg_rules` fixture (imported; its own kept setup case); a family of its own so that its cases cannot move a vblank into `gamestate_flags`' whole-struct read (that read skips `playtime_frames`, DECISIONS "Replay and golden contracts"): the delays (the turn `base * other.Boost / root` with its 10-step Newton root, which ends on k at k*k - 1 where an isqrt gives k - 1: Boost 50 against 48 -> 979; its bounds 707/1414; an unbounded blast kind; regen, kind 8 (its 6000 cap unreachable), paralysis/confusion/sleep with their resist pairs, a technique's modifier), `take_next` (smallest delay; a turn event loses a tie to any later event; types 4/6/9 stay queued; empty queue), `add_first` (+2 to the queue, itself at 1), a full queue drops the new event, the boss's final phase (event 0x18 at 3000, modifiers set to `-stat >> 1`), and battle type 4's copy rule (`WFIGHTMN.PRO` in the tier-2 slot: party only; kinds 2..8, 11, >= 13 or defense_stat >= 2; never anim scripts 5/12) (34 cases) |
+| `wfightmn_events` | `fightstg_events_get_delay`, `_take_next`, `_add_knockout` (`_add_first`), `_add_party_turn`, `_start_final_phase`; `wfightmn_note_copied_tech` | the `fightstg_rules` fixture (imported; its own kept setup case); a family of its own so that its cases cannot move a vblank into `gamestate_flags`' whole-struct read (that read skips `playtime_frames`): the delays (the turn `base * other.Boost / root` with its 10-step Newton root, which ends on k at k*k - 1 where an isqrt gives k - 1: Boost 50 against 48 -> 979; its bounds 707/1414; an unbounded blast kind; regen, kind 8 (its 6000 cap unreachable), paralysis/confusion/sleep with their resist pairs, a technique's modifier), `take_next` (smallest delay; a turn event loses a tie to any later event; types 4/6/9 stay queued; empty queue), `add_first` (+2 to the queue, itself at 1), a full queue drops the new event, the boss's final phase (event 0x18 at 3000, modifiers set to `-stat >> 1`), and battle type 4's copy rule (`WFIGHTMN.PRO` in the tier-2 slot: party only; kinds 2..8, 11, >= 13 or defense_stat >= 2; never anim scripts 5/12) (34 cases) |
 | `gte` | the GTE (`psxstack/psyq/gte.c` on the host) | small MIPS routines written into scratch RAM (`0x80180800`..`0x80184000`, code at `0x80181000`) save the GTE's state, load all 64 registers, run one command, store every register back and restore the state: every command with sf/lm 0/1, all 128 MVMVA variants, the game's 9 command words, MAC overflow past 44 bits, NCLIP/AVSZ limits, SXY/IR0 clamps, RTPS sweeps over every UNR table entry, H >= 2*SZ3, SZ3 saturation; LIBGTE's own functions and the state they leave; replayed on the host by `tests/host/gte_replay.py` (865 cases) |
 | `libgs_view` | LIBGS's `GsSetRefView2`, `GsGetLw` and `GsSetFlatLight`, LIBGTE's `MulMatrix`, `MulMatrix2`, `ApplyMatrixLV`, `TransposeMatrix`, `SquareRoot0` (`psxstack/psyq/libgs.c`, `libgte.c` on the host) | the battle camera (issue #7): each call through the `gte` family's wrapper (its routines are this family's fixture), so the GTE registers before and after are part of the golden; a scratch view buffer holds the `GsRVIEW2`, up to four `GsCOORDINATE2` and a `MATRIX`; reads the world-screen matrix `D_80081358`, its copy `D_80081338`, the coordinate systems' `flg`/`workm` (and once the boot's view base `D_80081398` and PSDCNT 1): FIGHTSTG's camera with `super` rotations taken along its swing and its model view, no `super`, twists, `vp = vr` (returns 1), straight up/down (no y turn), coordinates past 15 bits (scaled down), random views, hierarchies of 2..4 systems over every `flg` case (0, PSDCNT, other) with `GsGetLw` on its own; the LIBGTE functions on random and edge inputs, aliased arguments, `SquareRoot0` over powers of two and the table's edges (non-negative only: the PS1 reads past its table for a negative one); `GsSetFlatLight` (issue #19: the battle's lights) as runs of calls from GsInitGraph's zero matrices, reading the light matrix `D_800812F8` (row id = the direction normalised to 4096 and negated) and the light colour matrix `D_80081318` (column id = the colour, `(c << 12) / 255`, loaded as the GTE's LCM): every distinct lighting of FIGHTSTG's stage table (zero lights return -1 and leave their row alone), a zero light over a set row, ids outside 0..2, axis, tiny and large directions, every colour edge, random lights; replayed on the host by `tests/host/libgs_replay.py` (267 cases) |
 | `gpu` | the GPU and LIBGPU (`psxstack/psyq/gpu.c`, `libgpu.c` on the host) | GP0 command lists drawn through the game's `DrawOTag` into a 64x64 target at VRAM (512, 0) and read back with `StoreImage` (MIPS routines at `0x80187800` fill textures with a xorshift pattern, `0x80187900` makes 5-argument calls): every polygon, line and rectangle type with random modes (blend mode, dither, mask set/check, depth, raw) and the texture window; probes that pin the rasteriser (UV/colour ramps, line stepping, the colour pipeline per blend mode, sprites); edges (shared edges, thin/degenerate/bowtie, negative and 11-bit coordinates, the 1023/511 limit, draw areas, texture pages); fills and copies; `LoadImage`, `MoveImage`, `ClearImage(2)` (aligned and not, the whole VRAM), the `SetDrawEnv`/`SetDefDrawEnv`/`SetDrawMove` packets, `BreakDraw` idle; replayed on the host by `tests/host/gpu_replay.py` with 133 known differences (`tests/host/known_mismatches.json`) (715 cases); the same lists through the hardware renderer's rasteriser by `tests/host/gpu_hw_replay.py` (its whole VRAM target against the software VRAM after each case; ledger `tests/host/gpu_hw_mismatches.json`, empty; needs a GPU device) |
@@ -124,7 +124,7 @@ division by zero the R3000A does not trap on) answers `trap` instead of a return
 
 `tests/replay/replay.py run tests/replay/scripts/<name>.json [--record] [--repeat 2] [--bios retail] [--interpreter]
 [--speed S] [--iso CUE] [-v]` runs one script; `replay.py check [--interpreter] [--iso CUE]` runs every script that has an
-expected file (what `scripts/test.sh` calls). `--iso` boots another image than `iso/dw2003.cue` (the holdout validation's). The runner is psxstack's (`psxstack/tools/replay/emulator.py` drives PCSX-Redux, its `run.lua` is the step engine in the emulator;
+expected file (what `scripts/test.sh` calls). `--iso` boots another image than `iso/dw2003.cue`. The runner is psxstack's (`psxstack/tools/replay/emulator.py` drives PCSX-Redux, its `run.lua` is the step engine in the emulator;
 `tests/replay/replay.py` configures them and `tests/replay/probes.lua` reads this game's state: `psxstack/docs/GAME_CONTRACT.md` "6. Tests"). The emulator runs unthrottled (PCSX-Redux's `spu.Speed` = 0, set by `run.lua` from
 `PSXSTACK_REPLAY_SPEED`; `--speed 1` is real time): about 500 game frames per wall second on the default dynarec core, 250 on
 `-interpreter`. The speed paces the host only: new_game's record is identical at speed 1 and 0.
@@ -142,6 +142,7 @@ A script is JSON: `name`, `max_frames`, `default_timeout` (frames a wait may tak
 | `reset` | | reboot the console (PCSX-Redux `hardResetEmulator`: RAM cleared, the memory cards kept); the frame count goes on |
 | `checkpoint` | `name` | dump `gamestate_data`, record frame, stage, map and `pad_random.index` |
 | `vram` | `name`, `frames` (default 1) | as `wait_frames`, appending the whole VRAM (1024x512 pixels, 1 MB) to `vram_<name>.bin` on each of its frames (the port: in `DW3_PORT_CHECKPOINT_DIR`); for `tests/port/vram.py`, not in the committed scripts |
+| `write_mem` | `addr` and either `value` with `size` (1, 2, 4; default 4) or `data` (bytes in memory order as hex, `"0038030000c40100"`) | write them at `addr` and go on in the same frame; the port only (`runtime/script.c`; `run.lua` has no such step), for `tests/port/field.py`'s cases, not in the committed scripts |
 
 Every field not listed (`comment`, ...) is ignored. Buttons are the controller's physical buttons, held through PCSX-Redux's pad override
 (`PCSX.SIO0.slots[1].pads[1].setOverride(bit)`, source `src/core/pad.cc` at `bf4c9ceb`: a pressed button is a cleared
@@ -210,7 +211,7 @@ every card costs more than the 2 BIT left: nothing bought). Tier-1 overlays reac
 FIELDSTG, STPLNMET, FIGHTSTG (+ tier-2 WFIGHTMN), STFGTREP, STGMCARD, STITSHOP, STGDGLAB, STSTATUS, STCRDABM, STCRDDEK,
 STCRDSHP (13 of 19). Coverage of the tour (`tools/coverage.py run --replay first_battle_save`, functions run / total):
 STGDGLAB 19/71, STSTATUS 22/123, STCRDABM 25/29, STCRDDEK 17/55, STCRDSHP 33/45 (with the FAKE match `stcrdshp_update_buy`;
-the holdout `stcrdshp_run_booster` needs a booster pack, which money cannot buy here); the script as a whole runs 1,025 of
+`stcrdshp_run_booster` needs a booster pack, which money cannot buy here); the script as a whole runs 1,025 of
 3,608 game functions. Not reached:
 - **STAGSLCT, SOUNDTST, SHOCKTST, WFIGHTTS: not reachable by pad input.** The only maps that load STAGSLCT (0x15xx) are set by
   STAGSLCT itself, SOUNDTST, SHOCKTST and CARDGAME (`get_map() & 0xF ? 0x1500 : field_map`, a match started from STAGSLCT's
@@ -322,15 +323,15 @@ about 30 game frames per wall second for a replay.
 
 Replays run under the interpreter here. Both scripts wait on game state, so they reach every checkpoint under it
 (`new_game` reproduces its expected file; `first_battle_save` its checkpoints, with other frames). A full `run` takes
-about 23 minutes on this machine (the oracle 36 s, `new_game` 72 s, `first_battle_save` 21 min at ~37 frames per second).
+about 23 minutes on a 4-core machine (the oracle 36 s, `new_game` 72 s, `first_battle_save` 21 min at ~37 frames per second).
 
-State (2026-10-05, end of session 11; functions run / total, game functions without Psy-Q):
+Coverage (functions run / total, game functions without Psy-Q):
 
 | Source | Functions |
 |---|---|
-| oracle (layer 1, with the boot) / its jobs only | 279 / 210 (sweep2: `tools/coverage.py run --oracle`) |
+| oracle (layer 1, with the boot) / its jobs only | 279 / 210 (`tools/coverage.py run --oracle`) |
 | `first_battle_save` / `new_game` | 1,065 / 329 |
-| union | 1,199 of 3,608 (the replays' runs of the end of session 11 plus the oracle's new `fieldstg_encounter_reset`, `fightstg_events_add_gauge_full`) |
+| union | 1,199 of 3,608 (the replays' runs plus the oracle's `fieldstg_encounter_reset`, `fightstg_events_add_gauge_full`) |
 
 The pure-logic modules: `fightstg_rules_*` 32/32, `cardgame_cpu` 15/15, `pad_random` 2/2 by the oracle; `gamestate` 46/50 by
 the oracle and 49/50 in the union (only `gamestate_start_card_game`, no card match), `records` 6/7 and 7/7; the rest of each
@@ -338,10 +339,3 @@ overlay is mostly UI (object update/draw/run, windows, cursors) that the replays
 STGDGLAB 20/71, STSTATUS 34/123 in the union. Tier-1 overlays run by the replays: 14 of 19 (not CARDGAME, STDGNAME,
 STAGSLCT, SOUNDTST, SHOCKTST); tier 2: WFIGHTMN and 15 of 293 WSTAG files, not WFIGHTTS. FAKE matches run: see
 `build/coverage/report.md`.
-
-## Holdout validation (retired)
-
-`tests/holdouts/run.sh` replayed a `-DNON_MATCHING` PS1 image through the layer-2 scripts to validate the holdouts' WIP
-C (the code the port compiled for them). Since #55 there are no holdouts, and `tools/hacks.py --check` keeps any new
-`INCLUDE_ASM`/`NON_MATCHING` out of game code, so the script was removed; it is in the history (`git show
-26bace0:tests/holdouts/run.py`) should a function ever have to go back to asm.

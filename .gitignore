@@ -53,7 +53,6 @@ tools/dxc
 tools/local.env
 
 # --- Copyrighted SDK files (Psy-Q etc.): user-supplied only ---
-tools/psyq
 sdk/
 *.LIB
 *.OBJ
@@ -109,3 +108,8 @@ android/app/.cxx/
 
 # wrangler (Cloudflare Pages deploys of site/)
 .wrangler/
+
+# Local working notes and agent tooling
+.plan/
+.agents/
+.mcp.json

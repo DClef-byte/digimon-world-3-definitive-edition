@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """The forge's recipes. The shops keep their own buying screen, but every weapon, armour and accessory
-they sell asks for Hunt Materials as well as Bits, and those of the hunting regions around the shop (the owner,
-2026-11-17: the vendor's own region; commons in large amounts, a rare for the best gear). One item sold in two towns
+they sell asks for Hunt Materials as well as Bits, and those of the hunting regions around the shop (the vendor's own region; commons in large amounts, a rare for the best gear). One item sold in two towns
 can ask for different materials in each, so the table is by shop and item.
 
   tools/venv/bin/python tools/gen_recipes.py            # write port/game/definitive_recipes.c and the list for review
   tools/venv/bin/python tools/gen_recipes.py --check    # exit 1 if the committed table is not the rule's
 
-Needs the user's disc (the species, through gen_hunt_targets): without it --check says so and passes. Reads the items
+Needs the user's disc (the species, through game_tables): without it --check says so and passes. Reads the items
 from src/main/records.c, the shops' goods and towns through gen_equipment, the regions, their encounters, their
-commons and the compass's map graph through gen_hunt_targets, the Rare Targets from port/game/definitive_hunt_targets.c.
+commons and the compass's map graph through game_tables, the Rare Targets from port/game/definitive_hunt_targets.c.
 The numbers are definitive.h's (DEF_RECIPE_*) and LEVEL_AT / AMOUNT below. Rule, on the old buying price:
   - the shop's regions: those whose maps are up to DEF_RECIPE_REACH exits from one of the shop's maps, on the shop's
     server, at most DEF_RECIPE_OVER over the level the shop's dearest item is bought at (LEVEL_AT); none: the lowest of
@@ -19,7 +18,7 @@ The numbers are definitive.h's (DEF_RECIPE_*) and LEVEL_AT / AMOUNT below. Rule,
     the DEF_RECIPE_REACH regions);
   - an item's common, the shop's equipment walked cheapest first: of the commons whose species' mid level is at most
     WINDOW further from the item's level than the nearest one's, the best by |mid level - item level| + SPREAD * the
-    times this shop already asked it (the owner, 2026-11-17: every material in some recipe, no shop on one material); a
+    times this shop already asked it (every material in some recipe, no shop on one material); a
     weapon takes the best, an armour or accessory the second when it is within SECOND of the best (the same shelf asks
     for both); AMOUNT of it by price;
   - a common no recipe asks then goes to the shop of its regions' server whose dearest item's level is nearest the
@@ -77,7 +76,7 @@ LEVEL_AT = [(40, 3), (200, 6), (500, 10), (1000, 14), (2500, 21), (5000, 27), (9
             (30000, 48), (60000, 50)]
 AMOUNT = [(40, 2), (200, 3), (500, 5), (1000, 6), (2500, 8), (5000, 12), (9500, 15), (15000, 20), (22000, 25),
           (30000, 30), (60000, 40)]
-# The commons' spread (measured in .dumps/tasks/forge/proto.py): a shop's pool widens up to
+# The commons' spread: a shop's pool widens up to
 # REACH_MAX exits while it has fewer than MIN_POOL commons; an item's candidates are within WINDOW levels of the nearest,
 # scored by the level gap plus SPREAD per earlier use in the shop; armour takes the second within SECOND points.
 MIN_POOL, REACH_MAX, WINDOW, SPREAD, SECOND = 3, 7, 8, 2, 2
@@ -106,20 +105,20 @@ def world():
     """The hunt's data: {region: (mean level, Counter of commons over its encounters' enemies)}, {map: region},
     {common: its species' mid level}, the map graph and the map areas."""
     from collections import Counter
-    import gen_hunt_targets as gh
-    battles = gh.battle_info()
-    regions = gh.regions_of(battles)
-    com, level, sp = gh.commons(battles)
+    import game_tables as gt
+    battles = gt.battle_info()
+    regions = gt.regions_of(battles)
+    com, level, sp = gt.commons(battles)
     idx = {x["id"]: i for i, x in enumerate(sp)}
     info = {}
     for k, r in regions.items():
         c = Counter(com[idx[s]] for b in r["enc"] for s, _ in battles[b]["enemies"] if s in idx and com[idx[s]] != 0xFF)
-        info[k] = (gh.mean_level(r, battles), c)
+        info[k] = (gt.mean_level(r, battles), c)
     mid = {}
     for m in range(16):
         lv = [level[i] for i, c in enumerate(com) if c == m]
         mid[m] = (min(lv) + max(lv)) / 2
-    return info, {m: k for k, r in regions.items() for m in r["maps"]}, mid, gh.map_graph(), gh.map_areas()
+    return info, {m: k for k, r in regions.items() for m in r["maps"]}, mid, gt.map_graph(), gt.map_areas()
 
 
 def shop_regions(maps, info, map_region, graph, areas, top_level, c):
@@ -231,7 +230,7 @@ def render(rows):
 
 
 def write_md(rows):
-    import gen_hunt_targets as gh
+    import game_tables as gt
     OUT.mkdir(parents=True, exist_ok=True)
     en = (ROOT / "tools/text_override/en.txt").read_text()
     mats = {int(i): n.strip() for i, n in re.findall(r"^\$HuntMat(\d+): (.*)$", en, re.M)}
@@ -239,7 +238,7 @@ def write_md(rows):
                        .split("def_super_rares")[0])
     import gen_equipment as ge
     towns = ge.shop_towns()
-    areas = gh.map_areas()
+    areas = gt.map_areas()
     c = constants()
     lines = ["# The forge's recipes, by shop", "",
              "Every piece of equipment a shop sells asks, besides its Bits, for a common material of the hunting regions "
@@ -251,7 +250,7 @@ def write_md(rows):
     for sh, i, it, com, n, rare, rn in rows:
         if sh != shop:
             shop = sh
-            where = ", ".join(sorted({gh.area_name(areas[m & 0xFF]) for m in towns[sh]}))
+            where = ", ".join(sorted({gt.area_name(areas[m & 0xFF]) for m in towns[sh]}))
             lines += ["", f"## Shop {sh} ({where}; maps {' '.join('%X' % m for m in sorted(towns[sh]))})", "",
                       "| ID | item | old price | common | rare |", "| --- | --- | --- | --- | --- |"]
         r = "—" if rare < 0 else f"{names[rare] if rare < len(names) else rare} x{rn}"

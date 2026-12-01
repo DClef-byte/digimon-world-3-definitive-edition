@@ -16,7 +16,7 @@ one launcher, the C99 `launcher/`, with the same screens and options everywhere;
   where they were. Each file goes through a `.copying` file renamed in once whole, and `adopted` is written last: until
   then the old folder stays in use, and a failed or killed copy is taken back (from its journal, `adopting`) and tried
   again at the next start. In it: `tui.state` (the launcher's settings), `pad.map` (its
-  controls), `settings.json` (the game's, written by the launcher; its VIDEO, GAME and DEBUG LOGS values are read
+  controls), `keys.map` (its keyboard, "Keyboard" below), `settings.json` (the game's, written by the launcher; its VIDEO, GAME and DEBUG LOGS values are read
   back, so what RecompLauncher changed shows in the launcher), the memory cards, `logs/`. `--self-test DIR` checks the
   rule, the files' round trip, settings.json's read-back and every screen, headless; with `DW3_SELFTEST_GAME=beside`
   also PLAY with an image the game refuses (the disc screen), and with `DW3_SELFTEST_DISC` the game started from
@@ -33,11 +33,11 @@ one launcher, the C99 `launcher/`, with the same screens and options everywhere;
 - **Android (`arm64-v8a`) APK releases** (`.ci-cd/android/build_android.sh`, `android/`) link the parallel touch-first C99
   launcher (`launcher/main_android.c`, with larger clickable rows, `< BACK` header/footer pills, SAF disc picker, and
   the `FLOATING PAD` toggle in `GAME`) directly with the `PSXSTACK_SDL2` game and floating virtual gamepad
-  (`android/touch_pad.c`), using Android's native controller detection via SDL2.
+  (`android/touch_pad.c`), using Android's native controller detection via SDL2. The touch pad hides while a gamepad is
+  connected and comes back on the next tap.
 - **A desktop checkout's quick build** (`launcher/Makefile`, `-DDW3_TARGET_PC`, SDL2): `make -C launcher SDL=1`, then
   `./launcher/dw3-launcher --sdl` finds `build/port-sdl/dw2003`.
 
-The decisions behind the design: DECISIONS "Launcher and mods".
 
 Code cites this file as `docs/LAUNCHER.md "<heading>"`; keep the headings stable.
 
@@ -140,13 +140,12 @@ checks the scanner against every script on the disc; `tests/port/mods.py` runs t
 
 ### Battle text
 
-**Not a mod any more: the battle text is always skipped** (the owner, 2026-11-23 — "from now on it is all skip"). The
-launcher has no option for it and the settings file no longer carries one; `port_mod_battle_text` stays as a code
-constant (`BT_SKIP`, 1, in `port/game/game_mods.c`) for the FIGHTSTG side and for a future change. 0 (as the disc) and
-2 (async) remain in the flag's vocabulary, unused.
+`battle_text`. Option: `mode` (enum `skip async`, default `skip`, `applies: live`), controlled by the launcher's
+`GAME > BATTLE TEXT` row (`SKIP / ASYNC`, written to `settings.json`). `port_mod_battle_text` (`port/game/game_mods.c`)
+holds the active mode (1 skip, 2 async; the game's own box no longer exists; defaults to 1 when the mod is absent from `settings.json`).
 
 The battle's message box (`FightstgMessage`, `src/fightstg/fightstg_8008D3B4.c`) is presentation only: the rules ran
-before it is shown, but every action waits for it to be dismissed with a confirm press. The hook sits in
+before it is shown, but on the disc every action waits for it to be dismissed with a confirm press. The hook sits in
 `fightstg_message_update`'s RUN, the frame a message is ready (`fightstg_message_port_take`). Each message has a class,
 set by `fightstg_message_show` from its type and text ID (`ESMFIGHT`):
 
@@ -154,20 +153,15 @@ set by `fightstg_message_show` from its type and text ID (`ESMFIGHT`):
   victory text after 100 frames), so they run as on the disc in every mode.
 - **drop:** what the animation already says: a plain "Attack" (8), "Evade" (0x1D), "Focus on attack/guard" (0x3C, 0x3D),
   "Special effect up" (0x3E), "Blast gauge up" (0x3F), "Excited" (0x40). Ended at once in `skip` and `async`.
-- **normal** (technique and item names, damage, healing, statuses, switches...): `skip` ends it at once; `async` hands
-  its two windows to a **toast** and ends it, so the action goes on (the animation starts with the technique's name
-  still up, and the damage replaces it when it arrives). A chain (a queued follow-up: regeneration, the counter's
-  damage) shows only its last page. The toast stays 90 frames unless a newer text replaces it.
+- **normal** (technique and item names, damage, healing, statuses, switches...): `skip` ends it at once; `async` reads
+  its already-formatted `MessageWindow` lines (`<5,n>` substituted), joins them into a single text, pushes it to the
+  HUD notice queue (`fightstg_notice_push(text, 90)`), stops the message's windows, and ends the message at once, so
+  the action goes on with the exact same timing as `skip`. A chain (a queued follow-up: regeneration, the counter's
+  damage) shows only its last page.
 
-The toast is owned by no object: the battle's slots object (`fightstg_slots_update`) runs and draws the windows each
-frame, and `fightstg_slots_create` clears it for a new battle. Its state (`port_battle_text_windows`,
-`port_battle_text_frames`, in `port/game/game_mods.c`) is named in the save state. No random number is drawn and no
-rule changes, but the frame count of a battle does, so the scripted replays of the disc's own battles do not apply with
-the mode on.
-
-Being fixed, it also changes the frame count of a battle for everyone, so the scripted replays of the disc's own
-battles are compared on the game state, not on frames (`tests/port/mods.py`'s `battle_menu` runs the first battle this
-way).
+No random number is drawn and no rule changes, and `skip` and `async` take the same frames, so the scripted replays of the disc's own battles are compared on the game
+state (`tests/port/mods.py`'s `battle_text` checks both modes, verifies `async` matches `skip`'s frame count, and checks that a damage message
+reaches the notice queue with its number).
 
 ### Preset language
 
@@ -184,7 +178,10 @@ are never loaded. Nothing else on the EU disc reads the choice; the title's New 
 (`gamestate_init_records`) in that language. A reset goes through CNTY_SEL again, so the language stays. The screen
 offers only the five EU languages, but the USA and Japanese text sets are on the disc too (`docs/DISC_LAYOUT.md`) and
 the EU code handles them: Japanese takes the opening's 0xE01 path, with the Japanese release's intro art (both
-play-tested to the memory card screen).
+play-tested to the memory card screen). The launcher does not offer `usa` (a `usa` setting loads as `english`): it is
+the EU English text over again, and the game names its save after the region (`memcard_set_file_name`: USA's
+`BASLUS-01436DMW3-USA`, every EU language's `BESLES-03936DMW3-EUR`), so a save made in one was missing in the other
+(issue #16).
 
 `tests/port/mods.py` boots each language (the opening's map and `records_language`, and the mod off still at the
 screen) and runs `new_game`'s route from the opening in French, whose new game has the French deck names.
@@ -199,7 +196,14 @@ because the launcher appends to it - and the crash report keeps its last lines e
 without them. The separate one-off meters (`DW3_PRESENT_LOG`, `DW3_GPU_LOG`, `DW3_PHASE`) are commented in that launcher and
 are not the same thing: they write their own files and some cost real frames.
 
-`SEND LOGS`, in the same group, saves `dw3-logs-<date>.zip` beside the port: `logs/*`, `crash-*.txt`, `settings.json`,
+When the game ends with a crash report, the PC launcher appends the report to `logs/game.log` as one line, before
+`[launcher] THE GAME CRASHED`: `[launcher] crash:` with its kind, build, reason, stage, map, pc and first 16 stack
+addresses (`launcher/main.c` `crash_summary`). A bug report that pastes only the log's end (RecompLauncher's) then
+carries the addresses; `scripts/symbolize.py` takes the log or the excerpt.
+
+`SEND LOGS`, in the same group, refuses while `LOGS` is `OFF` (a report without the game's log cannot be reproduced: the
+line asks for `HEAVY`, or `SOFT`, and the bug played again) and ignores a second press within 30 s (the upload blocks
+the screen, so presses made meanwhile arrive after it). Otherwise it saves `dw3-logs-<date>.zip` beside the port: `logs/*`, `crash-*.txt` (beside the settings, or in `crashes/` when RecompLauncher started the game), `settings.json`,
 `pad.map`, `tui.state`, the player's `card1.mcd` (and `card1.def.json` up to 512 KB, 256 KB in the upload: an RPG's progress, nothing
 personal, and what reproduces a battle or quest bug) and a `system.txt` (OS, CPU, cores, memory, launcher version). The
 disc and the cloud token are left out. It then uploads a second zip (`dw3-send-<date>.zip`, deleted after, each log cut
@@ -267,7 +271,7 @@ game sends past the 320-wide screen's edges. The mod's frame callback (`port/gam
 - **Known limits:** the digivolution's 2D effects are 320-wide art and may show their edges at the sides; a stage
   modelled only at the front (stage kind 4) may show its back at the sides. In the field, something an event keeps just
   off the 320-wide screen now shows, a stage's own backdrop (WSTAG375 and WSTAG949 have parallax layers) may not cover
-  the sides, and the closing window's first step drops the sides at once. All are for the play-test.
+  the sides, and the closing window's first step drops the sides at once.
 
 `tests/port/render_gpu.py` (a GPU device): with `field` off, a battle frame's middle 320 columns equal the software
 image byte for byte, its sides are drawn, the present is 16:9, the field stays 4:3, the frame log equals the run
@@ -307,37 +311,36 @@ Outside a battle the bar goes dark and its power rail drops: nothing is being wa
 - **Known limits:** the palette is the measured one, not the names of the vendor script, and the breathing modes were
   judged by eye on one console (`docs/XF35H.md`). Mode 25 and the `times` argument are untested.
 
-The daemon's own tests are the device (`/.dumps/led-test/`): the palette map, the cost of each path and the singleton
-lock. On the host there is nothing to see: `tests/port/mods.py` keeps the mod's silent no-op honest.
+The daemon (palette, cost of each path, singleton lock) can only be tested on the device. On the host there is nothing
+to see: `tests/port/mods.py` keeps the mod's silent no-op honest.
 
 ### Battle menu
 
-`battle_menu`. **Always on** (the definitive combat:
-[`definitive-edition/combat.md`](definitive-edition/combat.md)); the mod's record only carries its options (the
-buttons, `remember_cursor`, `buffer_input`), which apply while it is enabled and otherwise hold their defaults. The one
-exception is a replay script (`--script`), which keeps the original list. A seventh button, **Inspect** (L2, or R2 and
-then the free places when the player put an action there), opens a panel with the enemy's five element families (weak,
-neutral or resisted once found out, `???` otherwise; combat.md "Knowing your enemy") and spends no turn; what kind of enemy it is (its traits and their legend) and the next turns (enemy twice before us: two red chips before the blue one). An eighth button, **Blast** (R2, the right tab
-above Tech; the free places when it clashes), sets the acting Digimon's Blast off once its gauge is full and spends the
-turn (see [`definitive-edition/blast.md`](definitive-edition/blast.md#the-gauge) "The gauge"); the tab **is** the
-gauge's bar (a dark slot that fills from its left end as the gauge charges), so with the gauge not full it is grey and
-refused; full, it is lit and the acting Digimon may Blast; at a critical moment (a partner fell, or the acting Digimon
-is at a quarter of its HP) the lit tab shines and shakes: it calls, with no line of its own. Both launchers list it: the
-C one's BATTLE HUD screen (`bm_blast`), the psxstack one from the manifest.
-Redesigns **only the battle's main command menu** (Fight, Tech, Digivolve, Tag, Item,
-Run): the list and its cursor are gone, each action has its own button, and the menu is one compact block in the left
-middle of the screen, clear of the enemy and of the fighter the player watches: the shoulders' two rows on top (L2
-Inspect over L1 Item at the block's left, R2 Blast over R1 Tech at its right, as on the pad) and the four face buttons
-below them as a diamond on a dark rhombus (top Digivolve, left Run, right Tag, bottom Fight; each action sits on the
-button the player mapped it to). Each action is a chip with its button's glyph (opaque, outlined in the Xbox letter's
-colour, or the PlayStation symbol) and the command written out in the callouts' polygon capitals, the chip where the
-button is (on the diamond, on the block's edge for a shoulder) and the word beside it. Fight has the largest word and a
-warm edge; a refused press flashes its tab red. The Inspect panel and the refusal's box open in the right middle, and
-the battle's portrait window (the acting Digimon's close-up) is not opened with the menu.
-A short slide-in and press feedback (`fightstg_battle_menu_update`,
-`src/fightstg/fightstg_8008D3B4.c`; the 2026-11-23 redesign: `.plan/tasks/battle-hud-redesign.md`).
-The submenus (techniques, items, Digivolve, Tag), the confusion menu and the rest of the battle are the game's own.
-With the mod off nothing runs: the dispatch is one `#ifdef PC_PORT` test where the menu is created.
+`battle_menu`. **Always on** (the definitive combat: [`definitive-edition/combat.md`](definitive-edition/combat.md));
+the mod's record only carries its options (the buttons, `remember_cursor`, `buffer_input`), which apply while it is
+enabled and otherwise hold their defaults. The one exception is a replay script (`--script`), which keeps the original
+list. A seventh button, **Inspect** (L2, or R2 and then the free places when the player put an action there), opens a
+panel with the enemy's five element families (weak, neutral or resisted once found out, `???` otherwise; combat.md
+"Knowing your enemy") and spends no turn; what kind of enemy it is (its traits and their legend) and the next turns
+(enemy twice before us: two red chips before the blue one). An eighth button, **Blast** (R2, the right tab above Tech;
+the free places when it clashes), sets the acting Digimon's Blast off once its gauge is full and spends the turn (see
+[`definitive-edition/blast.md`](definitive-edition/blast.md#the-gauge) "The gauge"); the tab **is** the gauge's bar (a
+dark slot that fills from its left end as the gauge charges), so with the gauge not full it is grey and refused; full,
+it is lit and the acting Digimon may Blast; at a critical moment (a partner fell, or the acting Digimon is at a quarter
+of its HP) the lit tab shines and shakes: it calls, with no line of its own. Both launchers list it: the C one's BATTLE
+HUD screen (`bm_blast`), the psxstack one from the manifest. Redesigns **only the battle's main command menu** (Fight,
+Tech, Digivolve, Tag, Item, Run): the list and its cursor are gone, each action has its own button, and the menu is one
+compact block in the left middle of the screen, clear of the enemy and of the fighter the player watches: the
+shoulders' two rows on top (L2 Inspect over L1 Item at the block's left, R2 Blast over R1 Tech at its right, as on the
+pad) and the four face buttons below them as a diamond on a dark rhombus (top Digivolve, left Run, right Tag, bottom
+Fight; each action sits on the button the player mapped it to). Each action is a chip with its button's glyph (opaque,
+outlined in the Xbox letter's colour, or the PlayStation symbol) and the command written out in the callouts' polygon
+capitals, the chip where the button is (on the diamond, on the block's edge for a shoulder) and the word beside it.
+Fight has the largest word and a warm edge; a refused press flashes its tab red. The Inspect panel and the refusal's
+box open in the right middle, and the battle's portrait window (the acting Digimon's close-up) is not opened with the
+menu. A short slide-in and press feedback (`fightstg_battle_menu_update`, `src/fightstg/fightstg_8008D3B4.c`). The
+submenus (techniques, items, Digivolve, Tag), the confusion menu and the rest of the battle are the game's own. With
+the mod off nothing runs: the dispatch is one `#ifdef PC_PORT` test where the menu is created.
 
 | option | default | |
 |---|---|---|
@@ -354,8 +357,9 @@ With the mod off nothing runs: the dispatch is one `#ifdef PC_PORT` test where t
 
 - **It follows the button mapping.** The options name a *place* on the player's pad, not a PS1 button. `pad.map`
   (`dw3_pad_permute`) says which PS1 bit the player's button at that place delivers (`port_battle_menu_bit`), so
-  remapping the pad moves the action with the button, and the icon beside each label is that button's glyph, which
-  `dw3_button_glyph` already turns into the player's own letter (A/B/X/Y on the handhelds). L1/R1/L2/R2 are drawn as text.
+  remapping the pad moves the action with the button, and the icon beside each label is what is printed on that button
+  (`port_button_place_text`, see "Button hints" below): the layout's letter, else the PS1 symbol. L1/R1/L2/R2 are drawn
+  as text.
   The symbol uses the 9-pixel font, the pictures the 14-pixel one.
 - **Same contract as the list:** the menu's `result` is -1, then 0-5 (Fight, Tech, Digivolve, Tag, Item, Run); a Digimon
   that cannot Fight, Tech or Digivolve (status 8) or Digivolve (0x20) gets those labels greyed and the press refused, as
@@ -366,6 +370,47 @@ With the mod off nothing runs: the dispatch is one `#ifdef PC_PORT` test where t
 
 `tests/port/mods.py` (headless): the mod on, each button opens its submenu and nothing else does, a refused action does
 nothing, the mod off gives the original's frame log.
+
+### Button hints
+Every button glyph the game shows (its own texts' symbols, the port's key windows, the ASCII hints, the bestiary's
+mini font, the battle menu's chips) comes from `port/game/port_button.c` (`include/port_button.h`). A screen asks for
+an action (`PORT_BUTTON_CONFIRM`, `BACK`, `MENU`, `CARD`, the shoulders, `START`, `SELECT`, `TURBO`, the D-pad), never a
+pad bit or a letter. The glyph is what is printed on the player's button: `pad.map`'s letter for its row (the launcher
+writes the layout's letter for the place the row is on), else the PS1 symbol of that place, else its name (`L1`).
+Without `pad.map`: the Xbox letters. `DW3_FEAT_ICONS=0`: the PS1 symbols only. `DW3_BUTTON_SHEET=1` prints the whole
+table (every built-in case, then the one in use) to stderr; `tests/port/port_button.py --sheet` prints it without the
+game.
+
+### Keyboard
+The PC launcher's KEYBOARD screen (HOME, under CONTROLS): HINTS (`CONTROLLER`, the default: the glyphs of CONTROLS'
+BUTTON GLYPHS; `KEYBOARD`: the keys; the player picks, nothing switches by itself), HIDE CURSOR (off by default: no
+mouse cursor over the fullscreen game, `video.hide_cursor`), one row per PS1 button in two columns (the D-pad, then
+CONFIRM, BACK, MENU, CARD, L1, R1, L2, R2, START, SELECT; CONFIRM on a row, then the new key; ESC cancels) and RESET
+KEYS (every key back to the defaults; HINTS and HIDE CURSOR stay). The defaults are the runtime's
+(`psxstack/runtime/input.c` `input_map_defaults`): arrows, X cross, C circle, S triangle, Z square, Q L1, E R1, 1 L2,
+3 R2, Return start (and Keypad Enter), Right Shift select (and Backspace). As on CONTROLS, one key on two rows turns
+them red and BACK does not leave; the second keys count while their button keeps its default key. Tab (turbo), P
+(pause) and F11 (fullscreen) are the game's and are refused. TURBO stays on CONTROLS (Tab on the keyboard).
+The launcher itself answers to these keys: its confirm is the CONFIRM key, its back the BACK key, PLAY the START key, and the arrows,
+SELECT and the shoulders are the ones set here (Enter, Esc and Backspace also work as confirm and back while they are not bound to
+another button). With HINTS on KEYBOARD its footer names those keys.
+
+Every save writes `keys.map` beside `pad.map`, every button, the key as SDL3's `SDL_GetScancodeName` prints it (spaces
+included, to the end of the line):
+
+```
+# keys-map
+hints controller
+up Up
+...
+select Right Shift
+```
+
+A button alone on its line has no key; a name SDL does not know is kept and shown as it is; other lines are skipped.
+`settings.json` gets `input.keyboard` only when a key differs from the defaults, and names only those buttons (a named
+button loses all its default keys in the runtime: `{ "cross": "Space" }`, `""` for none), and `"hide_cursor": true`
+in `video` when HIDE CURSOR is on. `tui.state` keeps the same three (`hide_cursor`, `kb_hints`, `key_<button>`);
+`keys.map` wins over it, and without either the defaults hold (an older `tui.state` needs no migration step).
 
 ## 50/60 Hz
 
@@ -385,7 +430,7 @@ everything up, music and the play-time clock included.
 `tests/port/hz60.py` compares the port at 60 Hz with the patched game in the emulator (`tests/port/ntsc_patch.lua`
 writes the two words at `main`'s entry; references in `tests/port/hz60/`).
 
-## Schema versions and migrations (2026-11-24)
+## Schema versions and migrations
 
 Every file that is kept between releases carries a schema number, and a release that changes one adds a step to
 `launcher/migrate.c` (from N to N+1) instead of the code reading the old shape. The launcher applies the steps in
@@ -395,18 +440,20 @@ first copy is never overwritten).
 | File | Number | Current | Migrated |
 |---|---|---|---|
 | `tui.state` | `schema=N` (none: 0) | 1 | by `cfg_load`, before it reads the file. 0 -> 1: Fight at the bottom (was `bm_v=2`) and 60 Hz, for a file still on the old defaults |
-| `card1.def.json`, `card2.def.json` | `"version": N` | 2 | by `migrate_saves`, before the game starts (PC and Android). 1 -> 2: the `"respec"` section |
+| `card1.def.json`, `card2.def.json` | `"version": N` | 3 | by `migrate_saves`, before the game starts (PC and Android). 2 (0.9.1+, with `"story"`) -> 3; pre-0.9.1 files are not migrated |
 | `settings.json` | `"schema": N` (the game's contract) | 1 | rewritten whole on every save: no step |
 
 A newer file than the launcher knows is left alone (the game does the same with the save); a newer `tui.state` is not
 rewritten by a save either, so a downgrade and back loses none of its keys. Files that come from outside (a restored
 backup, a cloud pull, the RecompLauncher mirror) keep their old number until the next game start, where `migrate_saves`
-runs after the cloud sync (so a pulled v1 file is migrated too). The pair's sha changes with the JSON's bytes, so
+runs after the cloud sync (so a pulled 0.9.1+ v2 file is migrated too). The pair's sha changes with the JSON's bytes, so
 `cloud_migrate_saves` moves the cloud state's `last_sha256` along when the local pair was the synced one: the migration is
 not a local change and cannot make a false conflict with a newer cloud save. A migrated file's old copy is
 `<file>.v<N>.bak`, or `.v<N>.2.bak` and so on when that name is taken: no copy is replaced. A version is a whole number
 (`1.5` or `-1` is not one the game wrote, and the file is left as it is). The refresh rate lives in `tui.state` (`hz`) and is
-written to `settings.json` on every start; the launcher no longer reads it back from there.
+written to `settings.json` on every start; the launcher does not read it back from there.
 To add a migration: raise
 `SCHEMA_*` in `migrate.h`, append the step function to the file's table in `migrate.c`, raise the game's own number when
 it writes the file (`DEF_EXPANSION_VERSION`), and add the case to the launcher's `--self-test`.
+
+A key name SDL does not know (a `keys.map` edited by hand) stays in `keys.map` as read, but is not written to `settings.json`: the game stops with an error on a name it cannot find, so that button keeps its default key.

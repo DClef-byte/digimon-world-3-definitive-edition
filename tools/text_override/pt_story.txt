@@ -1,4 +1,4 @@
-# Portuguese (PT-BR) story rewrite — Fase 1 (Prólogo & Asuka City) em tom dublagem clássica 80/90.
+# Portuguese (PT-BR) story rewrite, em tom de dublagem clássica 80/90.
 DMG200:0 1: <7><9><7>Caramba...<1>Então é isso aqui o<1>Digimon Online?!<2,2>
 DMG200:0 2: <7>Atendente de Contas<7><8,1><5,1>!<1>Conta ativada no<1>Servidor Asuka!<2,2><3>Seus Digimon já estão<1>esperando no saguão.<1>Corre pra buscar!<2,2>
 DMG200:0 3: <7><9><7>Meus próprios<1>Digimon?!<2,2><3>Tô indo! Não perco<1>mais um segundo!<2,2>
@@ -2723,28 +2723,28 @@ TALK09 283: <7>Numemon<7>Numeee?! Eu perdi?<1>Numeee!<2,2><3>Tá bom. Pegue minh
 TALK09 284: <7>Numemon<7>Numeee?! Eu perdi?<1>Numeee!<2,2><3>Tá bom. Pegue minha<1>carta SaberLeomon.<2,2><3>Numeee.<2,2>
 TALK09 285: <7>Numemon<7>Numeee?! Eu perdi?<1>Numeee!<2,2><3>Tá bom. Pegue minha<1>carta Gryphonmon.<2,2><3>Numeee.<2,2>
 TALK09 286: <7>Numemon<7>Numeee?! Eu perdi?<1>Numeee!<2,2><3>Tá bom. Pegue minha<1>carta Creepymon.<2,2><3>Numeee.<2,2>
-DMG200:42 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG200:43 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG300:26 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG300:51 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG400:16 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG400:17 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG400:18 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG400:49 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG500:8 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG500:9 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG500:10 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG500:11 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG500:38 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG500:39 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG600:6 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG600:7 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG600:30 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG600:31 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG700:4 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG700:5 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG700:6 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG700:7 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG700:8 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG700:38 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
-DMG700:39 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2><3>Pronto para salvar.<2,2>
+DMG200:42 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG200:43 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG300:26 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG300:51 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG400:16 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG400:17 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG400:18 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG400:49 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG500:8 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG500:9 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG500:10 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG500:11 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG500:38 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG500:39 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG600:6 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG600:7 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG600:30 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG600:31 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG700:4 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG700:5 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG700:6 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG700:7 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG700:8 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG700:38 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>
+DMG700:39 1: <7>Guardromon<7>Conexão estável.<1>Seus dados estão<1>salvos na rede.<2,2>

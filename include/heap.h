@@ -32,6 +32,9 @@ typedef struct HeapFuncs {
 } HeapFuncs; /* size 0x34 */
 
 extern HeapFuncs heap_funcs;
+#ifdef PC_PORT
+void heap_log_summary(const char *tag); /* PC_PORT: one log line of the heap and the file cache (heap.c) */
+#endif
 
 /* heap_objects: a list of up to 100 objects (those object_create gives a kind), the filter (Object.kind, key1,
  * key2; -1 = any) and cursor of the search in heap_find_next_object, and the list's function table. */

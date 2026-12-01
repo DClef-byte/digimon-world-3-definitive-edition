@@ -3,6 +3,7 @@
  * (< BACK header pill, full-width rows, < / > value regions, clickable footer pills, tap-to-jump loading),
  * exposing the FLOATING PAD toggle in GAME settings, and supporting native Android controllers simultaneously. */
 #include <ctype.h>
+#include <dirent.h>
 #include <math.h>
 #include <signal.h>
 #include <stdio.h>
@@ -15,6 +16,7 @@
 #include "cfg.h"
 #include "migrate.h"
 #include "cloud.h"
+#include "app_core.h"
 #include "i18n.h"
 #include "loading.h"
 #include "plat.h"
@@ -35,18 +37,19 @@ static int android_pick_disc_files(void) { return -1; }
 
 enum {
     S_SPLASH, S_HOME, S_GAME, S_VIDEO, S_HUD, S_CONTROLS, S_SAVES, S_BACKUPS, S_BACKUP_CONFIRM,
-    S_DEBUG, S_BROWSE, S_RESET, S_CLEAN, S_LOADING, S_ERROR,
-    S_CLOUD, S_PAIR_HOST, S_PAIR_ENTER, S_DEVICES, S_REVOKE_CONFIRM, S_RENEW_CONFIRM, S_CONFLICT, S_CONFLICT_CONFIRM,
-    S_SAVE_NOTICE, S_SAVE_NOTICE_CONFIRM
+    S_DEBUG, S_BROWSE, S_RESET, S_CLEAN, S_LOADING, S_ERROR, S_DISC,
+    S_CLOUD, S_PAIR_HOST, S_PAIR_ENTER, S_DEVICES, S_REVOKE_CONFIRM, S_RENEW_CONFIRM, S_CONFLICT, S_CONFLICT_CONFIRM
 };
+enum { DISC_OK, DISC_BAD_IMAGE, DISC_BAD_FILE };
 enum { HI_PLAY, HI_GAME, HI_VIDEO, HI_HUD, HI_CONTROLS, HI_SAVES, HI_DEBUG, HI_RESET, HI_COUNT };
 #define HOME_ROW_Y 74
 #define HOME_ROW_STEP 43
-enum { GAME_LANG, GAME_FF, GAME_LOAD, GAME_SKIP, GAME_BATTLES, GAME_HIT, GAME_TOUCHPAD, GAME_DISC, GAME_N };
-#define GAME_ROW_STEP 40
-enum { VIDEO_WIDESCREEN, VIDEO_SCALING, VIDEO_HZ, VIDEO_RENDERER, VIDEO_FILTER, VIDEO_RESOLUTION, VIDEO_SUBPIXEL, VIDEO_N };
+enum { GAME_LANG, GAME_FF, GAME_LOAD, GAME_SKIP, GAME_BATTLES, GAME_HIT, GAME_BTEXT, GAME_TOUCHPAD, GAME_DISC, GAME_N };
+#define GAME_ROW_STEP 35
+enum { VIDEO_WIDESCREEN, VIDEO_SCALING, VIDEO_HZ, VIDEO_RENDERER, VIDEO_FILTER, VIDEO_RESOLUTION, VIDEO_SUBPIXEL, VIDEO_FMV_CROP, VIDEO_N };
+#define CTRL_ROW_STEP 33 /* glyphs, eight buttons and TURBO */
 #define VIDEO_ROW_Y 76
-#define VIDEO_ROW_STEP 42
+#define VIDEO_ROW_STEP 38
 enum { SAVES_SYNC, SAVES_INTERVAL, SAVES_BACKUPS, SAVES_NOW, SAVES_RESTORE, SAVES_ACCOUNT, SAVES_N };
 /* CLOUD ACCOUNT rows: the first two when this device has no live key, all four once it has one. */
 enum { CLOUD_REGISTER_OR_ADD, CLOUD_LINK, CLOUD_DEVICES, CLOUD_RENEW };
@@ -57,7 +60,7 @@ enum { DEBUG_LOGS, DEBUG_SAVE_LOGS, DEBUG_CLEAN_LOGS, DEBUG_UPDATES, DEBUG_N };
 static Cfg c;
 static CloudState cloud;
 static int screen = S_SPLASH, sel, capture, return_screen = S_HOME;
-static int return_sel;
+static int return_sel, disc_bad;
 static char msg[256], status[256], last_err[256];
 static long splash_t0 = -1;
 #define SPLASH_MS 600
@@ -99,6 +102,8 @@ static char pair_done_msg[160];
 
 /* A sync that found cloud and local both changed waits here for the player's choice. */
 static int conflict_ret, conflict_ret_sel, conflict_choice, conflict_sel, conflict_then_play;
+static int conflict_step;
+static long conflict_tap_ms;
 static char conflict_cloud_info[96], conflict_local_info[96];
 #define CONFLICT_PILL_Y 296
 #define CONFLICT_PILL_W 176
@@ -115,23 +120,6 @@ static int trans_active, trans_dir, trans_cy;
 static long trans_t0;
 static uint32_t *trans_from, *trans_to;
 #define TRANS_MS 180
-
-static const char *lang_label[8] = {"ENGLISH", "PORTUGUESE BR", "FRENCH", "GERMAN", "ITALIAN", "SPANISH", "USA", "JAPANESE"};
-static const char *ff_label[5] = {"OFF", "2X", "4X", "8X", "UNLIMITED"};
-static const char *load_label[5] = {"OFF", "2X", "4X", "8X", "INSTANT"};
-static const char *buf_label[3] = {"OFF", "SHORT", "LONG"};
-static const char *log_label[3] = {"OFF", "SOFT", "HEAVY"};
-static const char *lay_label[4] = {"PS1", "XBOX", "NINTENDO", "CUSTOM"};
-static const char *filt_label[5] = {"NONE", "SHARP", "SCANLINES", "CRT", "SMOOTH"};
-static const char *vert_label[3] = {"PS1", "SMOOTH", "SMOOTH + TEXTURES"};
-static const char *act_label[A_COUNT] = {"CONFIRM / CROSS", "CARD / SQUARE", "BACK / CIRCLE", "MENU / TRIANGLE", "PREV / L1", "NEXT / R1", "START", "SELECT"};
-static const int act_order[A_COUNT] = {A_CROSS, A_CIRCLE, A_TRIANGLE, A_SQUARE, A_L1, A_R1, A_START, A_SELECT};
-static int notice_step;
-static long notice_tap_ms;
-static const char *hud_label[H_COUNT] = {"FIGHT", "TECH", "DIGIVOLVE", "TAG", "BAG", "RUN", "INFO", "BLAST"};
-/* the "Fight button" row (cfg_fight_place + 1): neither layout reads CUSTOM, and choosing on it gives the bottom */
-static const char *fight_label[] = {"CUSTOM", "BOTTOM", "RIGHT"};
-#define HUD_ROWS (H_COUNT + 3)
 
 static const char *S(const char *en) {
     return ui_tr_lookup(en, c.lang);
@@ -202,14 +190,13 @@ static int row_target_y(int s, int idx) {
     case S_GAME: return 76 + idx * GAME_ROW_STEP;
     case S_VIDEO: return VIDEO_ROW_Y + idx * VIDEO_ROW_STEP;
     case S_HUD: return 174 + idx * 23; /* 23, not 25: the eleventh row (Fight button) clears the footer */
-    case S_CONTROLS: return idx == 0 ? 74 : 122 + (idx - 1) * 37;
+    case S_CONTROLS: return idx == 0 ? 74 : 116 + (idx - 1) * CTRL_ROW_STEP;
     case S_SAVES: return 86 + idx * 52;
     case S_BACKUPS: return 114 + (idx - bk_scroll) * 44;
     case S_BROWSE: return 116 + (idx - b_scroll) * 44;
     case S_DEBUG: return 86 + idx * 54;
     case S_CLOUD: return CLOUD_ROW_Y + idx * CLOUD_ROW_STEP;
     case S_DEVICES: return 114 + (idx - dev_scroll) * 44;
-    case S_SAVE_NOTICE: return 226 + idx * 54;
     }
     return -1;
 }
@@ -264,6 +251,7 @@ static void go(int s, int new_sel, int dir) {
     int fy = row_target_y(screen, sel);
     if (fy < 0) fy = H / 2;
     start_trans(dir, fy);
+    capture = 0;
     screen = s;
     sel = new_sel;
     cur_y = (float)row_target_y(s, new_sel);
@@ -278,9 +266,38 @@ static void open_browse(void) {
     go(S_BROWSE, 0, +1);
 }
 
+static int pick_newest_game_disc(void) {
+    char dir[700], best[512] = "";
+    snprintf(dir, sizeof(dir), "%s/game", game_dir);
+    DIR *d = opendir(dir);
+    if (!d) return 0;
+    time_t best_mt = 0;
+    int best_cue = 0;
+    struct dirent *e;
+    while ((e = readdir(d))) {
+        size_t n = strlen(e->d_name);
+        int is_cue = n > 4 && strcasecmp(e->d_name + n - 4, ".cue") == 0;
+        int is_bin = n > 4 && strcasecmp(e->d_name + n - 4, ".bin") == 0;
+        if (!is_cue && !is_bin) continue;
+        char p[1400];
+        snprintf(p, sizeof(p), "%s/%s", dir, e->d_name);
+        struct stat st;
+        if (stat(p, &st) != 0 || !S_ISREG(st.st_mode)) continue;
+        if (!best[0] || st.st_mtime > best_mt || (st.st_mtime == best_mt && is_cue && !best_cue)) {
+            best_mt = st.st_mtime;
+            best_cue = is_cue;
+            snprintf(best, sizeof(best), "%.511s", e->d_name);
+        }
+    }
+    closedir(d);
+    if (!best[0]) return 0;
+    snprintf(disc_path, sizeof(disc_path), "%s/%s", dir, best);
+    return 1;
+}
+
 static void pick_disc_android(void) {
     if (android_pick_disc_files() == 0) {
-        find_disc();
+        if (!pick_newest_game_disc()) find_disc();
         if (disc_path[0]) {
             cfg_save(&c);
             snprintf(status, sizeof(status), "DISC IMPORTED");
@@ -306,11 +323,7 @@ static void busy(const char *what) {
 }
 
 static void fmt_epoch(long ts, char *out, size_t n) {
-    if (ts <= 0) { snprintf(out, n, "?"); return; }
-    time_t t = (time_t)ts;
-    struct tm tm;
-    localtime_r(&t, &tm);
-    strftime(out, n, "%Y-%m-%d %H:%M", &tm);
+    app_fmt_epoch(ts, "?", out, n);
 }
 
 /* then_play: the sync ran on the way into the game, which goes on once the conflict is settled (or put off). */
@@ -340,16 +353,172 @@ static void start_game(int sync);
 
 static void start_game_flow(void) { start_game(1); }
 
-static void conflict_finish(const char *res) {
+static void conflict_finish(const char *res, int proceed) {
     go(conflict_ret, conflict_ret_sel, -1);
     snprintf(status, sizeof(status), "%s", res ? res : "");
-    if (conflict_then_play) start_game(0);
+    if (proceed && conflict_then_play) start_game(0);
+}
+
+/* Minimal SHA-1 for pre-launch disc verification on Android (matches psxstack/runtime/disc.c). */
+static void sha1_block(uint32_t h[5], const uint8_t b[64]) {
+    uint32_t w[80];
+    for (int i = 0; i < 16; i++)
+        w[i] = ((uint32_t)b[i * 4] << 24) | ((uint32_t)b[i * 4 + 1] << 16) | ((uint32_t)b[i * 4 + 2] << 8) | b[i * 4 + 3];
+    for (int i = 16; i < 80; i++) {
+        uint32_t t = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16];
+        w[i] = (t << 1) | (t >> 31);
+    }
+    uint32_t a = h[0], bb = h[1], cc = h[2], d = h[3], e = h[4];
+    for (int i = 0; i < 80; i++) {
+        uint32_t f, k;
+        if (i < 20) { f = (bb & cc) | ((~bb) & d); k = 0x5A827999u; }
+        else if (i < 40) { f = bb ^ cc ^ d; k = 0x6ED9EBA1u; }
+        else if (i < 60) { f = (bb & cc) | (bb & d) | (cc & d); k = 0x8F1BBCDCu; }
+        else { f = bb ^ cc ^ d; k = 0xCA62C1D6u; }
+        uint32_t tmp = ((a << 5) | (a >> 27)) + f + e + k + w[i];
+        e = d; d = cc; cc = (bb << 30) | (bb >> 2); bb = a; a = tmp;
+    }
+    h[0] += a; h[1] += bb; h[2] += cc; h[3] += d; h[4] += e;
+}
+
+static int sha1_file_hex(const char *path, char out[41]) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return -1;
+    uint32_t h[5] = {0x67452301u, 0xEFCDAB89u, 0x98BADCFEu, 0x10325476u, 0xC3D2E1F0u};
+    uint8_t *buf = malloc(65536), tail[128];
+    if (!buf) { fclose(f); return -1; }
+    uint64_t total = 0;
+    size_t rem = 0, r;
+    while ((r = fread(buf, 1, 65536, f)) > 0) {
+        total += r;
+        size_t off = 0;
+        if (rem) {
+            size_t need = 64 - rem;
+            if (r < need) { memcpy(tail + rem, buf, r); rem += r; continue; }
+            memcpy(tail + rem, buf, need);
+            sha1_block(h, tail);
+            off = need; rem = 0;
+        }
+        while (off + 64 <= r) { sha1_block(h, buf + off); off += 64; }
+        if (off < r) { rem = r - off; memcpy(tail, buf + off, rem); }
+    }
+    int io_err = ferror(f);
+    fclose(f);
+    free(buf);
+    if (io_err) return -1;
+    tail[rem++] = 0x80;
+    while ((rem % 64) != 56) tail[rem++] = 0;
+    uint64_t bits = total * 8;
+    for (int i = 7; i >= 0; i--) tail[rem++] = (uint8_t)((bits >> (i * 8)) & 0xFF);
+    for (size_t off = 0; off < rem; off += 64) sha1_block(h, tail + off);
+    snprintf(out, 41, "%08x%08x%08x%08x%08x", h[0], h[1], h[2], h[3], h[4]);
+    return 0;
+}
+
+static int disc_sha1_accepted(const char *hex) {
+    return strcmp(hex, "457cb233349ba841e03b33d8060f8fbcadd45cb3") == 0 ||
+           strcmp(hex, "fbfd1044e4ae0c6128e2e1a679fb6d72dc954b39") == 0;
+}
+
+static int disc_stamp_matches(const char *bin_path, const struct stat *st) {
+    char sp[1024], line[4600];
+    snprintf(sp, sizeof(sp), "%s/dw2003-port/disc-stamps", game_dir);
+    FILE *f = fopen(sp, "r");
+    if (!f) return 0;
+    char *resolved = realpath(bin_path, NULL);
+    const char *canon = resolved ? resolved : bin_path;
+    int ok = 0;
+    while (fgets(line, sizeof(line), f)) {
+        char hex[48], cpath[4096];
+        long long sz = 0, sec = 0, nsec = 0;
+        unsigned long long ino = 0, dev = 0;
+        if (sscanf(line, "%40s %lld %lld.%lld %llu %llu %4095[^\r\n]", hex, &sz, &sec, &nsec, &ino, &dev, cpath) == 7) {
+            if (disc_sha1_accepted(hex) &&
+                sz == (long long)st->st_size && sec == (long long)st->st_mtime &&
+                nsec == (long long)st->st_mtim.tv_nsec &&
+                ino == (unsigned long long)st->st_ino && dev == (unsigned long long)st->st_dev &&
+                strcmp(cpath, canon) == 0) {
+                ok = 1;
+                break;
+            }
+        }
+    }
+    free(resolved);
+    fclose(f);
+    return ok;
+}
+
+/* Pre-launch disc check on Android: dw3_game_main() runs in-process and port_fatal("disc: ...") calls exit(1).
+ * Catching missing/unverified discs here lets Android open S_DISC ("CHECK YOUR DISC") instead of closing the app. */
+static int disc_check_android(const char *path) {
+    char bin[1400];
+    size_t pl = strlen(path);
+    last_err[0] = 0;
+    if (pl > 4 && strcasecmp(path + pl - 4, ".cue") == 0) {
+        FILE *f = fopen(path, "rb");
+        if (!f) { snprintf(last_err, sizeof(last_err), "cannot open %s", path); return DISC_BAD_FILE; }
+        char line[1024];
+        int found = 0;
+        while (fgets(line, sizeof(line), f)) {
+            char *p = line;
+            while (*p == ' ' || *p == '\t') p++;
+            if (strncmp(p, "FILE", 4) != 0 || (p[4] != ' ' && p[4] != '\t')) continue;
+            p += 5;
+            while (*p == ' ' || *p == '\t') p++;
+            char *name, *end;
+            if (*p == '"') { name = p + 1; end = strchr(name, '"'); }
+            else { name = p; end = strpbrk(name, " \t\r\n"); }
+            if (!end || end == name) break;
+            *end = 0;
+            if (name[0] == '/') snprintf(bin, sizeof(bin), "%s", name);
+            else {
+                const char *sl = strrchr(path, '/');
+                int dl = sl ? (int)(sl - path) + 1 : 0;
+                snprintf(bin, sizeof(bin), "%.*s%s", dl, path, name);
+            }
+            found = 1;
+            break;
+        }
+        fclose(f);
+        if (!found) { snprintf(last_err, sizeof(last_err), "no FILE line in .cue"); return DISC_BAD_FILE; }
+    } else {
+        snprintf(bin, sizeof(bin), "%s", path);
+    }
+    struct stat st;
+    if (stat(bin, &st) != 0 || !S_ISREG(st.st_mode)) {
+        snprintf(last_err, sizeof(last_err), "cannot open %.200s", bin);
+        return DISC_BAD_FILE;
+    }
+    if (st.st_size < 100LL * 1024 * 1024 || (st.st_size % 2352) != 0) return DISC_BAD_IMAGE;
+    if (disc_stamp_matches(bin, &st)) return DISC_OK;
+    busy("VERIFYING THE DISC");
+    char hex[41];
+    if (sha1_file_hex(bin, hex) != 0) {
+        snprintf(last_err, sizeof(last_err), "cannot read %.200s", bin);
+        return DISC_BAD_FILE;
+    }
+    if (disc_sha1_accepted(hex)) {
+        return DISC_OK;
+    }
+    return DISC_BAD_IMAGE;
 }
 
 static void start_game(int sync) {
     if (!disc_path[0]) {
         pick_disc_android();
         if (!disc_path[0]) return;
+    }
+    disc_bad = disc_check_android(disc_path);
+    if (disc_bad != DISC_OK) {
+        return_screen = screen;
+        return_sel = sel;
+        go(S_DISC, 0, +1);
+        return;
+    }
+    {
+        char card_p[1024];
+        snprintf(card_p, sizeof(card_p), "%s/card1.mcd", game_dir);
+        if (save_is_valid_mc(card_p, NULL)) save_backup_rotate(game_dir, "card1.mcd", c.backup_max);
     }
     /* SAVES & CLOUD's CLOUD SYNC promises a pull before play. The game runs inside this process and Android kills it
      * rather than letting it exit, so there is no push on exit as on desktop: this same sync pushes the last session's
@@ -365,6 +534,8 @@ static void start_game(int sync) {
     }
     cloud_migrate_saves(&cloud, game_dir); /* after the sync: an old expansion save takes the current schema (migrate.h) */
     if (cfg_save(&c) != 0) {
+        return_screen = screen;
+        return_sel = sel;
         snprintf(msg, sizeof(msg), "Cannot write settings.json");
         go(S_ERROR, 0, +1);
         return;
@@ -418,7 +589,7 @@ static void draw_home(void) {
     };
     static const char *const hints[HI_COUNT] = {
         "Start Digimon World 3 with your saved settings.",
-        "Language, fast-forward, skipping and battle text.",
+        "Language, fast-forward, faster loading and skipping.",
         "Widescreen, GPU resolution, filters and 3D vertices.",
         "Where each battle action sits on your pad.",
         "Your buttons, and the letters the game shows.",
@@ -466,10 +637,10 @@ static void draw_home(void) {
 
 static void draw_video(void) {
     header_touch("VIDEO", 1);
-    char res_val[24];
-    snprintf(res_val, sizeof(res_val), c.iscale == 1 ? "1X (PS1)" : "%dX", c.iscale);
+    char res_val[48];
+    app_fmt_vram(&c, res_val, sizeof(res_val));
     const char *lab[VIDEO_N] = {
-        "WIDESCREEN", "SCALING", "REFRESH RATE", "RENDERER", "FILTER", "RESOLUTION", "3D VERTICES"
+        "WIDESCREEN", "SCALING", "REFRESH RATE", "RENDERER", "FILTER", "RESOLUTION", "3D VERTICES", "FMV AUTOCROP"
     };
     const char *val[VIDEO_N] = {
         (c.widescreen && c.renderer_pc == 0) ? "AUTO" : "OFF",
@@ -478,16 +649,18 @@ static void draw_video(void) {
         c.renderer_pc ? "SOFTWARE" : "GPU",
         c.renderer_pc ? "-" : filt_label[c.filter],
         c.renderer_pc ? "-" : res_val,
-        (c.renderer_pc || c.iscale == 1) ? "-" : vert_label[c.subpixel]
+        (c.renderer_pc || c.iscale == 1) ? "-" : vert_label[c.subpixel],
+        c.fmv_autocrop ? "ON" : "OFF"
     };
     static const char *const desc[VIDEO_N] = {
-        "16:9 widescreen on the GPU renderer.",
-        "Fill screen preserving aspect, or exact integer pixels.",
-        "60 Hz NTSC speed or 50 Hz PAL original timing.",
-        "GPU for widescreen, filters and high-res 3D; Software for classic PS1.",
-        "Image shader applied on the GPU renderer.",
-        "Internal 3D resolution (1X PS1 up to 8X).",
-        "Smooth 3D vertices and perspective textures above 1X."
+        "Battles and field follow the screen's shape, up to 16:9 (auto-selects GPU). Menus stay 4:3.",
+        "FILL stretches cleanly to screen height; INTEGER uses exact multiples.",
+        "60 HZ is the game's own NTSC mode (smoother). 50 HZ is the original PAL speed.",
+        "GPU enables widescreen and shaders; SOFTWARE is exact PS1.",
+        "GPU screen filter (SHARP keeps crisp pixels).",
+        "Scales full PS1 VRAM (1024x512, 1536x512 in 16:9), not just 320x240.",
+        "Above 1X: PS1 wobbles; SMOOTH steadies 3D; + TEXTURES fixes warping.",
+        "Trims the black bars off videos while they play (off by default)."
     };
     int gy = (int)(cur_y >= 0 && cur_screen == S_VIDEO ? cur_y : row_target_y(S_VIDEO, sel));
     draw_focus(32, gy, W - 64, 38, 10, 0);
@@ -495,6 +668,7 @@ static void draw_video(void) {
         int on = i == VIDEO_HZ ? c.hz == 60
                : i == VIDEO_RESOLUTION ? c.iscale > 1
                : i == VIDEO_SUBPIXEL ? c.subpixel > 0
+               : i == VIDEO_FMV_CROP ? c.fmv_autocrop
                : (strcmp(val[i], "OFF") != 0 && strcmp(val[i], "-") != 0);
         int arrows = strcmp(val[i], "-") != 0;
         row_touch(VIDEO_ROW_Y + i * VIDEO_ROW_STEP, 38, lab[i], val[i], i == sel, 0, on && arrows, 0, arrows);
@@ -503,82 +677,49 @@ static void draw_video(void) {
     footer_touch(1, 1, "CHANGE");
 }
 
-static int has_existing_save(void) {
-    char p[1024];
-    snprintf(p, sizeof(p), "%s/card1.mcd", game_dir);
-    return save_is_valid_mc(p, NULL);
-}
-
-static void fresh_save_reset(void) {
-    char card_p[1024], ext_p[1024];
-    save_backup_rotate(game_dir, "card1.mcd", c.backup_max);
-    snprintf(card_p, sizeof(card_p), "%s/card1.mcd", game_dir);
-    snprintf(ext_p, sizeof(ext_p), "%s/card1.def.json", game_dir);
-    unlink(card_p);
-    unlink(ext_p);
-    c.v091_save_ok = 1;
-    cfg_save(&c);
-}
-
-static void draw_save_notice(void) {
-    header_touch("NEW STORY UPDATE (v0.9.1)", 0);
-    rrect(36, 74, W - 72, 134, 12, C_PANEL, 256);
-    rrect_line(36, 74, W - 72, 134, 12, C_GOLD);
-    text(56, 86, S("FRESH SAVE RECOMMENDED"), 20, C_GOLD);
-    text(56, 114, S("v0.9.1 overhauls the campaign story, NPC mini-arcs and ally bonds."), 14, C_TEXT);
-    text(56, 136, S("Continuing an old save can negatively affect the new experience."), 14, C_TEXT);
-    text(56, 160, S("Starting fresh backs up your current card1.mcd into saves_backup/."), 13, C_GREEN);
-    text(56, 182, S("You can restore it anytime under SAVES & CLOUD > RESTORE BACKUP."), 13, C_NOTE);
-
-    int gy = (int)(cur_y >= 0 && cur_screen == S_SAVE_NOTICE ? cur_y : row_target_y(S_SAVE_NOTICE, sel));
-    draw_focus(32, gy, W - 64, 46, 10, sel == 1);
-    row_touch(226, 46, "START FRESH (RECOMMENDED)", "BACKUP + NEW", sel == 0, 0, 1, 0, 0);
-    row_touch(280, 46, "KEEP OLD SAVE", "NOT ADVISED", sel == 1, 1, 0, 0, 0);
-    footer_touch(0, 0, "SELECT");
-}
-
-static void draw_save_notice_confirm(void) {
-    draw_save_notice();
-    rrect(56, 108, W - 112, 256, 14, C_PANEL, 256);
-    rrect_line(56, 108, W - 112, 256, 14, C_RED);
-    text_c(W / 2, 128, S("KEEP OLD SAVE ANYWAY?"), 22, C_RED);
-    text_c(W / 2, 166, S("Old saves miss opening choices, NPC mini-arcs and ally bonds."), 14, C_TEXT);
-    text_c(W / 2, 190, S("This may negatively affect your v0.9.1 experience."), 14, C_GOLD);
-    char pill[64];
-    int step = notice_step < 3 ? notice_step + 1 : 3;
-    snprintf(pill, sizeof(pill), "%s (%d/3)", S("CONFIRM"), step);
-    draw_touch_pill(86, 294, 214, 44, pill, RGB(88, 22, 28), C_RED);
-    draw_touch_pill(340, 294, 214, 44, S("BACK"), RGB(18, 52, 42), C_GREEN);
-}
-
 static void draw_game(void) {
     header_touch("GAME", 1);
-    const char *disc_lbl = "BROWSE...";
+    char disc_short[36] = "BROWSE...";
     if (disc_path[0]) {
         const char *b = strrchr(disc_path, '/');
-        disc_lbl = b ? b + 1 : disc_path;
+        const char *n = b ? b + 1 : disc_path;
+        if (strlen(n) > 26) snprintf(disc_short, sizeof(disc_short), "%.23s...", n);
+        else snprintf(disc_short, sizeof(disc_short), "%s", n);
     }
     const char *lab[GAME_N] = {
         "LANGUAGE", "FAST-FORWARD", "FAST LOAD", "SKIP DIALOGUES", "SKIP BATTLE ANIMS",
-        "   HIT REACTION", "FLOATING PAD", "DISC IMAGE"
+        "   HIT REACTION", "BATTLE TEXT", "FLOATING PAD", "DISC IMAGE"
     };
     const char *val[GAME_N] = {
-        lang_label[c.lang < 0 || c.lang > 7 ? 0 : c.lang],
+        lang_label[c.lang < 0 || c.lang > 6 ? 0 : c.lang],
         ff_label[c.ff],
         load_label[c.load],
         c.skip ? "ON" : "OFF",
         c.battles ? "ON" : "OFF",
         c.battles ? (c.hit ? "ON" : "OFF") : "-",
+        bt_label[c.btext < 0 || c.btext > 2 ? 1 : c.btext],
         c.touch_pad ? "ON" : "OFF",
-        disc_lbl
+        disc_short
+    };
+    static const char *const desc[GAME_N] = {
+        "Game text language (English, Portuguese BR, French, German, Italian, Spanish).",
+        "Speed up gameplay. OFF, 2X, 4X, 8X or UNLIMITED.",
+        "Reads the game's files faster. Movies keep normal speed. OFF, 2X, 4X, 8X or INSTANT.",
+        "Dialogue boxes close on their own.",
+        "Battle moves play without their animation.",
+        "Keep the hit flinch while animations are skipped.",
+        "SKIP: battle text hidden. ASYNC: queued in the HUD without pausing.",
+        "On-screen floating touch controls during gameplay.",
+        "Pick or change your .cue / .bin disc file."
     };
     int gy = (int)(cur_y >= 0 && cur_screen == S_GAME ? cur_y : row_target_y(S_GAME, sel));
-    draw_focus(32, gy, W - 64, 38, 10, 0);
+    draw_focus(32, gy, W - 64, GAME_ROW_STEP - 2, 10, 0);
     for (int i = 0; i < GAME_N; i++) {
         int on = (i == GAME_DISC) ? (disc_path[0] != 0) : (strcmp(val[i], "OFF") != 0 && strcmp(val[i], "-") != 0);
         int arrows = (i != GAME_DISC);
         row_touch(76 + i * GAME_ROW_STEP, 36, lab[i], val[i], i == sel, 0, on, 0, arrows);
     }
+    text(36, 400, S(desc[sel < GAME_N ? sel : 0]), 13, C_NOTE);
     footer_touch(1, 1, "CHANGE");
 }
 
@@ -606,7 +747,7 @@ static void draw_hud(void) {
             else text_r(x - 16, y - 8, names, 13, col);
         }
     }
-    const char *rl[HUD_ROWS] = {"FIGHT", "TECH", "DIGIVOLVE", "TAG", "ITEM", "RUN", "INSPECT", "BLAST", "REMEMBER CURSOR", "BUFFER INPUT",
+    const char *rl[HUD_ROWS] = {"FIGHT", "TECH", "DIGIVOLVE", "TAG", "BAG", "RUN", "INFO", "BLAST", "REMEMBER CURSOR", "BUFFER INPUT",
                                 "FIGHT BUTTON"};
     int gy = (int)(cur_y >= 0 && cur_screen == S_HUD ? cur_y : row_target_y(S_HUD, sel));
     int sbd = sel < H_COUNT && ((dm >> sel) & 1);
@@ -615,12 +756,12 @@ static void draw_hud(void) {
         char g[16], v[48];
         if (i < H_COUNT) {
             glyph(c.hud[i], g);
-            if (capture && i == sel) snprintf(v, sizeof(v), "PRESS A BUTTON...");
+            if (capture && i == sel) snprintf(v, sizeof(v), "%s", S("PRESS A BUTTON..."));
             else snprintf(v, sizeof(v), "< %s [%s] >", place_display(c.hud[i]), g);
         } else if (i == H_COUNT) {
             snprintf(v, sizeof(v), "< %s >", S(c.bmem ? "ON" : "OFF"));
         } else if (i == H_COUNT + 1) {
-            snprintf(v, sizeof(v), "< %s >", buf_label[c.bbuf]);
+            snprintf(v, sizeof(v), "< %s >", S(buf_label[c.bbuf]));
         } else {
             snprintf(v, sizeof(v), "< %s >", S(fight_label[cfg_fight_place(&c) + 1]));
         }
@@ -628,6 +769,7 @@ static void draw_hud(void) {
         text(54, y + 3, S(rl[i]), 16, bd ? C_RED : i == sel ? C_GOLD : C_TEXT);
         text_r(W - 54, y + 3, v, 16, bd ? C_RED : i == sel ? C_GOLD : C_NOTE);
     }
+    if (msg[0]) text_c(W / 2, H - 72, S(msg), 13, C_RED);
     footer_touch(0, 1, bad ? "RESET" : "CYCLE");
 }
 
@@ -637,18 +779,23 @@ static void draw_controls(void) {
     (void)dup_actions(&c, &dm);
     char v[48];
     int gy = (int)(cur_y >= 0 && cur_screen == S_CONTROLS ? cur_y : row_target_y(S_CONTROLS, sel));
-    int sbd = sel > 0 && ((dm >> act_order[sel - 1]) & 1);
-    draw_focus(32, gy, W - 64, 34, 8, sbd);
+    int sbd = sel > 0 && sel <= A_COUNT && ((dm >> act_order[sel - 1]) & 1);
+    draw_focus(32, gy, W - 64, CTRL_ROW_STEP - 2, 8, sbd);
     snprintf(v, sizeof(v), "%s", lay_label[cfg_layout(&c)]);
-    row_touch(74, 34, "BUTTON GLYPHS", v, sel == 0, 0, 0, 0, 1);
+    row_touch(74, 30, "BUTTON GLYPHS", v, sel == 0, 0, 0, 0, 1);
     for (int i = 0; i < A_COUNT; i++) {
-        int a = act_order[i], y = 122 + i * 37, isel = sel == i + 1, bd = (dm >> a) & 1;
+        int a = act_order[i], y = 116 + i * CTRL_ROW_STEP, isel = sel == i + 1, bd = (dm >> a) & 1;
         char g[16];
         glyph(c.pad[a].code, g);
-        if (capture && isel) snprintf(v, sizeof(v), "PRESS A BUTTON...");
+        if (capture && isel) snprintf(v, sizeof(v), "%s", S("PRESS A BUTTON..."));
         else snprintf(v, sizeof(v), "%s [%s]", place_display(c.pad[a].code), g);
-        row_touch(y, 34, act_label[a], v, isel, bd, 0, 0, 0);
+        row_touch(y, 30, act_label[a], v, isel, bd, 0, 0, 0);
     }
+    /* TURBO: the preset buttons for fast-forward (a pad's chord can be captured on the desktop launcher only). */
+    char tb[48];
+    cfg_fmt_ff(&c, tb, sizeof(tb));
+    row_touch(116 + A_COUNT * CTRL_ROW_STEP, 30, "TURBO", tb, sel == A_COUNT + 1, 0, c.ff_n > 0, 0, 1);
+    if (msg[0]) text_c(W / 2, H - 72, S(msg), 13, C_RED);
     footer_touch(0, 1, "RESET");
 }
 
@@ -869,30 +1016,42 @@ static void draw_backups(void) {
 
 /* SEND LOGS: the full zip is saved as ever, then the capped one goes to the server and is dropped. */
 static void send_logs(void) {
-    char nm[128], up[128], id[40] = "", err[96] = "";
-    if (logs_save(nm, sizeof(nm)) != 0) { snprintf(status, sizeof(status), "SAVE LOGS FAILED"); return; }
-    if (logs_pack(up, sizeof(up), 1) != 0) { snprintf(status, sizeof(status), "SAVED %s", nm); return; }
-    char zp[1400];
-    snprintf(zp, sizeof(zp), "%s/%s", game_dir, up);
-    int rc = cloud_send_logs(&cloud, zp, port_version, 0, id, sizeof(id), err, sizeof(err));
-    unlink(zp);
-    if (rc == 0) snprintf(status, sizeof(status), "SENT. REPORT %s. A COPY IS SAVED", id);
-    else snprintf(status, sizeof(status), "NOT SENT: %s. ZIP SAVED", err);
+    /* A report without the game's log cannot be reproduced: the player turns logs on and plays the bug again first. */
+    if (c.logs == 0) {
+        snprintf(status, sizeof(status), "%s", APP_LOGS_OFF);
+        return;
+    }
+    busy("UPLOADING...");
+    app_send_logs(&cloud, port_version, 0, status, sizeof(status));
+}
+
+static int debug_n(void) {
+    UpdateInfo up;
+    update_poll(&up);
+    return up.state == UPDATE_AVAILABLE ? DEBUG_N + 1 : DEBUG_N;
 }
 
 static void draw_debug(void) {
     header_touch("DEBUG", 1);
+    UpdateInfo up;
+    update_poll(&up);
+    int dn = up.state == UPDATE_AVAILABLE ? DEBUG_N + 1 : DEBUG_N;
     int gy = (int)(cur_y >= 0 && cur_screen == S_DEBUG ? cur_y : row_target_y(S_DEBUG, sel));
     draw_focus(32, gy, W - 64, 44, 10, 0);
     row_touch(86, 44, "LOGS", log_label[c.logs], sel == DEBUG_LOGS, 0, c.logs > 0, 0, 1);
     row_touch(140, 44, "SEND LOGS", "UPLOAD", sel == DEBUG_SAVE_LOGS, 0, 0, 0, 0);
     row_touch(194, 44, "CLEAN LOGS", "ASK", sel == DEBUG_CLEAN_LOGS, 0, 0, 0, 0);
     row_touch(248, 44, "CHECK FOR UPDATES", c.update_check ? "ON" : "OFF", sel == DEBUG_UPDATES, 0, c.update_check, 0, 1);
-    if (status[0]) text(40, 322, status, 16, C_GREEN);
+    if (dn > DEBUG_N) {
+        row_touch(302, 44, "NEW VERSION", up.latest, sel == DEBUG_N, 0, 1, 0, 0);
+    }
+    int sy = dn > DEBUG_N ? 354 : 306;
+    if (status[0]) { text(40, sy, status, 14, C_GREEN); sy += 20; }
+    text(40, sy, S("SEND LOGS uploads the logs and your save (RPG data) to the developer."), 13, C_NOTE);
     {
         char bld[96];
         snprintf(bld, sizeof(bld), "BUILD: %s", port_version);
-        text(40, 356, bld, 15, strstr(port_version, "-dirty") ? C_GOLD : C_NOTE);
+        text(40, sy + 20, bld, 13, strstr(port_version, "-dirty") ? C_GOLD : C_NOTE);
     }
     footer_touch(1, 1, "RUN");
 }
@@ -915,7 +1074,7 @@ static void draw_browse(void) {
 
 static void draw_loading(void) {
     char stage[80];
-    snprintf(stage, sizeof(stage), "%s...", launch_stage);
+    snprintf(stage, sizeof(stage), "%s...", S(launch_stage));
     load_draw(&c, plat_now_ms() - launch_t0, stage, launch_pct);
 }
 
@@ -926,6 +1085,30 @@ static void draw_error(void) {
     text(76, 134, msg, 20, C_RED);
     if (last_err[0]) text(76, 174, last_err, 14, C_GOLD);
     footer_touch(0, 1, "OK");
+}
+
+static void draw_disc(void) {
+    const int img = disc_bad != DISC_BAD_FILE;
+    header_touch("CHECK YOUR DISC", 1);
+    rrect(36, 86, W - 72, 232, 12, C_PANEL, 256);
+    rrect_line(36, 86, W - 72, 232, 12, C_GOLD);
+    text(56, 102, S(img ? "NOT THE VERIFIED DISC IMAGE" : "THE DISC FILE COULD NOT BE READ"), 19, C_GOLD);
+    if (img) {
+        text(56, 138, S("Nothing broke: the game checks your disc before it starts."), 14, C_TEXT);
+        text(56, 162, S("It plays one exact image: the Redump dump of"), 14, C_TEXT);
+        text(56, 186, S("Digimon World 2003 (Europe), SLES-03936, as .bin + .cue."), 14, C_TEXT);
+        text(56, 210, S("Patched or differently ripped images don't pass."), 14, C_TEXT);
+        text(56, 244, S("Choose that image and press PLAY again."), 14, C_CYAN);
+    } else {
+        text(56, 146, S("It may have been moved or renamed, or its drive unplugged."), 14, C_TEXT);
+        text(56, 182, S("Choose the disc again and press PLAY."), 14, C_CYAN);
+        if (last_err[0]) {
+            char el[72];
+            snprintf(el, sizeof(el), "%.62s%s", last_err, strlen(last_err) > 62 ? "..." : "");
+            text(56, 218, el, 13, C_NOTE);
+        }
+    }
+    footer_touch(0, 1, "CHOOSE DISC");
 }
 
 static void draw_screen(void) {
@@ -960,6 +1143,7 @@ static void draw_screen(void) {
         break;
     case S_LOADING: draw_loading(); break;
     case S_ERROR: draw_error(); break;
+    case S_DISC: draw_disc(); break;
     case S_CLOUD: draw_cloud(); break;
     case S_PAIR_HOST: draw_pair_host(); break;
     case S_PAIR_ENTER: draw_pair_enter(); break;
@@ -975,18 +1159,22 @@ static void draw_screen(void) {
                     "Other devices stay on the old one.", "YES, NEW ACCOUNT", "NO, KEEP", C_ORANGE);
         break;
     case S_CONFLICT: draw_conflict(); break;
-    case S_CONFLICT_CONFIRM:
+    case S_CONFLICT_CONFIRM: {
         draw_conflict();
+        char rev_line[96], ok_btn[64];
+        int step = conflict_step < 3 ? conflict_step + 1 : 3;
+        snprintf(rev_line, sizeof(rev_line), "REV #%d", cloud.cloud_seq);
         if (conflict_choice == 1) {
+            snprintf(ok_btn, sizeof(ok_btn), "%s (%d/3)", S("YES, UPLOAD"), step);
             modal_touch("OVERWRITE CLOUD SAVE?", "This device's save replaces the cloud's.",
-                        "Other devices get it on their next sync.", "", "YES, UPLOAD", "CANCEL", C_RED);
+                        "Other devices get it on their next sync.", rev_line, ok_btn, "CANCEL", C_RED);
         } else {
+            snprintf(ok_btn, sizeof(ok_btn), "%s (%d/3)", S("YES, DOWNLOAD"), step);
             modal_touch("REPLACE LOCAL SAVE?", "The cloud save replaces this device's.",
-                        "The current one is backed up first.", "", "YES, DOWNLOAD", "CANCEL", C_ORANGE);
+                        "The current one is backed up first.", rev_line, ok_btn, "CANCEL", C_ORANGE);
         }
         break;
-    case S_SAVE_NOTICE: draw_save_notice(); break;
-    case S_SAVE_NOTICE_CONFIRM: draw_save_notice_confirm(); break;
+    }
     default: draw_home(); break;
     }
 }
@@ -1017,12 +1205,13 @@ static void draw(void) {
 
 static void activate_game_row(int row, int dir) {
     switch (row) {
-    case GAME_LANG: c.lang = (c.lang + dir + 8) % 8; break;
+    case GAME_LANG: c.lang = (c.lang + dir + 7) % 7; break;
     case GAME_FF: c.ff = (c.ff + dir + 5) % 5; break;
     case GAME_LOAD: c.load = (c.load + dir + 5) % 5; break;
     case GAME_SKIP: c.skip = !c.skip; break;
-    case GAME_BATTLES: c.battles = !c.battles; break;
+    case GAME_BATTLES: c.battles = !c.battles; if (!c.battles) c.hit = 0; break;
     case GAME_HIT: if (c.battles) c.hit = !c.hit; break;
+    case GAME_BTEXT: c.btext = c.btext == 2 ? 1 : 2; (void)dir; break;
     case GAME_TOUCHPAD: c.touch_pad = !c.touch_pad; break;
     case GAME_DISC: pick_disc_android(); break;
     }
@@ -1038,20 +1227,9 @@ static void activate_video_row(int row, int dir) {
     case VIDEO_FILTER: if (!c.renderer_pc) c.filter = (c.filter + dir + 5) % 5; break;
     case VIDEO_RESOLUTION: if (!c.renderer_pc) c.iscale = (c.iscale - 1 + dir + 8) % 8 + 1; break;
     case VIDEO_SUBPIXEL: if (!c.renderer_pc && c.iscale > 1) c.subpixel = (c.subpixel + dir + 3) % 3; break;
+    case VIDEO_FMV_CROP: c.fmv_autocrop = !c.fmv_autocrop; break;
     }
     cfg_save(&c);
-}
-
-static void notice_confirm_tap(void) {
-    long now = plat_now_ms();
-    if (notice_step > 0 && now - notice_tap_ms < 220) return;
-    notice_tap_ms = now;
-    notice_step++;
-    if (notice_step >= 3) {
-        c.v091_save_ok = 1;
-        cfg_save(&c);
-        go(S_HOME, 0, +1);
-    }
 }
 
 static void activate_home_row(int row) {
@@ -1083,17 +1261,11 @@ static void activate_saves_row(int row, int dir) {
         if (!cloud_active()) { open_cloud_account(); return; }
         c.sync_enabled = !c.sync_enabled;
         break;
-    case SAVES_INTERVAL: {
-        static const int ivs[] = {0, 5, 10, 15, 20, 30};
-        int k = 0;
-        for (int j = 0; j < 6; j++) if (c.sync_interval_min == ivs[j]) k = j;
-        c.sync_interval_min = ivs[(k + dir + 6) % 6];
+    case SAVES_INTERVAL:
+        app_step_sync_interval(&c, dir);
         break;
-    }
     case SAVES_BACKUPS:
-        c.backup_max += dir * 5;
-        if (c.backup_max < 1) c.backup_max = 100;
-        if (c.backup_max > 100) c.backup_max = 1;
+        app_step_backups(&c, dir);
         break;
     case SAVES_NOW:
         if (!cloud_active()) {
@@ -1278,22 +1450,39 @@ static void cloud_poll(void) {
 
 static void conflict_choose(int i) {
     if (i == 2) {
-        conflict_finish(S("SAVES LEFT AS THEY ARE"));
+        conflict_finish(S("SAVES LEFT AS THEY ARE"), 0);
         return;
     }
     conflict_choice = i;
+    conflict_step = 0;
     go(S_CONFLICT_CONFIRM, 0, +1);
 }
 
 static void conflict_apply(void) {
     char res[160] = "";
     busy("SYNCING SAVE...");
-    if (conflict_choice == 0) cloud_pull_card1(&cloud, game_dir, c.backup_max, res, sizeof(res));
-    else cloud_push_card1(&cloud, game_dir, c.backup_max, 1, res, sizeof(res));
-    conflict_finish(res);
+    int rc = conflict_choice == 0
+        ? cloud_pull_card1(&cloud, game_dir, c.backup_max, res, sizeof(res))
+        : cloud_push_card1(&cloud, game_dir, c.backup_max, 1, res, sizeof(res));
+    conflict_finish(res, rc == 0);
+}
+
+static void conflict_confirm_tap(void) {
+    long now = plat_now_ms();
+    if (conflict_step > 0 && now - conflict_tap_ms < 220) return;
+    conflict_tap_ms = now;
+    conflict_step++;
+    if (conflict_step >= 3) {
+        conflict_step = 0;
+        conflict_apply();
+    }
 }
 
 static void revoke_selected(void) {
+    if (dev_count <= 0 || sel < 0 || sel >= dev_count || dev_items[sel].is_current) {
+        go(S_DEVICES, 0, -1);
+        return;
+    }
     char err[128] = "";
     busy("CONNECTING...");
     if (dev_count > 0 && cloud_revoke_device(&cloud, dev_items[sel].device_id, err, sizeof(err)) == 0) {
@@ -1309,15 +1498,74 @@ static void revoke_selected(void) {
     }
 }
 
-static int is_cloud_screen(int s) {
-    return s == S_CLOUD || s == S_PAIR_HOST || s == S_PAIR_ENTER || s == S_DEVICES || s == S_CONFLICT;
+static int touch_dir(int x) { return (x >= 260 && x < 470) ? -1 : +1; }
+
+static void clamp_scroll(int *scroll, int vis) {
+    if (sel < *scroll) *scroll = sel;
+    if (sel >= *scroll + vis) *scroll = sel - vis + 1;
+    if (*scroll < 0) *scroll = 0;
+}
+
+static void do_reset_confirm(void) {
+    app_reset_cfg(&c);
+    go(S_HOME, HI_RESET, -1);
+}
+
+static void do_backup_restore(void) {
+    if (bk_count <= 0) return;
+    char err[128] = "";
+    if (save_backup_restore(game_dir, bk_items[sel].name, c.backup_max, err, sizeof(err)) == 0) {
+        snprintf(status, sizeof(status), "RESTORED %s", bk_items[sel].label);
+    } else {
+        snprintf(status, sizeof(status), "%s", err[0] ? err : "RESTORE FAILED");
+    }
+    go(S_SAVES, SAVES_RESTORE, -1);
+}
+
+static void do_clean_logs(void) {
+    int rm = logs_clean();
+    snprintf(status, sizeof(status), "CLEANED %d FILES", rm);
+    go(S_DEBUG, DEBUG_CLEAN_LOGS, -1);
+}
+
+static void do_hud_step(int row, int dir) {
+    if (row < H_COUNT) c.hud[row] = hud_cycle(c.hud[row], dir);
+    else if (row == H_COUNT) c.bmem = !c.bmem;
+    else if (row == H_COUNT + 1) c.bbuf = (c.bbuf + dir + 3) % 3;
+    else cfg_set_fight_place(&c, cfg_fight_place(&c) != 1);
+    cfg_save(&c);
+}
+
+static void do_browse_activate(int i) {
+    if (i < 0 || i >= b_count) return;
+    if (b_items[i].is_dir) {
+        if (strcmp(b_items[i].name, "..") == 0) {
+            char *sl = strrchr(b_dir, '/');
+            if (sl && sl != b_dir) *sl = 0;
+            else strcpy(b_dir, "/");
+        } else {
+            char nxt[1400];
+            snprintf(nxt, sizeof(nxt), "%s/%s", strcmp(b_dir, "/") ? b_dir : "", b_items[i].name);
+            snprintf(b_dir, sizeof(b_dir), "%.1023s", nxt);
+        }
+        b_count = browse_read(b_dir, b_items, 256);
+        b_scroll = 0;
+        sel = 0;
+    } else {
+        snprintf(disc_path, sizeof(disc_path), "%s/%s", strcmp(b_dir, "/") ? b_dir : "", b_items[i].name);
+        cfg_save(&c);
+        go(S_GAME, GAME_DISC, -1);
+    }
 }
 
 static void on_back(void);
 
 static void on_touch(int code, int x, int y) {
     if (screen == S_SPLASH) {
-        if (code == K_TOUCH_DOWN) go((!c.v091_save_ok && has_existing_save()) ? S_SAVE_NOTICE : S_HOME, 0, +1);
+        if (code == K_TOUCH_DOWN) {
+            touch_drag_scrolled = 1;
+            go(S_HOME, 0, +1);
+        }
         return;
     }
     if (screen == S_LOADING) {
@@ -1354,35 +1602,18 @@ static void on_touch(int code, int x, int y) {
     if (was_drag) return;
 
     if (screen == S_RESET) {
-        if (in_rect(x, y, 90, 294, 210, 44)) {
-            cfg_defaults(&c); cfg_save(&c); go(S_HOME, HI_RESET, -1);
-        } else if (in_rect(x, y, 340, 294, 210, 44) || in_rect(x, y, 520, 14, 98, 36)) {
-            go(S_HOME, HI_RESET, -1);
-        }
+        if (in_rect(x, y, 90, 294, 210, 44)) do_reset_confirm();
+        else if (in_rect(x, y, 340, 294, 210, 44) || in_rect(x, y, 520, 14, 98, 36)) go(S_HOME, HI_RESET, -1);
         return;
     }
     if (screen == S_BACKUP_CONFIRM) {
-        if (in_rect(x, y, 90, 294, 210, 44) && bk_count > 0) {
-            char err[128] = "";
-            if (save_backup_restore(game_dir, bk_items[sel].name, c.backup_max, err, sizeof(err)) == 0) {
-                snprintf(status, sizeof(status), "RESTORED %s", bk_items[sel].label);
-            } else {
-                snprintf(status, sizeof(status), "%s", err[0] ? err : "RESTORE FAILED");
-            }
-            go(S_SAVES, SAVES_RESTORE, -1);
-        } else if (in_rect(x, y, 340, 294, 210, 44)) {
-            go(S_BACKUPS, sel, -1);
-        }
+        if (in_rect(x, y, 90, 294, 210, 44) && bk_count > 0) do_backup_restore();
+        else if (in_rect(x, y, 340, 294, 210, 44)) go(S_BACKUPS, sel, -1);
         return;
     }
     if (screen == S_CLEAN) {
-        if (in_rect(x, y, 90, 294, 210, 44)) {
-            int rm = logs_clean();
-            snprintf(status, sizeof(status), "CLEANED %d FILES", rm);
-            go(S_DEBUG, DEBUG_CLEAN_LOGS, -1);
-        } else if (in_rect(x, y, 340, 294, 210, 44)) {
-            go(S_DEBUG, DEBUG_CLEAN_LOGS, -1);
-        }
+        if (in_rect(x, y, 90, 294, 210, 44)) do_clean_logs();
+        else if (in_rect(x, y, 340, 294, 210, 44)) go(S_DEBUG, DEBUG_CLEAN_LOGS, -1);
         return;
     }
 
@@ -1391,40 +1622,31 @@ static void on_touch(int code, int x, int y) {
         if (in_rect(x, y, 90, 294, 210, 44)) {
             if (screen == S_REVOKE_CONFIRM) revoke_selected();
             else if (screen == S_RENEW_CONFIRM) { register_device(1); go(S_CLOUD, 0, -1); }
-            else conflict_apply();
+            else conflict_confirm_tap();
         } else if (in_rect(x, y, 340, 294, 210, 44) || in_rect(x, y, 520, 14, 98, 36) || in_rect(x, y, 28, H - 46, 126, 36)) {
             on_back();
         }
         return;
     }
 
-    if (screen == S_SAVE_NOTICE_CONFIRM) {
-        if (in_rect(x, y, 86, 294, 214, 44)) {
-            notice_confirm_tap();
-        } else if (in_rect(x, y, 340, 294, 214, 44)) {
-            notice_step = 0;
-            go(S_SAVE_NOTICE, 0, -1);
+    if (screen == S_ERROR) {
+        if (in_rect(x, y, 240, H - 46, 160, 36) || in_rect(x, y, 520, 14, 98, 36) || in_rect(x, y, 28, H - 46, 126, 36)) {
+            go(return_screen, return_sel, -1);
         }
         return;
     }
-    if (screen == S_SAVE_NOTICE) {
-        if (in_rect(x, y, 32, 226, W - 64, 46) || (in_rect(x, y, 240, H - 46, 160, 36) && sel == 0)) {
-            fresh_save_reset();
-            go(S_HOME, 0, +1);
-        } else if (in_rect(x, y, 32, 280, W - 64, 46) || (in_rect(x, y, 240, H - 46, 160, 36) && sel == 1)) {
-            sel = 1;
-            notice_step = 0;
-            go(S_SAVE_NOTICE_CONFIRM, 0, +1);
+    if (screen == S_DISC) {
+        if (in_rect(x, y, 240, H - 46, 160, 36)) {
+            pick_disc_android();
+            if (screen == S_DISC && disc_path[0]) go(return_screen, return_sel, -1);
+        } else if (in_rect(x, y, 520, 14, 98, 36) || in_rect(x, y, 28, H - 46, 126, 36)) {
+            go(return_screen, return_sel, -1);
         }
         return;
     }
 
     if (screen != S_HOME && (in_rect(x, y, 520, 14, 98, 36) || in_rect(x, y, 28, H - 46, 126, 36))) {
-        if (is_cloud_screen(screen)) on_back();
-        else if (screen == S_BROWSE) go(S_GAME, GAME_DISC, -1);
-        else if (screen == S_BACKUPS) go(S_SAVES, SAVES_RESTORE, -1);
-        else if (screen == S_ERROR) go(return_screen, return_sel, -1);
-        else { cfg_save(&c); go(S_HOME, 0, -1); }
+        on_back();
         return;
     }
     if (screen == S_HOME && in_rect(x, y, 452, 14, 166, 36) && open_update_page()) return;
@@ -1447,8 +1669,7 @@ static void on_touch(int code, int x, int y) {
         for (int i = 0; i < GAME_N; i++) {
             if (in_rect(x, y, 32, 76 + i * GAME_ROW_STEP, W - 64, GAME_ROW_STEP)) {
                 sel = i;
-                int dir = (x >= 380 && x < 490) ? -1 : +1;
-                activate_game_row(i, dir);
+                activate_game_row(i, touch_dir(x));
                 return;
             }
         }
@@ -1457,8 +1678,7 @@ static void on_touch(int code, int x, int y) {
         for (int i = 0; i < VIDEO_N; i++) {
             if (in_rect(x, y, 32, VIDEO_ROW_Y + i * VIDEO_ROW_STEP, W - 64, 40)) {
                 sel = i;
-                int dir = (x >= 380 && x < 490) ? -1 : +1;
-                activate_video_row(i, dir);
+                activate_video_row(i, touch_dir(x));
                 return;
             }
         }
@@ -1478,12 +1698,7 @@ static void on_touch(int code, int x, int y) {
         for (int i = 0; i < HUD_ROWS; i++) {
             if (in_rect(x, y, 32, 174 + i * 23, W - 64, 23)) {
                 sel = i;
-                int dir = (x >= 380 && x < 500) ? -1 : +1;
-                if (i < H_COUNT) c.hud[i] = hud_cycle(c.hud[i], dir);
-                else if (i == H_COUNT) c.bmem = !c.bmem;
-                else if (i == H_COUNT + 1) c.bbuf = (c.bbuf + dir + 3) % 3;
-                else cfg_set_fight_place(&c, cfg_fight_place(&c) != 1);
-                cfg_save(&c);
+                do_hud_step(i, touch_dir(x));
                 return;
             }
         }
@@ -1494,9 +1709,9 @@ static void on_touch(int code, int x, int y) {
             cfg_save(&c);
             return;
         }
-        if (in_rect(x, y, 32, 74, W - 64, 38)) {
+        if (in_rect(x, y, 32, 74, W - 64, 32)) {
             sel = 0;
-            int dir = (x >= 380 && x < 490) ? -1 : +1;
+            int dir = touch_dir(x);
             int l = cfg_layout(&c);
             if (l == LAYOUT_CUSTOM) l = LAYOUT_PS1;
             else l = (l + dir + 3) % 3;
@@ -1505,17 +1720,24 @@ static void on_touch(int code, int x, int y) {
             return;
         }
         for (int i = 0; i < A_COUNT; i++) {
-            if (in_rect(x, y, 32, 122 + i * 37, W - 64, 35)) {
+            if (in_rect(x, y, 32, 116 + i * CTRL_ROW_STEP, W - 64, CTRL_ROW_STEP - 1)) {
                 sel = i + 1;
                 capture = !capture;
                 return;
             }
         }
+        if (in_rect(x, y, 32, 116 + A_COUNT * CTRL_ROW_STEP, W - 64, CTRL_ROW_STEP - 1)) {
+            sel = A_COUNT + 1;
+            capture = 0;
+            cfg_ff_cycle(&c, touch_dir(x));
+            cfg_save(&c);
+            return;
+        }
     } else if (screen == S_SAVES) {
         for (int i = 0; i < SAVES_N; i++) {
             if (in_rect(x, y, 32, 86 + i * 52, W - 64, 46)) {
                 sel = i;
-                activate_saves_row(i, (x >= 380 && x < 490) ? -1 : +1);
+                activate_saves_row(i, touch_dir(x));
                 return;
             }
         }
@@ -1568,7 +1790,8 @@ static void on_touch(int code, int x, int y) {
             }
         }
     } else if (screen == S_DEBUG) {
-        for (int i = 0; i < DEBUG_N; i++) {
+        int dn = debug_n();
+        for (int i = 0; i < dn; i++) {
             if (in_rect(x, y, 32, 86 + i * 54, W - 64, 44)) {
                 sel = i;
                 if (i == DEBUG_LOGS) { c.logs = (c.logs + 1) % 3; cfg_save(&c); }
@@ -1578,6 +1801,8 @@ static void on_touch(int code, int x, int y) {
                     go(S_CLEAN, 0, +1);
                 } else if (i == DEBUG_UPDATES) {
                     toggle_update_check();
+                } else if (i == DEBUG_N) {
+                    open_update_page();
                 }
                 return;
             }
@@ -1593,24 +1818,7 @@ static void on_touch(int code, int x, int y) {
         for (int i = b_scroll; i < b_count && i < b_scroll + BROWSE_VIS; i++) {
             if (in_rect(x, y, 32, 116 + (i - b_scroll) * 44, W - 64, 40)) {
                 sel = i;
-                if (b_items[i].is_dir) {
-                    if (strcmp(b_items[i].name, "..") == 0) {
-                        char *sl = strrchr(b_dir, '/');
-                        if (sl && sl != b_dir) *sl = 0;
-                        else strcpy(b_dir, "/");
-                    } else {
-                        char nxt[1400];
-                        snprintf(nxt, sizeof(nxt), "%s/%s", strcmp(b_dir, "/") ? b_dir : "", b_items[i].name);
-                        snprintf(b_dir, sizeof(b_dir), "%.1023s", nxt);
-                    }
-                    b_count = browse_read(b_dir, b_items, 256);
-                    b_scroll = 0;
-                    sel = 0;
-                } else {
-                    snprintf(disc_path, sizeof(disc_path), "%s/%s", strcmp(b_dir, "/") ? b_dir : "", b_items[i].name);
-                    cfg_save(&c);
-                    go(S_GAME, GAME_DISC, -1);
-                }
+                do_browse_activate(i);
                 return;
             }
         }
@@ -1622,29 +1830,38 @@ static void on_touch(int code, int x, int y) {
 static void on_back(void) {
     if (capture) { capture = 0; return; }
     switch (screen) {
-    case S_SPLASH: case S_HOME: case S_LOADING: case S_SAVE_NOTICE: return;
-    case S_SAVE_NOTICE_CONFIRM: notice_step = 0; go(S_SAVE_NOTICE, 0, -1); return;
+    case S_SPLASH: case S_HOME: case S_LOADING: return;
     case S_RESET: go(S_HOME, HI_RESET, -1); return;
     case S_BACKUP_CONFIRM: go(S_BACKUPS, sel, -1); return;
     case S_CLEAN: go(S_DEBUG, DEBUG_CLEAN_LOGS, -1); return;
     case S_BROWSE: go(S_GAME, GAME_DISC, -1); return;
     case S_BACKUPS: go(S_SAVES, SAVES_RESTORE, -1); return;
-    case S_ERROR: go(return_screen, return_sel, -1); return;
+    case S_ERROR: case S_DISC: go(return_screen, return_sel, -1); return;
     case S_CLOUD: status[0] = 0; go(S_SAVES, SAVES_ACCOUNT, -1); return;
     case S_PAIR_HOST: pair_host_leave(); return;
     case S_PAIR_ENTER: status[0] = 0; go(S_CLOUD, CLOUD_LINK, -1); return;
     case S_DEVICES: status[0] = 0; go(S_CLOUD, CLOUD_DEVICES, -1); return;
     case S_REVOKE_CONFIRM: go(S_DEVICES, sel, -1); return;
     case S_RENEW_CONFIRM: go(S_CLOUD, CLOUD_RENEW, -1); return;
-    case S_CONFLICT: conflict_finish(S("SAVES LEFT AS THEY ARE")); return;
-    case S_CONFLICT_CONFIRM: go(S_CONFLICT, 0, -1); return;
+    case S_CONFLICT: conflict_finish(S("SAVES LEFT AS THEY ARE"), 0); return;
+    case S_CONFLICT_CONFIRM: conflict_step = 0; go(S_CONFLICT, 0, -1); return;
+    case S_HUD:
+        if (dup_hud(&c, NULL)) { snprintf(msg, sizeof(msg), "SAME BUTTON ON TWO ROWS - FIX IT BEFORE LEAVING"); return; }
+        cfg_save(&c); go(S_HOME, HI_HUD, -1); return;
+    case S_CONTROLS:
+        if (dup_actions(&c, NULL)) { snprintf(msg, sizeof(msg), "SAME BUTTON ON TWO ROWS - FIX IT BEFORE LEAVING"); return; }
+        cfg_save(&c); go(S_HOME, HI_CONTROLS, -1); return;
+    case S_GAME: cfg_save(&c); go(S_HOME, HI_GAME, -1); return;
+    case S_VIDEO: cfg_save(&c); go(S_HOME, HI_VIDEO, -1); return;
+    case S_SAVES: cfg_save(&c); go(S_HOME, HI_SAVES, -1); return;
+    case S_DEBUG: cfg_save(&c); go(S_HOME, HI_DEBUG, -1); return;
     default: cfg_save(&c); go(S_HOME, 0, -1); return;
     }
 }
 
 static void on_key(int code) {
     if (code == K_BACK) { on_back(); return; }
-    if (screen == S_SPLASH) { go((!c.v091_save_ok && has_existing_save()) ? S_SAVE_NOTICE : S_HOME, 0, +1); return; }
+    if (screen == S_SPLASH) { go(S_HOME, 0, +1); return; }
     if (screen == S_LOADING) { load_press(code); return; }
     if (capture) {
         /* As the desktop launcher's (main.c, on_press): a face button, a shoulder, Start or Select binds, the d-pad
@@ -1671,69 +1888,101 @@ static void on_key(int code) {
         if (code == K_UP || code == K_DOWN) { kp_sel = (kp_sel + KP_COLS) % KP_KEYS; return; }
         if (code == K_LEFT) { kp_sel = (kp_sel + KP_KEYS - 1) % KP_KEYS; return; }
         if (code == K_RIGHT) { kp_sel = (kp_sel + 1) % KP_KEYS; return; }
-        if (code == btn_ok() || code == K_SOUTH) { pair_key(kp_sel); return; }
+        if (code == btn_ok()) { pair_key(kp_sel); return; }
     }
     if (screen == S_CONFLICT) {
         if (code == K_LEFT) { conflict_sel = (conflict_sel + 2) % 3; return; }
         if (code == K_RIGHT) { conflict_sel = (conflict_sel + 1) % 3; return; }
-        if (code == btn_ok() || code == K_SOUTH) { conflict_choose(conflict_sel); return; }
+        if (code == btn_ok()) { conflict_choose(conflict_sel); return; }
     }
-    if (code == K_UP) {
+    if (screen == S_PAIR_HOST && !pair_done && !strcmp(pair_st.status, "awaiting_approval") &&
+        code == c.pad[A_TRIANGLE].code) {
+        pair_host_answer(0);
+        return;
+    }
+    if (screen == S_BROWSE && code == c.pad[A_TRIANGLE].code) {
+        if (android_pick_disc_files() == 0) {
+            find_disc();
+            if (disc_path[0]) { cfg_save(&c); go(S_GAME, GAME_DISC, -1); }
+        }
+        return;
+    }
+    if (code == K_UP || code == K_DOWN) {
+        if (screen == S_BACKUP_CONFIRM || screen == S_REVOKE_CONFIRM || screen == S_RESET ||
+            screen == S_CLEAN || screen == S_RENEW_CONFIRM || screen == S_CONFLICT_CONFIRM ||
+            screen == S_ERROR || screen == S_DISC) {
+            return;
+        }
+        int dir = code == K_UP ? -1 : +1;
         int n = screen == S_HOME ? HI_COUNT : screen == S_GAME ? GAME_N : screen == S_VIDEO ? VIDEO_N :
-                screen == S_HUD ? HUD_ROWS : screen == S_CONTROLS ? (A_COUNT + 1) : screen == S_SAVES ? SAVES_N :
-                screen == S_DEBUG ? DEBUG_N : screen == S_BROWSE ? b_count : screen == S_BACKUPS ? bk_count :
-                screen == S_CLOUD ? cloud_n() : screen == S_DEVICES ? dev_count : screen == S_SAVE_NOTICE ? 2 : 1;
-        if (n > 0) sel = (sel - 1 + n) % n;
-        if (screen == S_BROWSE && sel < b_scroll) b_scroll = sel;
-        if (screen == S_BACKUPS && sel < bk_scroll) bk_scroll = sel;
-        if (screen == S_DEVICES && sel < dev_scroll) dev_scroll = sel;
-    } else if (code == K_DOWN) {
-        int n = screen == S_HOME ? HI_COUNT : screen == S_GAME ? GAME_N : screen == S_VIDEO ? VIDEO_N :
-                screen == S_HUD ? HUD_ROWS : screen == S_CONTROLS ? (A_COUNT + 1) : screen == S_SAVES ? SAVES_N :
-                screen == S_DEBUG ? DEBUG_N : screen == S_BROWSE ? b_count : screen == S_BACKUPS ? bk_count :
-                screen == S_CLOUD ? cloud_n() : screen == S_DEVICES ? dev_count : screen == S_SAVE_NOTICE ? 2 : 1;
-        if (n > 0) sel = (sel + 1) % n;
-        if (screen == S_BROWSE && sel >= b_scroll + BROWSE_VIS) b_scroll = sel - BROWSE_VIS + 1;
-        if (screen == S_BACKUPS && sel >= bk_scroll + LIST_VIS) bk_scroll = sel - LIST_VIS + 1;
-        if (screen == S_DEVICES && sel >= dev_scroll + LIST_VIS) dev_scroll = sel - LIST_VIS + 1;
+                screen == S_HUD ? HUD_ROWS : screen == S_CONTROLS ? (A_COUNT + 2) : screen == S_SAVES ? SAVES_N :
+                screen == S_DEBUG ? debug_n() : screen == S_BROWSE ? b_count : screen == S_BACKUPS ? bk_count :
+                screen == S_CLOUD ? cloud_n() : screen == S_DEVICES ? dev_count : 1;
+        if (n > 0) sel = (sel + dir + n) % n;
+        if (screen == S_BROWSE) clamp_scroll(&b_scroll, BROWSE_VIS);
+        if (screen == S_BACKUPS) clamp_scroll(&bk_scroll, LIST_VIS);
+        if (screen == S_DEVICES) clamp_scroll(&dev_scroll, LIST_VIS);
+    } else if ((code == K_L1 || code == K_R1) && screen == S_SAVES && sel == SAVES_BACKUPS) {
+        activate_saves_row(SAVES_BACKUPS, code == K_L1 ? -10 : +10);
     } else if (code == K_LEFT || code == K_RIGHT) {
         int dir = code == K_LEFT ? -1 : +1;
         if (screen == S_GAME) activate_game_row(sel, dir);
         else if (screen == S_VIDEO) activate_video_row(sel, dir);
         else if (screen == S_SAVES && (sel == SAVES_INTERVAL || sel == SAVES_BACKUPS)) activate_saves_row(sel, dir);
-        else if (screen == S_HUD && sel < H_COUNT) { c.hud[sel] = hud_cycle(c.hud[sel], dir); cfg_save(&c); }
-        else if (screen == S_HUD && sel == HUD_ROWS - 1) { cfg_set_fight_place(&c, cfg_fight_place(&c) != 1); cfg_save(&c); }
+        else if (screen == S_HUD) do_hud_step(sel, dir);
+        else if (screen == S_CONTROLS && sel == A_COUNT + 1) {
+            cfg_ff_cycle(&c, dir);
+            cfg_save(&c);
+        }
         else if (screen == S_CONTROLS && sel == 0) {
             int l = cfg_layout(&c);
             cfg_set_layout(&c, l == LAYOUT_CUSTOM ? LAYOUT_PS1 : (l + dir + 3) % 3);
             cfg_save(&c);
         }
-    } else if (code == btn_ok() || code == K_SOUTH) {
+    } else if (code == btn_ok()) {
         if (screen == S_HOME) activate_home_row(sel);
         else if (screen == S_GAME) activate_game_row(sel, +1);
         else if (screen == S_VIDEO) activate_video_row(sel, +1);
-        else if (screen == S_SAVE_NOTICE) {
-            if (sel == 0) { fresh_save_reset(); go(S_HOME, 0, +1); }
-            else { notice_step = 0; go(S_SAVE_NOTICE_CONFIRM, 0, +1); }
+        else if (screen == S_HUD) do_hud_step(sel, +1);
+        else if (screen == S_CONTROLS) {
+            if (sel == 0) {
+                int l = cfg_layout(&c);
+                cfg_set_layout(&c, l == LAYOUT_CUSTOM ? LAYOUT_PS1 : (l + 1) % 3);
+                cfg_save(&c);
+            } else if (sel == A_COUNT + 1) {
+                cfg_ff_cycle(&c, +1);
+                cfg_save(&c);
+            } else {
+                capture = 1;
+            }
         }
-        else if (screen == S_SAVE_NOTICE_CONFIRM) notice_confirm_tap();
         else if (screen == S_SAVES) activate_saves_row(sel, +1);
         else if (screen == S_CLOUD) activate_cloud_row(sel);
         else if (screen == S_PAIR_HOST && !pair_done && !strcmp(pair_st.status, "awaiting_approval")) pair_host_answer(1);
         else if (screen == S_DEVICES && dev_count > 0 && !dev_items[sel].is_current && !strcmp(dev_items[sel].status, "active")) {
             go(S_REVOKE_CONFIRM, sel, +1);
         }
+        else if (screen == S_BACKUPS && bk_count > 0) go(S_BACKUP_CONFIRM, sel, +1);
+        else if (screen == S_BROWSE) do_browse_activate(sel);
+        else if (screen == S_RESET) do_reset_confirm();
+        else if (screen == S_CLEAN) do_clean_logs();
+        else if (screen == S_BACKUP_CONFIRM) do_backup_restore();
+        else if (screen == S_REVOKE_CONFIRM) revoke_selected();
+        else if (screen == S_RENEW_CONFIRM) { register_device(1); go(S_CLOUD, 0, -1); }
+        else if (screen == S_CONFLICT_CONFIRM) conflict_confirm_tap();
+        else if (screen == S_ERROR) go(return_screen, return_sel, -1);
+        else if (screen == S_DISC) { pick_disc_android(); if (screen == S_DISC && disc_path[0]) go(return_screen, return_sel, -1); }
         else if (screen == S_DEBUG) {
             if (sel == DEBUG_LOGS) { c.logs = (c.logs + 1) % 3; cfg_save(&c); }
+            else if (sel == DEBUG_SAVE_LOGS) send_logs();
             else if (sel == DEBUG_CLEAN_LOGS) go(S_CLEAN, 0, +1);
             else if (sel == DEBUG_UPDATES) toggle_update_check();
+            else if (sel == DEBUG_N) open_update_page();
         }
-    } else if (code == btn_back() || code == K_EAST) {
-        if (is_cloud_screen(screen) || screen == S_REVOKE_CONFIRM || screen == S_RENEW_CONFIRM ||
-            screen == S_CONFLICT_CONFIRM || screen == S_SAVE_NOTICE || screen == S_SAVE_NOTICE_CONFIRM) on_back();
-        else if (screen != S_HOME) { cfg_save(&c); go(S_HOME, 0, -1); }
+    } else if (code == btn_back()) {
+        on_back();
     } else if (code == btn_start()) {
-        if (screen != S_SAVE_NOTICE && screen != S_SAVE_NOTICE_CONFIRM) start_game_flow();
+        if (screen == S_HOME || screen == S_GAME || screen == S_VIDEO || screen == S_DEBUG) start_game_flow();
     }
 }
 
@@ -1753,15 +2002,14 @@ int dw3_android_launcher_run(int kind, const char *script, int *out_touch_pad, i
     trans_from = malloc((size_t)ui_w * ui_h * sizeof(uint32_t));
     trans_to = malloc((size_t)ui_w * ui_h * sizeof(uint32_t));
 
-    cfg_load(&c);
     find_disc();
-    if (!disc_path[0]) cfg_load(&c);
+    cfg_load(&c);
     cloud_state_load(&cloud, game_dir);
     update_check_start(game_dir, port_version, c.update_check);
 
     while (!android_done) {
         if (screen == S_SPLASH && splash_t0 >= 0 && plat_now_ms() - splash_t0 >= SPLASH_MS) {
-            go((!c.v091_save_ok && has_existing_save()) ? S_SAVE_NOTICE : S_HOME, 0, +1);
+            go(S_HOME, 0, +1);
         }
         if (screen == S_LOADING) {
             long now = plat_now_ms();
@@ -1804,8 +2052,8 @@ int dw3_android_launcher_run(int kind, const char *script, int *out_touch_pad, i
     plat_release();
 
     if (out_touch_pad) *out_touch_pad = c.touch_pad;
-    /* With the Xbox layout the touch pad's face buttons carry the letters the game's prompts print for them (owner's
-     * check on the phone: circle is A, triangle B, square X, cross Y) at an Xbox pad's places (A bottom, B right, X
+    /* With the Xbox layout the touch pad's face buttons carry the letters the game's prompts print for them
+     * (checked on the phone: circle is A, triangle B, square X, cross Y) at an Xbox pad's places (A bottom, B right, X
      * left, Y top); each still sends its own PS1 button. Any other layout keeps the PS1 diamond and shapes. */
     {
         int place[4];
@@ -1826,12 +2074,89 @@ int dw3_android_launcher_run(int kind, const char *script, int *out_touch_pad, i
 }
 
 #ifdef DW3_ANDROID_STANDALONE_TEST
+const char port_version[] = "dev";
+void dw3_touch_pad_set_faces(const int place[4], const char letter[4]) { (void)place; (void)letter; }
+
+static int android_self_test(const char *tmp) {
+    int fails = 0;
+    #define acheck(cond, label) do { \
+        if (cond) printf("android-self-test: ok     %s\n", (label)); \
+        else { printf("android-self-test: FAIL   %s\n", (label)); fails++; } \
+    } while (0)
+
+    is_android = 1; is_pc = 0; is_portmaster = 0;
+    mkdir(tmp, 0755);
+    snprintf(game_dir, sizeof(game_dir), "%s", tmp);
+    if (plat_open(PLAT_NULL, "") != 0) { fprintf(stderr, "plat_open failed\n"); return 1; }
+
+    /* 1. Reset settings restores defaults and opens S_HOME */
+    cfg_defaults(&c);
+    c.hz = 50;
+    do_reset_confirm();
+    acheck(screen == S_HOME && c.hz == 60, "S_RESET restores default settings and opens S_HOME");
+
+    /* 3. S_CONFLICT: DECIDE LATER / Back must not launch the game */
+    conflict_ret = S_HOME; conflict_ret_sel = HI_PLAY; conflict_then_play = 1;
+    screen = S_CONFLICT;
+    conflict_choose(2);
+    acheck(screen == S_HOME, "S_CONFLICT DECIDE LATER returns to S_HOME without launching");
+
+    /* 3b. Pre-launch disc check catches missing and invalid images */
+    acheck(disc_check_android("/nonexistent/dw2003.bin") == DISC_BAD_FILE, "disc_check_android returns DISC_BAD_FILE for missing file");
+    {
+        char bp[600];
+        snprintf(bp, sizeof(bp), "%s/bad.bin", tmp);
+        FILE *bf = fopen(bp, "wb");
+        if (bf) { fputs("not a ps1 disc", bf); fclose(bf); }
+        acheck(disc_check_android(bp) == DISC_BAD_IMAGE, "disc_check_android returns DISC_BAD_IMAGE for invalid disc");
+    }
+
+    /* 4. Render every screen in all 6 languages without crashing */
+    static const int screens[] = {
+        S_SPLASH, S_HOME, S_GAME, S_VIDEO, S_HUD, S_CONTROLS, S_SAVES, S_BACKUPS, S_BACKUP_CONFIRM,
+        S_DEBUG, S_BROWSE, S_RESET, S_CLEAN, S_LOADING, S_ERROR, S_DISC, S_CLOUD, S_PAIR_HOST, S_PAIR_ENTER,
+        S_DEVICES, S_REVOKE_CONFIRM, S_RENEW_CONFIRM, S_CONFLICT, S_CONFLICT_CONFIRM
+    };
+    for (int lang = 0; lang < 6; lang++) {
+        c.lang = lang;
+        for (unsigned i = 0; i < sizeof(screens) / sizeof(screens[0]); i++) {
+            screen = screens[i];
+            sel = 0;
+            draw();
+        }
+    }
+    acheck(1, "all 24 Android screens drawn across all 6 languages");
+
+    /* 5. Key i18n strings used by Android screens must resolve to non-English in PT-BR */
+    c.lang = 1;
+    static const char *const must_tr[] = {
+        "Scales full PS1 VRAM (1024x512, 1536x512 in 16:9), not just 320x240.",
+        "On-screen floating touch controls during gameplay.",
+        "SEND LOGS uploads the logs and your save (RPG data) to the developer.",
+        "CONFIRM", "BACK", "BAG", "FIGHT"
+    };
+    int tr_bad = 0;
+    for (unsigned i = 0; i < sizeof(must_tr) / sizeof(must_tr[0]); i++) {
+        if (strcmp(S(must_tr[i]), must_tr[i]) == 0) {
+            fprintf(stderr, "missing PT-BR translation: %s\n", must_tr[i]);
+            tr_bad++;
+        }
+    }
+    acheck(tr_bad == 0, "all key Android UI strings resolve in i18n.h (PT-BR)");
+
+    plat_release();
+    printf("android-self-test: %s (%d failures)\n", fails ? "FAILED" : "all checks passed", fails);
+    #undef acheck
+    return fails ? 1 : 0;
+}
+
 int main(int argc, char **argv) {
     int kind = PLAT_SDL, tp = 1, lg = 0;
     const char *script = NULL;
     char disc[1200] = "";
     for (int i = 1; i < argc; i++) {
-        if (!strcmp(argv[i], "--null") && i + 1 < argc) { kind = PLAT_NULL; script = argv[++i]; }
+        if (!strcmp(argv[i], "--self-test") && i + 1 < argc) return android_self_test(argv[i + 1]);
+        else if (!strcmp(argv[i], "--null") && i + 1 < argc) { kind = PLAT_NULL; script = argv[++i]; }
         else if (!strcmp(argv[i], "--shots") && i + 1 < argc) plat_shot_dir = argv[++i];
         else if (!strcmp(argv[i], "--dir") && i + 1 < argc) snprintf(game_dir, sizeof(game_dir), "%s", argv[++i]);
     }

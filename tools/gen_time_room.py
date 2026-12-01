@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Time Room's trials (owner, 2026-11-17): the gatekeeper before the Warp Gate to
+"""The Time Room's trials: the gatekeeper before the Warp Gate to
 the Gunslinger. Each trial is one battle of three enemy members brought in one after the other (a boss battle's native
 entrance, as the DRI Gauntlet's), the challenger's own team; the levels climb towards Galacticmon's (65, then 70) so the
 three together tell whether the party is ready for the point of no return.
@@ -7,7 +7,7 @@ three together tell whether the party is ready for the point of no return.
   tools/venv/bin/python tools/gen_time_room.py           # print the table
   tools/venv/bin/python tools/gen_time_room.py --apply   # write port/game/definitive_time_room_table.c
 
-The stats of a species at a level come from its own rows in the game's battles (gen_dri_challenges.stage_of), the
+The stats of a species at a level come from its own rows in the game's battles (game_tables.stage_of), the
 battle it is set up as is an existing boss battle near the trial's top level (no escape, not one of the special ones),
 so its kind and immunities are a boss's. The trials give nothing (definitive_time_room.c skips the results screen)."""
 import argparse
@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-import gen_dri_challenges as g  # noqa: E402
+import game_tables as g  # noqa: E402
 
 GEN = ROOT / "port/game/definitive_time_room_table.c"
 
@@ -29,14 +29,14 @@ TRIALS = [
     ("Myotismon", [231, 115, 228], [63, 65, 67]),     # Puppetmon, Machinedramon, Piedmon: the Dark Masters
 ]
 # The Oikawa's arc (definitive_story.c, step 27): he blocks the way out of the Bug Maze Pit, around the party's level
-# there (~30). The owner's Dinohyumon and MaloMyotismon are not on the disc: Mummymon and VenomMyotismon stand in, the
+# there (~30). The wanted Dinohyumon and MaloMyotismon are not on the disc: Mummymon and VenomMyotismon stand in, the
 # same team he brings again to the Time Room.
 ARC = ("Oikawa's arc", [365, 364, 236], [28, 30, 32])  # Arukenimon, Mummymon, VenomMyotismon
 
 
 def table(trials=None):
     c = g.constants()
-    names, _order = g.species()
+    names, _order = g.species_names()
     rows, battles = g.battle_rows()
     out = []
     for who, species, levels in trials or TRIALS:

@@ -29,6 +29,37 @@
 extern int is_portmaster, is_android;
 static int kind_open = -1;
 const char *plat_shot_dir = ".";
+char plat_key_name[64];
+#define KMAP_MAX 16
+static struct { char name[64]; int code; } kmap[KMAP_MAX];
+static int kmap_n;
+
+void plat_key_map(const char *const *names, const int *codes, int n) {
+    kmap_n = 0;
+    for (int i = 0; i < n && kmap_n < KMAP_MAX; i++) {
+        if (!names[i][0]) continue;
+        snprintf(kmap[kmap_n].name, sizeof(kmap[kmap_n].name), "%s", names[i]);
+        kmap[kmap_n++].code = codes[i];
+    }
+}
+
+static int kmap_code(const char *name) {
+    for (int i = 0; i < kmap_n; i++) {
+        if (!strcmp(kmap[i].name, name)) return kmap[i].code;
+    }
+    return 0;
+}
+static int key_capture;
+void plat_key_capture(int on) { key_capture = on; }
+
+int plat_key_known(const char *name) {
+#if defined(HAVE_SDL2) || defined(HAVE_SDL3)
+    return SDL_GetScancodeFromName(name) != SDL_SCANCODE_UNKNOWN;
+#else
+    (void)name;
+    return 1;
+#endif
+}
 static int desk_w = 1280, desk_h = 720;
 
 void plat_desktop_size(int *w, int *h) {
@@ -337,16 +368,8 @@ static int sdl_open(void) {
 
 static int key_code(SDL_Keycode k) {
     switch (k) {
-    case SDLK_RETURN: case SDLK_z: return K_SOUTH;
-    case SDLK_x: case SDLK_BACKSPACE: case SDLK_ESCAPE: return K_EAST;
-    case SDLK_s: return K_WEST;
-    case SDLK_a: return K_NORTH;
-    case SDLK_q: return K_L1;
-    case SDLK_e: return K_R1;
-    case SDLK_1: return K_L2;
-    case SDLK_3: return K_R2;
-    case SDLK_TAB: return K_SELECT;
-    case SDLK_SPACE: return K_START;
+    case SDLK_RETURN: return K_SOUTH;
+    case SDLK_BACKSPACE: case SDLK_ESCAPE: return K_EAST;
     case SDLK_UP: return K_UP;
     case SDLK_DOWN: return K_DOWN;
     case SDLK_LEFT: return K_LEFT;
@@ -365,6 +388,8 @@ static int btn_code(int b) {
     case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return K_R1;
     case SDL_CONTROLLER_BUTTON_BACK: return K_SELECT;
     case SDL_CONTROLLER_BUTTON_START: return K_START;
+    case SDL_CONTROLLER_BUTTON_LEFTSTICK: return K_L3;
+    case SDL_CONTROLLER_BUTTON_RIGHTSTICK: return K_R3;
     case SDL_CONTROLLER_BUTTON_DPAD_UP: return K_UP;
     case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return K_DOWN;
     case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return K_LEFT;
@@ -445,16 +470,8 @@ static int sdl_open(void) {
 
 static int key_code(SDL_Keycode k) {
     switch (k) {
-    case SDLK_RETURN: case SDLK_Z: return K_SOUTH;
-    case SDLK_X: case SDLK_BACKSPACE: case SDLK_ESCAPE: return K_EAST;
-    case SDLK_S: return K_WEST;
-    case SDLK_A: return K_NORTH;
-    case SDLK_Q: return K_L1;
-    case SDLK_E: return K_R1;
-    case SDLK_1: return K_L2;
-    case SDLK_3: return K_R2;
-    case SDLK_TAB: return K_SELECT;
-    case SDLK_SPACE: return K_START;
+    case SDLK_RETURN: return K_SOUTH;
+    case SDLK_BACKSPACE: case SDLK_ESCAPE: return K_EAST;
     case SDLK_UP: return K_UP;
     case SDLK_DOWN: return K_DOWN;
     case SDLK_LEFT: return K_LEFT;
@@ -473,6 +490,8 @@ static int btn_code(int b) {
     case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: return K_R1;
     case SDL_GAMEPAD_BUTTON_BACK: return K_SELECT;
     case SDL_GAMEPAD_BUTTON_START: return K_START;
+    case SDL_GAMEPAD_BUTTON_LEFT_STICK: return K_L3;
+    case SDL_GAMEPAD_BUTTON_RIGHT_STICK: return K_R3;
     case SDL_GAMEPAD_BUTTON_DPAD_UP: return K_UP;
     case SDL_GAMEPAD_BUTTON_DPAD_DOWN: return K_DOWN;
     case SDL_GAMEPAD_BUTTON_DPAD_LEFT: return K_LEFT;
@@ -489,6 +508,7 @@ static int code_of(const char *t) {
     static const struct { const char *n; int c; } names[] = {
         {"south", K_SOUTH}, {"a", K_SOUTH}, {"east", K_EAST}, {"b", K_EAST}, {"west", K_WEST}, {"north", K_NORTH},
         {"l1", K_L1}, {"r1", K_R1}, {"l2", K_L2}, {"r2", K_R2}, {"select", K_SELECT}, {"start", K_START},
+        {"l3", K_L3}, {"r3", K_R3},
         {"up", K_UP}, {"down", K_DOWN}, {"left", K_LEFT}, {"right", K_RIGHT},
     };
     for (unsigned i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
@@ -701,6 +721,15 @@ int plat_poll(Ev *ev, int timeout_ms) {
                 }
                 continue;
             }
+            if (strncmp(tok, "key:", 4) == 0) {
+                /* a keyboard key by its SDL name, '_' for its spaces ("key:Right_Shift") */
+                snprintf(plat_key_name, sizeof(plat_key_name), "%.63s", tok + 4);
+                for (char *u = plat_key_name; *u; u++) if (*u == '_') *u = ' ';
+                ev->code = K_KEY;
+                ev->down = 1;
+                ev->x = ev->y = 0;
+                return 1;
+            }
             if (strncmp(tok, "hold:", 5) == 0 || strncmp(tok, "release:", 8) == 0) {
                 int down = tok[0] == 'h';
                 ev->code = code_of(tok + (down ? 5 : 8));
@@ -813,6 +842,18 @@ int plat_poll(Ev *ev, int timeout_ms) {
                 plat_toggle_fullscreen();
                 return 0;
             }
+            if (key_capture && e.type == SDL_KEYDOWN) {
+                snprintf(plat_key_name, sizeof(plat_key_name), "%s", SDL_GetScancodeName(e.key.keysym.scancode));
+                ev->code = K_KEY;
+                ev->down = 1;
+                return plat_key_name[0] != 0; /* a scancode without a name cannot be written down */
+            }
+            ev->key = 1;
+            if ((ev->code = kmap_code(SDL_GetScancodeName(e.key.keysym.scancode))) != 0) {
+                ev->key = 0; /* already the launcher's button: no further remap */
+                ev->down = e.type == SDL_KEYDOWN;
+                return 1;
+            }
             ev->code = key_code(e.key.keysym.sym);
             ev->down = e.type == SDL_KEYDOWN;
             return ev->code != 0;
@@ -891,6 +932,18 @@ int plat_poll(Ev *ev, int timeout_ms) {
             if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_F11) {
                 plat_toggle_fullscreen();
                 return 0;
+            }
+            if (key_capture && e.type == SDL_EVENT_KEY_DOWN) {
+                snprintf(plat_key_name, sizeof(plat_key_name), "%s", SDL_GetScancodeName(e.key.scancode));
+                ev->code = K_KEY;
+                ev->down = 1;
+                return plat_key_name[0] != 0; /* a scancode without a name cannot be written down */
+            }
+            ev->key = 1;
+            if ((ev->code = kmap_code(SDL_GetScancodeName(e.key.scancode))) != 0) {
+                ev->key = 0; /* already the launcher's button: no further remap */
+                ev->down = e.type == SDL_EVENT_KEY_DOWN;
+                return 1;
             }
             ev->code = is_android && e.key.key == SDLK_AC_BACK ? K_BACK : key_code(e.key.key);
             ev->down = e.type == SDL_EVENT_KEY_DOWN;
@@ -989,4 +1042,12 @@ void plat_release(void) {
     }
 #endif
     kind_open = -1;
+}
+
+void plat_close_pad(void) {
+#ifdef HAVE_SDL2
+    if (kind_open == PLAT_SDL && pad) { SDL_GameControllerClose(pad); pad = NULL; }
+#elif defined(HAVE_SDL3)
+    if (kind_open == PLAT_SDL && pad) { SDL_CloseGamepad(pad); pad = NULL; }
+#endif
 }

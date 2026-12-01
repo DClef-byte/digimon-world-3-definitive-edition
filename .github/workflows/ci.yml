@@ -1,15 +1,14 @@
-# CI (DECISIONS "Going public: the working repo is public", decision 8; "CI per area"). First green run 2026-10-05
-# (session 13), the data steps included; split into parallel jobs 2026-10-07 (from one 15-20 min job to ~6 min).
+# CI, split into parallel jobs by area.
 #
 # With the maintainers' secret GAMEDATA_DEPLOY_KEY (a read-only deploy key of the private data checkout
 # <owner>/dw2003-gamedata) the jobs have the disc and the pinned emulator: they rebuild every game file byte-identical
-# (scripts/build.sh --check) and run the reference tests (scripts/test.sh), the PC port's M1 test (tests/port) among
+# (scripts/build.sh --check) and run the reference tests (scripts/test.sh), the PC port's replay test (tests/port) among
 # them, also on the port's -m32 build. Fork pull requests get no secrets, so they only get the disc-free part: the
 # toolchain is built and smoke-tested, the scripts parse, the Python compiles, every game unit compiles for the host
 # at -m64 and for Windows (tools/port_inventory.py probe and link, the PC port's gate), the SDL game, the launcher and
 # the Windows cross-build with their self-tests.
 #
-# When it runs (DECISIONS "CI per area"): on pull requests (not while they are drafts: marking one ready for review
+# When it runs: on pull requests (not while they are drafts: marking one ready for review
 # starts the run) and on pushes to main, not on changes that touch only documentation (paths-ignore: no step reads
 # those files), and a newer push to a pull request cancels the run of the older one. A branch without a pull request:
 # `gh workflow run CI --ref <branch>`. release.yml calls this workflow (workflow_call) before it builds a release when
@@ -26,10 +25,10 @@
 #   port      port/ (its runtime, Psy-Q shim, mods' manifests, CMake), tools/port_gen.py, tests/port, tests/spu,
 #             tests/xa, tests/saves, tests/host
 #             -> `check`'s probes (the host's gcc and llvm-mingw's clang), `port`: layer 1 (the goldens, their host
-#                replays, the SPU and XA units) and the port layer (the M1 test, on the -m32 build too, and the port's
+#                replays, the SPU and XA units) and the port layer (the replay test, on the -m32 build too, and the port's
 #                checks), `port-mods`: layer 3 (formats, save round trips) and the mods (the longest test: its own
 #                job), `windows`: the cross-build, the launcher's self-test, the crash report and the layer-2 replays
-#                under Wine (DECISIONS "Windows: cross-built from Linux"); and below
+#                under Wine; and below
 #   launcher  launcher/ (the port's json.c/sha1.c it compiles are port/, which implies launcher)
 #             -> `launcher`: the SDL game's build and input self-tests, the launcher's build and self-test, the
 #                self-test with the disc and that game
@@ -194,7 +193,7 @@ jobs:
         run: scripts/test.sh --no-probe --layer 2
 
   # The PC port with the disc: layer 1 (the goldens regenerated in the emulator, their host replays, the SPU and XA
-  # units) and the port layer: the M1 test (tests/port/run.py: the layer-2 scripts replayed by the port, twice, against
+  # units) and the port layer: the replay test (tests/port/run.py: the layer-2 scripts replayed by the port, twice, against
   # the emulator's record; --m32: the -m32 build must write the same log and record, the layout check) and the port's
   # checks (settings, 60 Hz, the battle scripts, VRAM, the debug channel, save states, the crash report).
   port:
@@ -329,6 +328,7 @@ jobs:
                 -DSDL3_DIR="$PWD/tools/sdl3/lib/cmake/SDL3"
           cmake --build build/launcher -j "$DW3_JOBS"
           build/launcher/dw2003-launcher --self-test build/launcher-test
+          build/launcher/dw2003-android-test --self-test build/launcher-test-android
 
       - name: Launcher, the updater against a fake release
         run: python3 tests/launcher_updater_test.py
@@ -355,7 +355,7 @@ jobs:
             build/**/crash-*.txt
           if-no-files-found: ignore
 
-  # The Windows build (DECISIONS "Windows: cross-built from Linux, tested under Wine and Proton"): cross-built on the
+  # The Windows build: cross-built on the
   # same ubuntu-24.04 runner with llvm-mingw and SDL3 for Windows, then run under Ubuntu's Wine (9.0) headless. Fork
   # pull requests get the disc-free part: the cross-build and the launcher's self-test under Wine.
   windows:

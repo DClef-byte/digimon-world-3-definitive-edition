@@ -3,8 +3,8 @@
 driver with stand-in challenges and agents: the stage-to-tier rule, the agents' match, each challenge's Tamer
 texts, the unlock (once, paid exactly,
 never again), the rewards (each tier once, the best stage only rises), the second card record's bytes 152..157 written
-and read back (an older record as nothing unlocked) and a replay script (nothing). Then the table (hand-maintained since
-2026-11-23, no longer held to tools/gen_dri_challenges.py's rule) checked against the game's data: every stage an enemy species, every
+and read back (an older record as nothing unlocked) and a replay script (nothing). Then the table
+ checked against the game's data: every stage an enemy species, every
 battle and reward an existing one, every unlock's material and rare item in range. Needs only the host gcc."""
 import re
 import subprocess
@@ -55,6 +55,7 @@ def main():
           "-I", str(ROOT / "psxstack/include"), "-I", str(ROOT / "port/game"),
           str(ROOT / "port/game/definitive_dri.c"), str(ROOT / "port/game/definitive_bestiary.c"), str(ROOT / "tests/port/definitive_super_stub.c"),
           str(ROOT / "tests/port/definitive_expansion_stub.c"),
+          str(ROOT / "port/game/definitive_story_save.c"), str(ROOT / "port/third_party/cjson/cJSON.c"),
           str(ROOT / "port/game/definitive_glyph.c"), str(ROOT / "port/game/definitive_text.c"),
           str(ROOT / "tests/port/definitive_dri_driver.c"), "-o", str(exe)]
     if subprocess.run(cc).returncode != 0:

@@ -24,12 +24,12 @@ Builds build/port-sdl if needed (-DPSXSTACK_SDL=ON: tools/sdl3 and tools/dxc), t
     2D does not); the debug channel's screenshot with "renderer": "gpu" at the internal scale;
   - with a GPU device and the disc, widescreen (the `widescreen` mod; psxstack render_gpu_wide.c, issues #71, #78):
     first_battle_save with the mod on and its `field` off (a settings file: no window, renderer gpu): a field frame
-    stays the software image (320x240); a battle frame is 428x240 (16:9 in whole columns) whose middle 320 columns are
+    stays the software image (320x240); a battle frame is 426x240 (16:9 rounded down to whole columns) whose middle 320 columns are
     the software image byte for byte and whose sides show the arena (WIDE_SIDES: at least that share of the side pixels
-    not black); its present into 1920x1080 is the reference at 16:9; at internal scale 2 a battle frame is 856x480 and
+    not black); its present into 1920x1080 is the reference at 16:9; at internal scale 2 a battle frame is 852x480 and
     its middle, averaged back, within SCALED_BUDGET of the software image; the frame log equals the run without the mod
     up to the battle (before the battle HUD shifts to the wide corners) and keeps the same stage/map/input progression;
-    then with `field` on (its default) a field frame is 428x240 too, the middle the run's software image byte for byte
+    then with `field` on (its default) a field frame is 426x240 too, the middle the run's software image byte for byte
     and the sides the map (the field draws past the screen's edges, so the game's frame log differs from 4:3);
   - with the disc: SDL_Renderer's own present (a 960x720 window on the offscreen driver, read back through
     DW3_PORT_PRESENT_READBACK) must be the same reference: the two present paths agree.
@@ -275,6 +275,12 @@ def middle(image, w):
     return b"".join(rows), lit / max(side, 1)
 
 
+def wide_cols(w):
+    """The wide canvas's width without a window (16:9): w + 2P with P = floor(w (3a - 4b) / 8b) at a:b = 16:9
+    (psxstack render_gpu_wide.c: rounded down so that the canvas is never wider than 16:9), 320 -> 426."""
+    return w + 2 * (w * (3 * 16 - 4 * 9) // (8 * 9))
+
+
 def widescreen(sdl, env, out):
     print("render_gpu: widescreen (the widescreen mod: the battle at 16:9 from the wide canvas, then the field)")
     cfg = out / "wide.settings.json"
@@ -320,7 +326,7 @@ def widescreen(sdl, env, out):
     for f in WIDE_BATTLE:
         w, h, lo = ppm(out / f"w_sw{f}.ppm")
         image = ppm(out / f"w_hw{f}.ppm")
-        want = w + 2 * ((w + 5) // 6)
+        want = wide_cols(w)
         if image[:2] != (want, h):
             check(False, f"vsync {f} (the battle): {image[0]}x{image[1]}, not {want}x{h}")
             continue
@@ -341,7 +347,7 @@ def widescreen(sdl, env, out):
         return
     w, h, lo = ppm(out / "w2_sw.ppm")
     W, H, hi = ppm(out / "w2_hw.ppm")
-    want = (w + 2 * ((w + 5) // 6)) * 2
+    want = wide_cols(w) * 2
     if (W, H) != (want, h * 2):
         check(False, f"scale 2, vsync {f}: {W}x{H}, not {want}x{h * 2}")
         return
@@ -364,7 +370,7 @@ def widescreen(sdl, env, out):
     for f in WIDE_MAP:
         w, h, lo = ppm(out / f"wf_sw{f}.ppm")
         image = ppm(out / f"wf_hw{f}.ppm")
-        want = w + 2 * ((w + 5) // 6)
+        want = wide_cols(w)
         if image[:2] != (want, h):
             check(False, f"vsync {f} (the field): {image[0]}x{image[1]}, not {want}x{h}")
             continue

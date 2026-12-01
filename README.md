@@ -127,9 +127,10 @@ Tested devices, install details and known issues: [`.ci-cd/portmaster/README.md`
    `INTEGER`** scaling, the internal **resolution** (3X by default), the **GPU** or software renderer and the screen
    **filters**. The launcher updates itself when a new release is out.
 
-**Coming from an older version?** Your save opens and plays. To give it the new MP and TP tables, run
-`tools/convert_save_mp.py card1.mcd` once (it keeps a backup). The launcher brings its settings and the expansion
-save beside the card (`card1.def.json`) up to date by itself, keeping the old file as a backup.
+**Coming from an older version?** Saves from **0.9.1 or newer** open and play: the launcher brings its settings and
+the expansion save beside the card (`card1.def.json`) up to date by itself, keeping a backup. Saves from **before
+0.9.1** are not migrated (start a fresh save). Original PS1 saves open and play too — run
+`tools/convert_save_mp.py card1.mcd` once for the new MP and TP tables (it keeps a backup).
 
 ---
 
@@ -356,9 +357,10 @@ The Definitive Edition does not change where the story goes. It changes how it i
 - **Your choices, and their echoes.** Over 135 scenes and 27 NPC mini-arcs let the hero answer in their own words, with
   hundreds of later lines changing based on what you chose. Every decision is remembered — shaping bonds, reputation, and
   10 boss battles, which can make the adventure easier or harder.
-- **A rewritten script** (written and personally curated in Brazilian Portuguese, with English translated directly from
-  it): the childish lines grown up, the order and the quests untouched, and the hero written for whoever is playing. The
-  script embraces the humor, slang and spirit of classic 80s and 90s Brazilian anime dubs.
+- **A rewritten script** (written and personally curated in Brazilian Portuguese, with English, French, German, Italian
+  and Spanish translated from it): the childish lines grown up, the order and the quests untouched, and the hero
+  written for whoever is playing. The script embraces the humor, slang and spirit of classic 80s and 90s Brazilian
+  anime dubs.
 - **A hooded figure** blocks the way in the Bug Maze, and **a room where time stands still** waits before the point of
   no return, to make sure you are ready.
 - **The last battle is not where it used to end.** No more on that here.
@@ -386,7 +388,7 @@ a crystal and unlocks a **hero skin**.
 ## Your hero, your way
 
 **Girls Power**: on New Game, choose **Kail** or **Junior** as the hero. The roles swap across the field sprites,
-cutscenes, field actions and menus, with every frame Kail lacked drawn by hand, and the story's text follows the
+cutscenes, field actions and menus, with every frame Kail lacked drawn pixel by pixel, and the story's text follows the
 swap. Thirteen **hero skins** from the Super Rare hunts recolour your hero's hair and clothes.
 
 ## Comfort and quality of life
@@ -431,14 +433,26 @@ The game is playable from start to end, and every system described above is impl
 it has only been played through a few times, so expect rough edges and frequent hotfixes. What remains:
 
 - **Translation review.** The rewritten narrative was written, revised and personally curated in Brazilian Portuguese
-  (with classic 80s/90s anime dub slang and tone), and translated directly into English. French, German, Italian and
-  Spanish cover the Definitive Edition's own strings (machine-assisted, not yet read in game by native speakers: expect
-  clumsy lines and a few labels too wide for their box); in those four languages the disc's original campaign plays.
+  (with classic 80s/90s anime dub slang and tone), and translated from it into English, French, German, Italian and
+  Spanish. The last four have not been read in game by native speakers yet: expect clumsy lines and a few labels too
+  wide for their box.
 - **Overall game balance.** So far it was balanced by calculation only. I am playing through it in parallel and
   shipping hotfixes as I go, the Chosen Evolution and the endgame's secret battles included.
+- **Known crashes.** Some players hit crashes we cannot reproduce yet, mostly on Windows (code `0xC0000005`). If it
+  happens to you, set DEBUG > LOGS to HEAVY (or SOFT, to send less), play until it happens again, then DEBUG > SEND
+  LOGS: the game's log and its crash report are what makes a fix possible. Sending it is enough; an issue with the
+  report code lets us answer you.
 
 Nothing else is planned: from here on the work is hotfixes. Bugs go to the
 [issue tracker](https://github.com/al4xdev/digimon-world-3-definitive-edition/issues).
+
+### Release cadence
+
+- **0.9.3 – 0.9.5** (after 0.9.2): weekly updates.
+- **0.9.6 – 0.9.9**: biweekly updates (every two weeks). At 0.9.9 the state of the project will be reviewed, with up to five additional updates if needed before 1.0.
+- **1.0 and beyond**: monthly batched hotfixes, with no fixed schedule for new features.
+
+**Issue triage:** new issues are normally reviewed within 1 to 4 days and labelled `next-release` when scheduled for the upcoming update window, or `help wanted` when I cannot resolve them on my own. Since this is a solo-maintained project, it is hard to reply across every channel — please track progress mainly through the issues and their labels.
 
 ## Under the hood
 
@@ -446,7 +460,7 @@ This is built on the [Digimon World 2003 decompilation](https://github.com/gasca
 which are the upstream project's work: every game file rebuilds byte-identical from matching C. This fork adds the
 handheld path and the Definitive Edition.
 
-- **How the Definitive Edition works**, every rule, number, file and design decision:
+- **How the Definitive Edition works**, every rule, number and file:
   [`docs/definitive-edition/`](docs/definitive-edition/README.md).
 - **The decompilation and the port**, formats, performance, the GPU work: [`docs/`](docs/README.md).
 

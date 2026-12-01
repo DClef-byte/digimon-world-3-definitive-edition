@@ -9,7 +9,6 @@ Related documents:
 - [`LAUNCHER.md`](LAUNCHER.md): the mods, the settings file and the LED bar.
 - [`XF35H.md`](XF35H.md): the panel, LED bar and rumble of the XF35H.
 - [`PERFORMANCE.md`](PERFORMANCE.md): frame costs and how to measure them.
-- [`gpu/README.md`](gpu/README.md): how the GLES renderer was designed and measured.
 
 - [Renderers and video](#renderers-and-video)
 - [Running](#running)
@@ -33,10 +32,11 @@ hardware, the framebuffer present under 1 ms).
   See [`PERFORMANCE.md`](PERFORMANCE.md).
 
 The launcher selects `gles` by default only when `/proc/cpuinfo` reports CPU part `0xd04` (the Cortex-A35): it exports
-`DW3_DEFAULT_RENDERER=gles`. On any other CPU the default is software. The handheld menu has no video screen (its VIDEO
-screen is PC-only): it keeps the `video.renderer` already in `ports/dw3/settings.json` and writes that default only
-when the file has none. To switch, set `video.renderer` in `settings.json` (`gles` or `software`) or
-`DW3_FORCE_RENDERER`, which always wins. The shell launcher passes `--renderer gles` itself only when it starts the
+`DW3_DEFAULT_RENDERER=gles`. On any other CPU the default is software. The handheld menu has a VIDEO screen with
+three rows: REFRESH RATE, RENDERER (AUTO = that CPU default, SOFTWARE, GLES; written to `video.renderer`) and VIDEO PATH
+(AUTO = the shell script's choice, FBDEV, SDL2; the launcher exports `DW3_VIDEO` for the game only, the menu keeps the path
+it opened with). Every value is offered whether the device runs it or not: a choice that does not work is changed back in
+the menu. `DW3_FORCE_RENDERER` still always wins. The shell launcher passes `--renderer gles` itself only when it starts the
 game without the menu and there is no `settings.json` yet.
 
 The VRAM of the `gles` renderer differs from the software one in 0.2-0.7% of its texels (edges and 5-bit rounding). At
@@ -174,8 +174,7 @@ chosen forms earning) are the Definitive Edition's own, in the game, not setting
 ([`definitive-edition/progression.md`](definitive-edition/progression.md#experience); the code's view in
 [`MECHANICS.md`](MECHANICS.md) section 6).
 
-`Select + R1` turns fast-forward on and off (the buttons chosen for SELECT and R1; it was `L3 + R3`, fixed in the
-runtime, before 0.8.6). Fast-forward goes up to 8x where the game has headroom (menus, dialogue, cutscenes). In the field and in a battle the CPU
+`Select + R1` turns fast-forward on and off (the buttons chosen for SELECT and R1). Fast-forward goes up to 8x where the game has headroom (menus, dialogue, cutscenes). In the field and in a battle the CPU
 is the limit, so it only mutes the audio there.
 
 ## Environment variables
@@ -221,14 +220,12 @@ Measurement switches (off in the launcher, where they are commented out; see [`P
 ## Known limitations
 
 - **The movies show an artefact on `gles`**: a rectangle of wrong pixels in the top-right corner of the film, in some frames
-  and not others. The software renderer is clean. No cause is known; [`gpu/17-movie-artefact.md`](gpu/17-movie-artefact.md)
-  records what the game does there and every hypothesis already ruled out. No movie has been watched end to end on the
+  and not others. The software renderer is clean. No cause is known. No movie has been watched end to end on the
   `gles` renderer.
 - **The heaviest battles are over budget**: about 24 ms of work against 20 with `gles` (41.85 fps) and about 27 ms with
   software (37.70 fps). Light battles fit.
-- **`gles` is slower than software in light 2D scenes** (43.5 against 57.7 fps on the scripted boot). The handheld
-  menu has no video screen: set `video.renderer` in `ports/dw3/settings.json` (`gles` or `software`) or
-  `DW3_FORCE_RENDERER`.
+- **`gles` is slower than software in light 2D scenes** (43.5 against 57.7 fps on the scripted boot). Choose the renderer in
+  the menu's VIDEO screen (or `video.renderer` in `ports/dw3/settings.json`, or `DW3_FORCE_RENDERER`).
 - **The VRAM of `gles` differs** from the software one in 0.2-0.7% of its texels. The picture compared at the frames
   tested is identical, which is not a proof for every scene.
 - **Widescreen needs the hardware renderer**; it is off on software.

@@ -472,14 +472,23 @@ static void nt_update(void) {
 static void nt_finish(void) {
     s32 action = nt.action;
     s32 sel = nt.sel;
-    FieldstgActor *player;
+    Object *o;
 
     nt.action = NT_IDLE;
     nt_close();
-    fieldstg_stage.event_running = 0;
-    player = (FieldstgActor *)heap_objects.find(5, -1, 0);
-    if (player != NULL) {
-        player->reset_control(player);
+    /* Only staying on the map gives the player the control back. SAVE and TRAVEL leave it: the script's GOTO_MAP never
+     * ran its END either, so the field stays held (event_running) until the next map takes over. Freed here, the
+     * confirm press that chose the answer talked to the Guardromon again in the frames the stage needs to unload, and
+     * its text box opened over the save screen. */
+    if (action == NT_CLOSE) {
+        fieldstg_stage.event_running = 0;
+        for (o = heap_objects.find(5, -1, -1); o != NULL; o = heap_objects.find_next()) {
+            FieldstgActor *a = (FieldstgActor *)o;
+            a->reset_control(a);
+            if (a->base.key1 == 21 && (a->anim == 54 || a->anim == 55)) {
+                a->play_anim(a, 1, a->dir);
+            }
+        }
     }
     if (action == NT_SAVE) {
         port_log("network: the save screen of map 0x%X", nt.next);

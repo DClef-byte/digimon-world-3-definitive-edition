@@ -22,7 +22,7 @@ PS-X EXE header: entry `pc0 = 0x80010E90`, `gp0 = 0`, text at `0x80010000`, size
 (921,600 bytes, the whole payload), no data/bss fields, stack `0x801FFFF0`, marker
 "Sony Computer Entertainment Inc. for Europe area". File SHA-1 `d1b7e4d6…` (`config/SLES_039.36.sha1`).
 
-Memory map (from crt0, Psy-Q signatures and the byte-identical Milestone 0 rebuild; all boundaries exact):
+Memory map (from crt0, Psy-Q signatures and the byte-identical rebuild; all boundaries exact):
 
 | Range | File offset | Contents |
 |---|---|---|
@@ -38,7 +38,7 @@ Memory map (from crt0, Psy-Q signatures and the byte-identical Milestone 0 rebui
 
 crt0: clears `.bss`, sets `sp`, calls `InitHeap(0x80082CB0, …)` at `0x8002507C`, sets `gp`, calls `main` at `0x80014524`.
 The header has no bss fields: the whole range up to `0x800F1000` is file content, so the build links
-`.bss` as part of the loaded image (DECISIONS 2026-10-01, "Milestone 0 build layout").
+`.bss` as part of the loaded image.
 
 ## File table in the EXE
 The game addresses disc files by **file ID**, not by name. Two parallel tables in `.data`, checked against
@@ -97,7 +97,7 @@ then `.text`, then `.data`, then `.bss`, **written into the file as zeros** like
 `0x8009B8EC`–`0x8009BB48` and FIGHTSTG's `0x800A46D0`–`0x800A47A0` are zero variables in code order, not `.data`
 order, and nothing is referenced past the file's end). Every tier-1 overlay builds byte-identical
 (`config/<overlay>.yaml`; boundaries from `tools/overlay_layout.py`). How much of each is matching C is in
-`docs/STATUS.md` and `docs/PROGRESS.md`. `STGTRAIN`'s `.text` starts 0x1CC bytes before where
+`docs/STATUS.md`. `STGTRAIN`'s `.text` starts 0x1CC bytes before where
 `overlay_layout.py` put it (11 frameless setters).
 
 | Overlay | Size | `.text` | `.data`+`.bss` | Psy-Q |
@@ -131,13 +131,13 @@ Overlay SHA-1s: `config/overlays.sha1`. `SOUNDTST`, `SHOCKTST` and `STAGSLCT` lo
 ### Tier-2 overlays
 The EXE's `overlay_load_file(id)` (`overlay_module.unk_C`) copies a file to `main_file_base` = `0x800A5DE0`, just past
 the largest tier-1 overlay, while the tier-1 overlay that called it (its **parent**) stays loaded. Tier-2 code
-therefore calls and reads its parent as well as the EXE, and links against both (`configure.py` `TIER2_PARENT`,
-DECISIONS "Overlays link against the EXE and their parent"). Same psylink layout as tier 1 (`.rodata`, `.text`,
-`.data`); `tools/overlay_layout.py --tier2` finds the boundaries. File IDs from the EXE's file table.
+therefore calls and reads its parent as well as the EXE, and links against both (`configure.py` `TIER2_PARENT`). Same
+psylink layout as tier 1 (`.rodata`, `.text`, `.data`); `tools/overlay_layout.py --tier2` finds the boundaries. File
+IDs from the EXE's file table.
 
 | Overlay | ID | Parent | Size | `.text` | `.data` to | Functions | Evidence |
 |---|---|---|---|---|---|---|---|
-| `WFIGHTMN` | `0x208` | `FIGHTSTG` | `0x050C8` | `0x800A5ECC`–`0x800AAD08` | `0x800AAEA8` | 42 | `func_FIGHTSTG_80087070`: `overlay_load_file(0x208)`, then `jal 0x800A9FF0` (its entry); FIGHTSTG also calls `800A6920`, `800AA110`, `800AA1F0`, `800AA9F0`, `800AAB10`. FIELDSTG queues the file before a battle (`8008A20C`, with FIGHTSTG `0x167` and the data files `0x1CB`/`0x1CC`/`0x1CF`) |
+| `WFIGHTMN` | `0x208` | `FIGHTSTG` | `0x050C8` | `0x800A5ECC`–`0x800AAD08` | `0x800AAEA8` | 42 | `fightstg_main_update`: `overlay_load_file(0x208)`, then `jal 0x800A9FF0` (its entry); FIGHTSTG also calls `800A6920`, `800AA110`, `800AA1F0`, `800AA9F0`, `800AAB10`. FIELDSTG queues the file before a battle (`8008A20C`, with FIGHTSTG `0x167` and the data files `0x1CB`/`0x1CC`/`0x1CF`) |
 | `WFIGHTTS` | `0x209` | `FIGHTSTG` | `0x0390C` | `0x800A67B8`–`0x800A9368` | `0x800A96EC` | 14 | Same function: `overlay_load_file(0x209)` and `jal 0x800A7A60` when `gamestate_data.unk_26FC.unk_0C()` is non-zero. Its `.rodata` is mostly Shift-JIS strings (a test/debug battle?) |
 
 References (`jal` + `lui`/`lo` pairs) by target: WFIGHTMN 90 into the EXE, 187 into FIGHTSTG
@@ -147,7 +147,7 @@ References (`jal` + `lui`/`lo` pairs) by target: WFIGHTMN 90 into the EXE, 187 i
 follows an update/create pair and helpers that only `800A6C44` calls), WFIGHTTS one (`wfightts_800A67B8`).
 
 **`WSTAG###` (293 stage overlays, parent `FIELDSTG`).** Each is a field stage's own code and data. FIELDSTG's
-`func_FIELDSTG_800920F8` looks the current stage up in one of two tables of 12-byte records (stage, file ID,
+`fieldstg_get_actor_width` looks the current stage up in one of two tables of 12-byte records (stage, file ID,
 entry), back to back in its `.data`: `fieldstg_stages_2d` (55 records, used when `gamestate_data.unk_263C == 0x2D`)
 and `fieldstg_stages` (239 records), and stores the file ID and entry in `fieldstg_stage.code_file`/`entry`;
 FIELDSTG then calls `overlay_load_file(unk_00)` and the entry. The 293 tier-2 records name each `WSTAG` file

@@ -9,6 +9,7 @@
 #define DEF_FAMILIES 5          /* element families on the grouped screens (Water+Ice, Thunder+Machine as one each) */
 #define DEF_OVERFINISH_BITS_PCT 10 /* Bits earned per 100 damage dealt to an enemy already knocked out (OVERFINISH) */
 #define DEF_OVERLEVEL_GAP 3        /* levels the party's best must be above the enemies' best for a random battle to offer the Overlevel Rush */
+#define DEF_OVERLEVEL_GAP_SUPER 9  /* the same with the Demon Bell in the bag: its x2 rewards must not be farmable by Rushing easy fights */
 #define DEF_RUSH_TICKS 70          /* ticks (1/60 s) of the rush on the field before the battle's report opens */
 #define DEF_RUSH_ASK_TICKS 300     /* ticks (1/60 s, 5 s) the Rush's question waits for an answer; none goes to the battle */
 #define DEF_RUSH_WARN_SOUND 0x4001F /* WNG_STEP (COMMON seq 31, ~1.7 s with its tail): the question's warning */
@@ -16,12 +17,12 @@
                                      * (0x6004001E): that one is the battle's looping victory theme and never ends */
 #define DEF_WEAK_MAX 80         /* a family is a weakness while one of its values is at most this (modifiers included): the
                                  * table's weak 60, or a neutral 100..115 lowered by Resist Down (80) or Mega Break (100);
-                                 * a resisted one lowered stays above it. No cap on the count (owner, 2026-11-13) */
+                                 * a resisted one lowered stays above it. No cap on the count */
 #define DEF_BATON_PASS_MP 0     /* MP Baton Pass costs (offered only while the enemy is open; Persona's is free) */
 #define DEF_MULT_ONE 1000       /* the fixed-point unit of every multiplier and affinity below (thousandths) */
 #define DEF_MULT_WEAK 500       /* bonus for hitting a weakness */
 #define DEF_MULT_STAGGER 200    /* bonus for hitting a target that is open (staggered) */
-#define DEF_MULT_RESISTED 500   /* the whole multiplier against a resisted element, no bonuses (owner, 2026-11-13) */
+#define DEF_MULT_RESISTED 500   /* the whole multiplier against a resisted element, no bonuses */
 #define DEF_AFF_SINGLE_MAX 400  /* affinity ceiling of Fire and of Wind (the player's resist 999) */
 #define DEF_AFF_PAIR_MAX 800    /* of Water+Ice and of Thunder+Machine (both resists 999) */
 #define DEF_AFF_DARK_MAX 800    /* of Dark (999) */
@@ -30,7 +31,7 @@
 #define DEF_BREAK_SLOW_DELTA 80 /* how far Slow Down (remade) lowers the enemy's resist of the user's best element */
 #define DEF_BREAK_MEGA_DELTA 100 /* how far Mega Break lowers each of the user's two best elements */
 #define DEF_BREAK_TURNS 3       /* the enemy's turns a lowered resist lasts */
-#define DEF_FINAL_HP_PCT 150 /* percent of the HP the disc gives each of Galacticmon's three phases (owner, 2026-11-24) */
+#define DEF_FINAL_HP_PCT 150 /* percent of the HP the disc gives each of Galacticmon's three phases */
 #define DEF_BOSS_DEBUFF_PCT 100 /* strength of a stat debuff in a battle whose boss the original made immune to it */
 #define DEF_BUFF_LV1_PCT 20      /* Tier +1 stat buff: +20% of base stat */
 #define DEF_BUFF_LV2_PCT 35      /* Tier +2 stat buff: +35% of base stat */
@@ -47,7 +48,8 @@
 #define DEF_POISON_SPIRIT_DIV 4   /* Spirit divided by this feeds poison damage */
 #define DEF_SUPER_ITEM 26         /* Super Hard: the Demon Bell, a key item (a Japanese tag slot the US disc never gives) */
 #define DEF_SUPER_HP_PCT 100      /* percent of an enemy's HP while the player holds the Bell (100: the halved
-                                  * player damage already doubles it, and HP has a cap; owner, 2026-11-22) */
+                                  * player damage already doubles it, and HP has a cap) */
+#define DEF_SPEED_EXTRA_MAX_PM 250 /* per mille: most a faster party's Speed draw gives an extra action (def_party_turn_delay) */
 #define DEF_SUPER_SPEED_PCT 150   /* ... and of its Speed (may pass 999: the enemy then acts twice) */
 #define DEF_SUPER_REWARD_PCT 200  /* ... and of the Bits, XP and hunt bonuses a won battle pays */
 #define DEF_SUPER_MAT_PCT 300     /* ... and of the common Hunt Materials a won battle pays */
@@ -84,8 +86,7 @@
 #define DEF_SND_RESISTED 0x4001B     /* of a resisted hit (the menus' cancel blip) */
 
 /* definitive_mask.c (pure): the elements `resists[0..6]` (Fire, Water, Ice, Wind, Thunder, Machine, Dark) are weak
- * to, as a bit mask (bit = element index), a family at a time: Water+Ice and Thunder+Machine are one affinity each
- * (owner, 2026-11-13), so a family is weak while either of its values is at most DEF_WEAK_MAX, and then all its bits
+ * to, as a bit mask (bit = element index), a family at a time: Water+Ice and Thunder+Machine are one affinity each, so a family is weak while either of its values is at most DEF_WEAK_MAX, and then all its bits
  * are set. Dark is a weakness only when `dark_weak` (the species' mark). */
 int def_weakness_mask(const short resists[7], int dark_weak);
 /* The elements of `e`'s family as a bit mask (Water or Ice: both; Fire: itself); 0 outside 0..6. */
@@ -130,8 +131,8 @@ int def_chain_swap_free(const DefChain *c, int target);
 void def_chain_swap_chosen(DefChain *c, int target); /* the player chose Tag: free when allowed, else it costs the turn */
 int def_chain_take_extra(DefChain *c);              /* about to take the next event: 1 if the party turn must go first */
 
-/* The port's table of enemy species (definitive_enemies.c, generated by tools/gen_enemy_weaknesses.py and approved by
- * the owner before it goes in): the seven resists a species is given (SDIGIEDT is never edited: the record in memory is
+/* The port's table of enemy species (definitive_enemies.c,
+ * hand-maintained): the seven resists a species is given (SDIGIEDT is never edited: the record in memory is
  * overridden when the game asks for it) and its Dark mark (Dark is one of its weaknesses). */
 typedef struct DefEnemyRow {
     short id; /* FightstgEnemyRecord.id */
@@ -149,11 +150,13 @@ typedef struct DefTextOverride {
     int index;
     const unsigned char *bytes;
 } DefTextOverride;
-/* The story rewrite (tools/text_override/en_story.txt, en_kaili.txt, en_choices.txt,
- * generated into definitive_story_text.c, read by definitive_story.c): sorted by file then entry, the file named as
- * def_text_override matches it (a DMG container's table: file | (table + 1) << 16). `hero` (Kaili mode): the balloon
- * moves to the hero. A choice: the hero line `index` the player picks among `count` (labels for the panel, lines for
- * the balloon); its answer is kept as story answer `question` (def_record_story_answer). */
+/* The story rewrite (tools/text_override/<lang>_story.txt, _kaili.txt, _choices.txt, _echoes.txt,
+ * generated into definitive_story_text.c, read by definitive_story.c), in every language of DEF_STORY_LANGS (def_lang()'s
+ * order): sorted by file then entry, the file named as def_text_override matches it (a DMG container's table:
+ * file | (table + 1) << 16). `hero` (Kaili mode): the balloon moves to the hero. A choice: the hero line `index` the
+ * player picks among `count` (labels for the panel, lines for the balloon); its answer is kept as story answer
+ * `question` (def_record_story_answer). What a language lacks (a NULL, an entry not in its table) is the English's. */
+#define DEF_STORY_LANGS 6 /* English, Portuguese, French, German, Italian, Spanish */
 typedef struct DefStoryLine {
     int file;
     int index;
@@ -165,33 +168,30 @@ typedef struct DefStoryChoice {
     int index;
     int question;
     int count;
-    const unsigned char *labels[3];
-    const unsigned char *lines[3];
-    const unsigned char *labels_pt[3]; /* the Portuguese choice (pt_choices.txt): all three NULL while untranslated */
-    const unsigned char *lines_pt[3];
+    const unsigned char *labels[DEF_STORY_LANGS][3]; /* a language's three NULL while it is not translated */
+    const unsigned char *lines[DEF_STORY_LANGS][3];
     signed char bond_ally[3]; /* -1: none, 0..4: Teddy, Ivy, Lisa, Keith, Kurt */
     signed char bond_delta[3];
     signed char rep_delta[3];
 } DefStoryChoice;
-extern const DefStoryLine def_story_lines[], def_story_lines_pt[], def_kaili_lines[], def_kaili_lines_pt[];
-extern const int def_story_line_count, def_story_line_pt_count, def_kaili_line_count, def_kaili_line_pt_count;
+extern const DefStoryLine *const def_story_lines[DEF_STORY_LANGS], *const def_kaili_lines[DEF_STORY_LANGS];
+extern const int def_story_line_count[DEF_STORY_LANGS], def_kaili_line_count[DEF_STORY_LANGS];
 extern const DefStoryChoice def_story_choices[];
 extern const int def_story_choice_count;
-/* A line that remembers an earlier answer (en_echoes.txt): said in place of the entry's line while story answer
+/* A line that remembers an earlier answer (<lang>_echoes.txt): said in place of the entry's line while story answer
  * `question` is one of `answers` (bit k: option k). `mode` 0 in both heroes' games, 1 only without Girls Power, 2 only
- * with it. An entry's echoes are in the file's order; the first that holds wins. */
+ * with it. An entry's echoes are in the source file's order; the first that holds wins. */
 typedef struct DefStoryEcho {
     int file;
     int index;
     int question;
     int answers;
     int mode;
-    const unsigned char *bytes;
-    const unsigned char *pt_bytes; /* pt_echoes.txt's line, NULL while untranslated (the English then stands) */
+    const unsigned char *bytes[DEF_STORY_LANGS];
 } DefStoryEcho;
 extern const DefStoryEcho def_story_echoes[];
 extern const int def_story_echo_count;
-const unsigned char *def_story_line(int file, int index); /* the rewrite's English line for an entry, NULL: the game's */
+const unsigned char *def_story_line(int file, int index); /* the rewrite's line for an entry, NULL: the game's */
 extern const DefTextOverride def_text_overrides[];
 extern const int def_text_override_count;
 extern const DefTextOverride *def_text_overrides_of(int lang, int *count); /* lang 1 pt, 2 fr, 3 de, 4 it, 5 es */
@@ -258,7 +258,7 @@ int def_gauge_clamp(int val);
 void def_gauges_encode(const short gauges[DEF_GAUGE_SLOTS], unsigned char out[DEF_GAUGE_SLOTS * 2]);
 void def_gauges_decode(const unsigned char in[DEF_GAUGE_SLOTS * 2], short out[DEF_GAUGE_SLOTS]);
 
-/* Blast Gauge, phase 1 ("the cursed evolution"): the gauge fills with risky offence instead of
+/* Blast Gauge ("the cursed evolution"): the gauge fills with risky offence instead of
  * with the damage taken, and the player sets the Blast off (the battle menu's Blast button, R2 by default) instead of
  * the full gauge doing it. What one party blow that hits adds (they add up): */
 #define DEF_BLAST_WEAK 150      /* it struck a weakness (WEAK!) */
@@ -271,7 +271,7 @@ void def_gauges_decode(const unsigned char in[DEF_GAUGE_SLOTS * 2], short out[DE
  * Guard and Speed (the game's own GamestateStats.penalties, which only an inn's rest, inn_heal_party, clears; the
  * status screens already mark a penalised stat). */
 #define DEF_BLAST_CURSE_PCT 25
-/* The dark forms (owner's redesign, 2026-11-17): the game's own (RecordsDigimon.blast_forms, five per partner, records_digimon
+/* The dark forms: the game's own (RecordsDigimon.blast_forms, five per partner, records_digimon
  * rows), taken in sequence: each Blast of a partner takes its next form when its level has reached that form's
  * (DEF_BLAST_STEP_LEVELS), else the last one it reached; after the fifth it starts over. Painted dark as they come in
  * (definitive_recolor.c's DEF_RECOLOR_DARK). */
@@ -301,21 +301,21 @@ int def_evo_skip_update(int *hold_frames, int skip_pressed);
 #endif
 int def_train_no_stat_loss_on(void);
 
-/* ---- The mods the owner played with, made the game's own (party_xp, xp_boost) ---- */
+/* ---- Former mods, now the game's own (party_xp, xp_boost) ---- */
 #define DEF_XP_CURVE 10          /* every partner levels on this curve (Kumamon's, the highest of the eight:
                                    * Monmon 6, Guilmon/Renamon 7, Kotemon/Veemon 8, Agumon/Patamon 9, Kumamon 10).
                                    * The form's own level thresholds are unchanged. */
 #define DEF_XP_PARTY_SHARE 100   /* % of one fighter's share that a member who sat out (not knocked out) receives */
 #define DEF_XP_FORM_MULT 14      /* multiplier of a won battle's form (digivolution) experience; the clamp is skipped */
 #define DEF_XP_ALL_FORMS 1       /* the three chosen forms of every party member earn form experience, fought or not;
-                                  * a form left in the lab earns nothing (owner, 2026-11-13) */
+                                  * a form left in the lab earns nothing */
 #define DEF_CARD_BOOST_PACKS 15  /* Booster Packs a battle's Booster Pack drop gives */
 
 /* Digivolution floors: the original paced Perfect and Mega by the slow form levels (one form level a battle), which the
  * x14 form experience removes. So a form's stage sets the Digimon's own level it needs, whatever its learn list says:
  * Perfect (Ultimate) DEF_EVO_FLOOR_PERFECT, Mega and its variations DEF_EVO_FLOOR_MEGA; Adult forms keep the list's own
  * rules. `row` is a learn list's technique (records_digimon row, 1-based); 0 for a form with no floor. The stages are
- * the owner's reading of the franchise, checked once more by a second pair of eyes (Armormon and GrapLeomon are
+ * a reading of the franchise, checked once more by a second pair of eyes (Armormon and GrapLeomon are
  * Perfect, MetalGarurumon is Mega). */
 #define DEF_EVO_FLOOR_PERFECT 20
 #define DEF_EVO_FLOOR_MEGA 40
@@ -331,10 +331,10 @@ void def_callout_show(int kind, int side);
 void def_callout_frame(void);
 
 /* The regional hunt chain and the Rare Target (definitive_hunt.c; the table is
- * definitive_hunt_targets.c, generated by tools/gen_hunt_targets.py and approved by the owner). */
+ * definitive_hunt_targets.c, hand-maintained). */
 #define DEF_HUNT_CHAIN_MIN 5    /* won random encounters in a row in one region with no Rare Target chance yet */
 #define DEF_HUNT_CHAIN_SURE 10  /* from this many the next encounter is the Rare Target; past the minimum the chance rises
-                                 * evenly to it (owner, 2026-11-13: 20% at 6 wins, 40% at 7, ..., certain at 10) */
+                                 * evenly to it (20% at 6 wins, 40% at 7, ..., certain at 10) */
 #define DEF_HUNT_CHAIN_CAP 255  /* the chain stops counting here (one byte of the card record) */
 #define DEF_HUNT_HP_MAX 30000   /* a raised Rare Target's HP never passes this (RecordsEnemy.hp is an s16) */
 /* The Rare Target's rewards. */
@@ -343,17 +343,17 @@ void def_callout_frame(void);
 #define DEF_HUNT_MATERIAL_CAP 99      /* the most of one material the player can hold */
 #define DEF_HUNT_PACK_FIRST 0x186     /* the rare Booster (R-Booster 01..05, items 0x186..0x18A) a Rare Target drops... */
 #define DEF_HUNT_PACK_LEVELS 15       /* ...one more per this many levels from level 25 (01 below 25, 05 from 70) */
-#define DEF_HUNT_PACKS 1              /* how many of it (owner, 2026-11-13; a plain Booster drop gives DEF_CARD_BOOST_PACKS) */
-#define DEF_HUNT_COMMON_PCT 25        /* % chance each enemy of a won random encounter leaves its common material (owner) */
+#define DEF_HUNT_PACKS 1              /* how many of it (a plain Booster drop gives DEF_CARD_BOOST_PACKS) */
+#define DEF_HUNT_COMMON_PCT 25        /* % chance each enemy of a won random encounter leaves its common material */
 #define DEF_HUNT_RARES 128            /* rare items the second card record has room for (one per region with a target) */
 #define DEF_HUNT_RARE_CAP 99          /* the most of one rare item the player can hold */
 #define DEF_HUNT_LINES 4              /* material lines one results screen lists: three commons and a rare at most */
 #define DEF_HUNT_LINE_SIZE 72         /* bytes of such a line, or of a Rare Target's name, in glyphs */
-#define DEF_HUNT_RARE_HP_MULT 4 /* a Rare Target's HP: its source's, scaled to its level, times this (owner, 2026-11-17) */
+#define DEF_HUNT_RARE_HP_MULT 4 /* a Rare Target's HP: its source's, scaled to its level, times this */
 typedef struct DefHuntTarget {
     unsigned char region; /* ststatus_map_areas's byte: the world map area, bit 7 the server */
     short battle;         /* an existing battle: an index into fieldstg_battles */
-    unsigned char slot;   /* the enemy of that battle that is the Rare Target: it fights alone (owner, 2026-11-17) */
+    unsigned char slot;   /* the enemy of that battle that is the Rare Target: it fights alone */
     short level;          /* the level it fights at, above or below its own */
     unsigned char variant; /* its rare item's numeral: the region's rank, by level, among those whose target
                             * is the same species; 0 when no other region's is (no numeral) */
@@ -419,11 +419,11 @@ void def_hunt_savestate(struct PortState *s);
 #define DEF_SUPER_COUNT 13
 #define DEF_SUPER_TUTORIAL 0         /* the tutorial hunt's index */
 #define DEF_HUNT_AREAS 0x2E          /* the world map areas of a server (ststatus_map_areas & 0x7F) */
-#define DEF_HUNT_SECTORS 5           /* North, East, Center, West, South (hand-made: tools/gen_hunt_targets.py) */
+#define DEF_HUNT_SECTORS 5           /* North, East, Center, West, South (hand-made) */
 #define DEF_SUPER_FLEE_PCT 25        /* of its full HP lost in one battle: it flees */
 /* The hits a Super Rare takes (but the tutorial's) do this percent of their damage: the battle's HP is an s16, so its bar
  * cannot be doubled (the rows already hold 15000 to 30000); halving the damage is the same, and each 25% takes twice as
- * long to take off (owner, 2026-11-18: the flee-and-chase rhythm is the hunt). */
+ * long to take off (the flee-and-chase rhythm is the hunt). */
 #define DEF_SUPER_DAMAGE_PCT 50
 /* The blessed Blast: the tutorial hunt's battle, and the first Blast of the whole game wherever it comes (a player who
  * beats the Ogremon without one still has it for his first hard fight). Igor's DV Plug used for it costs no TP, the form
@@ -432,7 +432,7 @@ void def_hunt_savestate(struct PortState *s);
 #define DEF_SUPER_BUFF_PCT 20        /* its stats, each battle after the first: +this % of the base, cumulative */
 #define DEF_SUPER_MEETS_CAP 10       /* the buff stops growing here (+200%) */
 #define DEF_SUPER_CRYSTAL_CAP 99
-#define DEF_SUPER_RARE_CHAIN_MIN 1   /* in the hunt's territory a Rare Target may come from 2 wins (owner, 2026-11-17)... */
+#define DEF_SUPER_RARE_CHAIN_MIN 1   /* in the hunt's territory a Rare Target may come from 2 wins... */
 #define DEF_SUPER_RARE_CHAIN_SURE 6  /* ...20% more each win, certain at 6 */
 #define DEF_SUPER_RARE_FLEE_PCT 50   /* and the party's escape from it succeeds this often */
 #define DEF_SUPER_POINT_RADIUS 24    /* pixels: this close to the point, the battle starts */
@@ -529,7 +529,7 @@ void def_super_reset(void);
 void def_super_savestate(struct PortState *s);
 /* Sepikmon's board, the compass and Seiryu City's call to the Velvet Room (definitive_superhunt_screen.c). */
 void def_superhunt_board_offer(void);       /* his line is over: the board opens on the next idle frame */
-/* Bits the Velvet Room\'s pig asks to move stat points: the price climbs with each swap of the save (owner, 2026-11-24),
+/* Bits the Velvet Room\'s pig asks to move stat points: the price climbs with each swap of the save,
  * ten steps, the last one for good (definitive_respec_screen.c, definitive_respec_save.c). */
 #define DEF_RESPEC_STEPS 10
 #define DEF_RESPEC_PRICES { 1000, 5000, 10000, 20000, 30000, 45000, 60000, 75000, 90000, 100000 }
@@ -553,6 +553,7 @@ int def_midi_chosen(void);                 /* the chosen file's index in the lis
 void def_midi_choose(int i);               /* -1: the game's own music */
 int def_midi_battle_music(int music);
 int def_superhunt_frame(void);              /* the field's idle step: 1 while the board or a panel owns the field */
+void def_superhunt_compass(void);           /* the hunt's compass, once no screen owns the field (the Guide covered it) */
 void def_superhunt_screen_savestate(struct PortState *s);
 /* The rare foes' palette swap (definitive_recolor.c): the kinds, and its save-state part (the hooks are in port.h). */
 enum { DEF_RECOLOR_NONE, DEF_RECOLOR_RARE, DEF_RECOLOR_SUPER, DEF_RECOLOR_DARK, DEF_RECOLOR_BLACK, DEF_RECOLOR_GOLD,
@@ -595,7 +596,7 @@ int def_item_buy(int item);
 int def_item_sell(int item);
 /* The forge (definitive_economy.c; the recipes are definitive_recipes.c, generated by
  * tools/gen_recipes.py). Every weapon, armour and accessory a shop sells asks for Hunt Materials of the hunting regions
- * around that shop (the owner, 2026-11-17: the vendor's own region), so one item can ask for different ones in two
+ * around that shop (the vendor's own region), so one item can ask for different ones in two
  * towns. The game reads only the table; the generator reads these: */
 #define DEF_RECIPE_REACH 4          /* the shop's regions: those up to this many map exits away, on its own server */
 #define DEF_RECIPE_OVER 6           /* ...whose level is at most this over the level the shop's dearest item is bought at */
@@ -630,8 +631,8 @@ void def_glyph_roman(unsigned char *buf, int *p, int size, int n);
 void def_hunt_target_name(unsigned char *buf, int *p, int size, int rare);
 
 /* The DRI Agents' Gauntlet (definitive_dri.c the rules, definitive_dri_screen.c the screen and the
- * battle; the table is definitive_dri_table.c, generated by tools/gen_dri_challenges.py). A challenge is one ordinary
- * battle that runs an evolution line's four stages, Rookie to Mega (owner, 2026-11-21: four duels from the Rookie): the
+ * battle; the table is definitive_dri_table.c, hand-maintained). A challenge is one ordinary
+ * battle that runs an evolution line's four stages, Rookie to Mega (four duels from the Rookie): the
  * first three are the battle's enemy members, and when one falls the battle brings the next in at its own full HP while
  * the party keeps its HP, MP and spent items (wfightmn_knockout); when the third falls, the Mega comes in as a wave in a
  * fallen member's slot (def_enemy_next_wave), so the battle goes on. The n-th stage felled past the Rookie reaches tier
@@ -671,7 +672,7 @@ typedef struct DefDriChallenge {
     short rare[2];                      /* and rare items (indices of def_hunt_targets), -1: none */
     unsigned char rare_n[2];
 } DefDriChallenge;
-#define DEF_DRI_PER_AGENT 2      /* challenges each DRI Agent offers (the owner's: no agent holds a pile of them) */
+#define DEF_DRI_PER_AGENT 2      /* challenges each DRI Agent offers (no agent holds a pile of them) */
 typedef struct DefDriAgent {
     short map;   /* the field map, -1: any */
     short actor; /* FieldstgPlacedActor.id, the talked-to actor's base.key1 */
@@ -694,8 +695,8 @@ int def_dri_can_unlock(int c);
 int def_dri_unlock(int c);
 int def_dri_award(int c, int fallen, short items[DEF_DRI_TIERS]);
 const unsigned char *def_dri_cost_label(int c, int *palette);
-/* The Tamers the simulations replay (owner, 2026-11-13: classic characters, the old Digimon tamers, as rivals), one per
- * challenge in the table's order (gen_dri_challenges.py's LINES, which checks en.txt has them): its title, its line
+/* The Tamers the simulations replay (classic characters, the old Digimon tamers, as rivals), one per
+ * challenge in the table's order: its title, its line
  * before the fight, after a full clear and after less (glyph bytes, $DriRival<n>*); NULL past them or in a replay. */
 #define DEF_DRI_RIVALS 16      /* Tamers with texts */
 #define DEF_DRI_RIVAL_NAME 0
@@ -717,7 +718,7 @@ int def_dri_challenge_pending(void);  /* the challenge set up for the battle abo
 void def_dri_battle_end(int result);
 void def_dri_stage_enters(int member);
 int def_dri_next_wave(void); /* the Mega: set up in a fallen enemy slot (its index), -1: none (def_enemy_next_wave) */
-/* Waves (Option A, owner 2026-11-21): the battle's last enemy member fell; a mode with more to come set a fallen enemy
+/* Waves: the battle's last enemy member fell; a mode with more to come set a fallen enemy
  * slot up again as the next one (its index: wfightmn_knockout brings it in with the DRI's entrance), -1: the battle ends
  * as usual. */
 int def_enemy_next_wave(void);
@@ -741,7 +742,7 @@ extern const DefReplica def_replicas[];
 extern const int def_replica_count;
 /* What an exchange or a purchase did, or why it was refused. */
 enum { DEF_BM_OK, DEF_BM_OFF, DEF_BM_NO_RARE, DEF_BM_NO_ROOM, DEF_BM_NO_CORES, DEF_BM_NO_BITS, DEF_BM_BAG_FULL, DEF_BM_OWNED };
-/* The Hunter's Mark (owner, 2026-11-18): a key item (27, a Japanese tag slot the US disc never gives, as the Demon Bell is
+/* The Hunter's Mark: a key item (27, a Japanese tag slot the US disc never gives, as the Demon Bell is
  * 26) the Black Market sells for DEF_HUNT_MARK_BITS and DEF_HUNT_MARK_RARES different rare items: holding it, a Rare
  * Target leaves 2x its item and a Super Rare 2x its crystals. It is the replicas' list's last row: index def_replica_count
  * stands for it in the replica calls below. */
@@ -823,8 +824,7 @@ void def_glyph_number(unsigned char *buf, int *p, int size, int n);
  * src/stfgtrep/stfgtrep_80082E70.c: the report's rewards, by its own routines and in its order). DW3_RUSH_FLOAT (read
  * once: 0 the report, else the panel) overrides DEF_RUSH_FLOAT for a test; def_rush_float_mode is that switch. */
 #define DEF_RUSH_FLOAT 1          /* a taken Rush gives its results at once in a panel on the field, not on the report */
-#define DEF_RUSH_FLOAT_FRAMES 175 /* how long that panel stays up, in ticks (1/60 s): DEF_RUSH_JINGLE's ~2.9 s (rendered in full
-                                   * from the port's own SPU, see .dumps/sounds) */
+#define DEF_RUSH_FLOAT_FRAMES 175 /* how long that panel stays up, in ticks (1/60 s): DEF_RUSH_JINGLE's ~2.9 s */
 #define DEF_RUSH_ROWS 10          /* rows the panel lists at most (the rest is given, not listed) */
 typedef struct DefRushMember {
     short digimon;              /* its gamestate_data.digimon index; -1: no member in this party slot */
@@ -881,6 +881,11 @@ void def_rush_ask_frame(int waited, int total);
 void def_rush_ask_close(void);
 struct PortState;
 void def_rush_savestate(struct PortState *s);
+void def_map_banner_open(short map);
+void def_map_banner_frame(void);
+void def_map_banner_reset(void);
+int def_map_banner_up(void);
+void def_map_banner_savestate(struct PortState *s);
 /* The battle's escape asks first (definitive_flee_ask.c): on (not in a replay script), one frame of the question (0
  * open, 1 run, -1 back to the menu; it closes itself on an answer), close, a new battle's reset, the save state. */
 int def_flee_ask_on(void);
@@ -942,6 +947,10 @@ void def_notice_frame(void);
 void def_notice_reset(void);
 struct PortState;
 void def_guide_savestate(struct PortState *s);
+void def_gym_savestate(struct PortState *s); /* the gym's question and guide (definitive_gym_guide.c) */
+unsigned def_gym_read(void); /* the gym guide's checklist (definitive_gym_save.c): bit n, topic n read */
+void def_gym_mark(int topic);
+#define DEF_GYM_TOPIC_BITS 100 /* Bits a gym guide topic pays once all its pages are read, once a save (owner) */
 void def_quest_savestate(struct PortState *s);
 /* The Black Market's screen (definitive_market_screen.c) and the Velvet Room (definitive_velvet.c) in a save state. */
 void def_bm_savestate(struct PortState *s);
@@ -1015,7 +1024,7 @@ int def_record_dri_unlocked(int c);
 void def_record_dri_unlock(int c);
 int def_record_dri_best(int c);
 void def_record_dri_raise_best(int c, int stage);
-/* The Blast Gauge (owner's redesign, 2026-11-17), in the same second record: each partner's next step in its sequence of
+/* The Blast Gauge, in the same second record: each partner's next step in its sequence of
  * dark forms, the TP the Blast took from each partner (0..DEF_BLAST_PARTNERS-1) that the quest gives back (adding a
  * negative amount pays it back), the quest's stage, its forms purified (a bit per entry), the Chosen Evolution's
  * partner (-1: none) and its charge. */
@@ -1034,7 +1043,7 @@ int def_record_chosen(void);
 void def_record_set_chosen(int partner);
 int def_record_chosen_charge(void);
 void def_record_set_chosen_charge(int charge);
-/* The Blast's boost (owner, 2026-11-17): a Digimon in its Blast form fights with its stats raised by the steps bought from
+/* The Blast's boost: a Digimon in its Blast form fights with its stats raised by the steps bought from
  * the false Gennai times DEF_BLAST_BOOST_STEP %; a step goes on sale with each new form recorded (up to the quest's
  * ten, so +30%), the k-th for k * DEF_BLAST_BOOST_BITS. The Chosen Evolution has DEF_CHOSEN_BOOST_PCT from the start.
  * When either form ends the Digimon is back in its Rookie form, sealed from digivolving for DEF_BLAST_OVERHEAT_TURNS of
@@ -1195,7 +1204,7 @@ void def_record_blast_raise_best(int i, int value);
 void def_record3_write(unsigned char *out);
 void def_record3_read(const unsigned char *in);
 unsigned char *def_record3_buffer(void);
-/* The Chosen Evolution (owner's redesign): the partner's Mega (records_digimon rows), Kumamon's Beelzemon. */
+/* The Chosen Evolution: the partner's Mega (records_digimon rows), Kumamon's Beelzemon. */
 #define DEF_CHOSEN_MEGAS { 33, 51, 34, 36, 37, 38, 39, 40 } /* GuardiAngemon, Beelzemon, Cannondramon, WarGreymon,
                                                              * Imperialdramon, Gallantmon, Sakuyamon, Seraphimon */
 #define DEF_CHOSEN_LEVEL 45  /* the level it takes */
@@ -1207,7 +1216,7 @@ unsigned char *def_record3_buffer(void);
 #define DEF_PURIFY_WEAK 60        /* its lowest resistances, as the enemy table's weaknesses (DEF_WEAK_MAX) */
 #define DEF_PURIFY_STRONG 300     /* its highest, as a strong resistance */
 #define DEF_PURIFY_TP_CAP 99      /* the TP the game's level-ups stop at (stfgtrep) */
-/* The Time Room (definitive_time_room.c; owner, 2026-11-17): the gatekeeper before the Warp Gate to the Gunslinger, the
+/* The Time Room (definitive_time_room.c): the gatekeeper before the Warp Gate to the Gunslinger, the
  * point of no return. Three trials in a row against the room's challengers, each one battle of the challenger's three
  * members (tools/gen_time_room.py); no prize, no game over: a defeat or a step back starts the run over. */
 #define DEF_TIME_TRIALS 4 /* Oikawa, Sepikmon, Gennai, and Myotismon in the old man's shape (before Gennai came) */

@@ -128,9 +128,10 @@ Dispositivos testados, detalhes de instalação e problemas conhecidos: [`.ci-cd
    ou `INTEGER`**, a **resolução** interna (3X por padrão), o renderizador por **GPU** ou por software e os **filtros**
    de tela. O launcher se atualiza sozinho quando sai uma versão nova.
 
-**Vindo de uma versão antiga?** O seu save abre e funciona. Para dar a ele as novas tabelas de MP e TP, rode uma vez
-`tools/convert_save_mp.py card1.mcd` (ele guarda um backup). O launcher atualiza sozinho as suas configurações e o
-save de expansão ao lado do cartão (`card1.def.json`), guardando o arquivo antigo como backup.
+**Vindo de uma versão antiga?** Saves da **0.9.1 ou mais recente** abrem e funcionam: o launcher atualiza sozinho as
+suas configurações e o save de expansão ao lado do cartão (`card1.def.json`), guardando um backup. Saves **anteriores à
+0.9.1** não são migrados (comece um save novo). Saves originais de PS1 também abrem e funcionam — rode uma vez
+`tools/convert_save_mp.py card1.mcd` para as novas tabelas de MP e TP (ele guarda um backup).
 
 ---
 
@@ -391,7 +392,7 @@ derrota paga um cristal e desbloqueia uma **skin de herói**.
 ## O seu herói, do seu jeito
 
 **Girls Power**: em New Game, escolha **Kail** ou **Junior** como herói. Os papéis se invertem nos sprites de campo,
-nas cutscenes, nas ações de campo e nos menus, com cada frame que o Kail não tinha desenhado à mão, e o texto da
+nas cutscenes, nas ações de campo e nos menus, com cada frame que o Kail não tinha desenhado pixel a pixel, e o texto da
 história acompanha a troca. Treze **skins de herói** das caçadas Super Rare recoloram o cabelo e a roupa do seu herói.
 
 ## Conforto e qualidade de vida
@@ -437,15 +438,26 @@ O jogo é jogável do começo ao fim, e todos os sistemas descritos acima estão
 dele só foi jogada algumas vezes, então espere arestas e hotfixes frequentes. O que resta:
 
 - **Revisão das traduções.** A narrativa reescrita foi toda escrita, revisada e curada pessoalmente em português do
-  Brasil (com gírias e tom de animes clássicos dos anos 80/90), com o inglês traduzido diretamente a partir dela.
-  Francês, alemão, italiano e espanhol cobrem os textos próprios da Definitive Edition (traduzidos com ajuda de máquina,
-  ainda não lidos no jogo por falantes nativos: espere frases desajeitadas e alguns rótulos largos demais para a caixa);
-  nesses quatro idiomas roda a campanha original do disco.
+  Brasil (com gírias e tom de animes clássicos dos anos 80/90), com o inglês, o francês, o alemão, o italiano e o
+  espanhol traduzidos a partir dela. Os quatro últimos ainda não foram lidos no jogo por falantes nativos: espere
+  frases desajeitadas e alguns rótulos largos demais para a caixa.
 - **O equilíbrio geral do jogo.** Até agora ele foi balanceado só por cálculo. Estou jogando em paralelo e lançando
   hotfixes pelo caminho, a Chosen Evolution e as batalhas secretas do fim do jogo incluídas.
+- **Crashes conhecidos.** Alguns jogadores têm crashes que ainda não conseguimos reproduzir, a maioria no Windows
+  (código `0xC0000005`). Se acontecer com você, coloque DEBUG > REGISTROS em COMPLETO (ou LEVE, para enviar menos), jogue até
+  acontecer de novo e use DEBUG > ENVIAR LOGS: o log do jogo e o relatório do crash é que tornam a correção possível.
+  Enviar já basta; uma issue com o código do relatório deixa a gente te responder.
 
 Nada mais está planejado: daqui em diante o trabalho são hotfixes. Bugs vão para o
 [issue tracker](https://github.com/al4xdev/digimon-world-3-definitive-edition/issues).
+
+### Ritmo de atualizações
+
+- **0.9.3 – 0.9.5** (após a 0.9.2): atualizações semanais.
+- **0.9.6 – 0.9.9**: atualizações quinzenais. Ao chegar na 0.9.9, o estado do projeto será avaliado, podendo haver até cinco atualizações extras se necessário antes da 1.0.
+- **1.0 em diante**: hotfixes mensais (acumulados) e sem prazo definido para novas funcionalidades.
+
+**Triagem de issues:** normalmente analiso novas issues em 1 a 4 dias e marco com `next-release` quando entram na próxima janela de atualização, ou com `help wanted` quando não consigo resolver sozinho. Como o projeto tem apenas um mantenedor, é difícil responder em todos os canais — acompanhe o andamento principalmente pelas issues e suas tags.
 
 ## Por baixo do capô
 
@@ -453,7 +465,7 @@ Isto é construído sobre a [decompilação do Digimon World 2003](https://githu
 dela para PC, que são trabalho do projeto original: todo arquivo do jogo é reconstruído byte a byte idêntico a partir de
 C equivalente. Este fork acrescenta o caminho para portáteis e a Definitive Edition.
 
-- **Como a Definitive Edition funciona**, cada regra, número, arquivo e decisão de design:
+- **Como a Definitive Edition funciona**, cada regra, número e arquivo:
   [`docs/definitive-edition/`](docs/definitive-edition/README.md).
 - **A decompilação e o port**, formatos, desempenho, o trabalho de GPU: [`docs/`](docs/README.md).
 

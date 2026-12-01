@@ -440,21 +440,9 @@ void def_rush_panel_frame(void) {
 static void ra_keys_open(void) {
     s32 dummy;
 
-    if (dw3_feat_icons) {
-        rush_panel.sym_yes[0] = 0x0E; /* A */
-        rush_panel.sym_yes[1] = 0;
-        rush_panel.sym_no[0] = 0x0F; /* B */
-        rush_panel.sym_no[1] = 0;
-    } else {
-        u8 cy = port_face_text_code(pad_state.get_button_map(0, 13));
-        u8 cn = port_face_text_code(pad_state.get_button_map(0, 14));
-        rush_panel.sym_yes[0] = 1;
-        rush_panel.sym_yes[1] = cy != 0 ? cy : 0x32;
-        rush_panel.sym_yes[2] = 0;
-        rush_panel.sym_no[0] = 1;
-        rush_panel.sym_no[1] = cn != 0 ? cn : 0x34;
-        rush_panel.sym_no[2] = 0;
-    }
+    /* 4 bytes each (the panel is in the save state as it is): a letter, a symbol or a two-letter name fits */
+    port_button_text(PORT_BUTTON_CONFIRM, rush_panel.sym_yes, sizeof(rush_panel.sym_yes));
+    port_button_text(PORT_BUTTON_BACK, rush_panel.sym_no, sizeof(rush_panel.sym_no));
     rush_panel.key_yes = rp_window(rush_panel.sym_yes, RP_PAL_TEXT, &dummy);
     rush_panel.key_no = rp_window(rush_panel.sym_no, RP_PAL_TEXT, &dummy);
     rush_panel.lbl_yes = rp_window(def_str_RushAskYes, RP_PAL_TEXT, &rush_panel.lbl_yes_w);

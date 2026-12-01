@@ -10,7 +10,7 @@ $Resist: RESIST
 $Neutral: -
 $Unknown: ???
 $BlastTempt: Blast lockt...
-$BlastNoGauge: Fülle erst die Blast-Leiste<1>(Schwächen, Betäubung,<1>One More, OVERFINISH).
+$BlastNoGauge: Fülle erst die Blast-Leiste<1>(Schwächen,<1>One More, OVERFINISH).
 $BlastOverheated: Zu überhitzt, um jetzt<1>Blast zu nutzen.
 $BlastNoTp: Blast braucht 10 TP.
 $ChosenNoRookie: Nur in der Rookie-Form<1>(Grundform) ist die<1>Chosen-Evolution möglich.
@@ -345,14 +345,14 @@ $HuntSpace: " "
 $PersonaMark: "! "
 $InfoShiftTurnsA: "SHIFT alle "
 $InfoShiftTurnsB: " Züge"
-$InfoShiftStagger: SHIFT bei Betäubung
+$InfoShiftStagger: SHIFT bei WEAK!
 $InfoShiftWeak: neue Schwäche
 $InfoShiftGuard: Deckung an/aus
 $InfoShiftBoth: Schwäche + Deckung
 $InfoShiftRed: Deckung wechselt
 $InfoGuardA: "Nur "
 $InfoGuardB: %Schaden
-$InfoGuardUntil: bis zur Betäubung
+$InfoGuardUntil: bis WEAK!
 $InfoGuardRed: außer Schwächen
 $InfoSpeedA: "Tempo "
 $InfoSpeedB: x deins
@@ -986,3 +986,43 @@ $MidiMore: Grüne Zeile: spielt in Kämpfen.
 $MidiSet: Fertig: Kämpfe spielen dieses Stück.
 $MidiOwnSet: Fertig: die Spielmusik ist zurück.
 $MidiCut: Fertig. Langes Stück: Ende gekürzt.
+
+# The gyms' guide (port/game/definitive_gym_guide.c): see en.txt's comment.
+$GymAsk: Was darf es heute sein?
+$GymTrain: Trainieren
+$GymGuide: Ratgeber lesen
+$GymBye: Gehen
+$GymTitle: GYM-RATGEBER
+$GymKeys: ←→: Seite   × Taste: Weiter<1>△ Taste: Liste
+$GymKeysList: ↑↓: Wählen   × Taste: Lesen<1>△ Taste: Zurück
+$GymListHint: Lies alle Seiten eines Themas, um<1>es abzuhaken: 100 BIT.
+$GymRead: GELESEN
+$GymReward: +100 BIT
+$GymPaid: Fertig! +100 BIT
+$GymSlash: /
+$GymT0: Schwächen und ONE MORE!
+$GymT0P0: Jeder Gegner ist SCHWACH gegen<1>einige Elemente. Es gibt 7, in 5<1>Paaren:<1>☆ Feuer   ★● Wasser und Eis<1>◆ Wind   ■▲ Donner und Maschine<1>▼ Dunkel<1>Ein Paar gehört zusammen:<1>schwach gegen ★ Wasser =<1>schwach gegen ● Eis.
+$GymT0P1: MAGIE ist eine Technik mit<1>Element. Triffst du eine Schwäche<1>mit Magie? WEAK! erscheint: der<1>Gegner ist benommen (in WEAK!) und<1>du bekommst ONE MORE!: du bist<1>sofort noch einmal dran.
+$GymT0P2: Ist der Gegner in WEAK!:<1>- noch eine Schwäche: noch ein<1>  ONE MORE!<1>- jeder Schlag trifft härter<1>- TAG (Digimon wechseln) kostet<1>  keinen Zug: Baton Pass<1>Tipp: Die INFO-Taste im Kampf zeigt<1>die gefundenen Schwächen.
+$GymT1: Physischer Schaden
+$GymT1P0: Die Faust ℃ ist das Bild der Stärke.<1>Ein PHYSISCHER Schlag: der normale<1>Angriff und Techniken mit der ℃.<1>Mehr ℃ Stärke bei dir und weniger<1>￥ Verteidigung beim Gegner:<1>mehr Schaden.
+$GymT1P1: Ein physischer Schlag hat kein<1>Element: kein WEAK!, aber nichts<1>widersteht ihm.<1>Tipp: Manche Gegner widerstehen<1>allen Elementen. Bei ihnen sagt<1>INFO "Nimmt mehr Schaden": schlag<1>physisch zu.
+$GymT2: Magischer Schaden
+$GymT2P0: MAGIE: eine Technik mit Element<1>(☆ ★ ● ◆ ■ ▲ ▼) oder mit dem $.<1>$ ist der Geist: reine Magie, ohne<1>Element (kein WEAK!).<1>Dein $ Geist gegen den $ des<1>Gegners bestimmt deinen Schaden.
+$GymT2P1: Ein Element, dem er widersteht:<1>halber Schaden.<1>Ist die Magie die des GEGNERS,<1>schützt dich deine ￥ Verteidigung.<1>Tipp: Magie kostet MP. Spar sie<1>für die Schwäche.
+$GymT3: Affinität
+$GymT3P0: Jedes Digimon hat eine AFFINITÄT<1>zu jedem Element (☆ ★ ● ◆ ■ ▲ ▼).<1>Je höher, desto stärker deine Magie<1>dieses Elements.<1>Sie hilft bei einer Schwäche oder<1>wenn der Gegner in WEAK! ist.<1>Beides zugleich: doppelt.
+$GymT3P1: Die letzten Punkte sind viel wert.<1>In einer alten Welt half das nur,<1>einem Element zu widerstehen. Hier<1>bringt es deine Magie über ihre<1>volle Kraft in diesem Element.<1>Tipp: Trainier sie hier und setz<1>auf ein oder zwei Elemente.
+$GymT4: Geschwindigkeit
+$GymT4P0: {29} Geschwindigkeit ist<1>TREFFSICHERHEIT. Schneller als der<1>Gegner: du<1>verfehlst seltener, er öfter.<1>Langsamer: umgekehrt.<1>Ein hohes Level hilft auch.
+$GymT4P1: In einer alten Welt griff der<1>Schnellere zweimal an. Hier nicht:<1>Tempo gibt nur eine kleine Chance,<1>noch einmal dran zu sein.<1>Aber ein VIEL schnellerer Gegner<1>handelt zweimal hintereinander.<1>Tipp: Fall nicht zurück.
+$GymT5: Weisheit
+$GymT5P0: Manche Schläge haben EFFEKTE:<1>Vergiftet!, Eingeschlafen!,<1>Verwirrt! und Erfroren!.<1>¢ Weisheit entscheidet, ob er<1>wirkt: mehr ¢ als der Gegner, öfter.<1>In WEAK! viel öfter.
+$GymT5P1: Auch Bosse bekommen Effekte, nur<1>seltener.<1>Erfroren! wirkt nie bei einem Boss.<1>¢ Weisheit stärkt auch deine<1>Heilung.<1>Tipp: erst WEAK!, dann der Effekt.
+$GymT5P2: Jeder Effekt hat seinen Preis:<1>Vergiftet!: der Gegner verliert<1>jeden Zug HP. Mehr mit deiner ¢,<1>deinem $ und deiner ◆-Affinität.<1>Eingeschlafen!: er handelt nicht,<1>heilt aber HP. Ein Schlag weckt ihn.
+$GymT5P3: Verwirrt!: er handelt eine Weile<1>nicht, kommt aber mit mehr Angriff<1>zurück. Vorsicht!<1>Erfroren!: er verliert manchmal<1>seinen Zug.<1>Tipp: Eingeschlafen! und Verwirrt!<1>geben Zeit zum Heilen, keinen<1>Schaden.
+$GymT6: Besondere Gegner
+$GymT6P0: In INFO heißt ein ! vor dem Namen:<1>der Gegner hat eine eigene Regel,<1>mit Bild und Erklärung:<1>- Schild: nimmt wenig Schaden, bis<1>  du seine Schwäche triffst.<1>- Roter Schild: nur die Schwäche<1>  geht ganz durch, immer.
+$GymT6P1: - SHIFT!: seine Schwäche wechselt.<1>  Schau wieder in INFO.<1>In INFO zeigt eine Reihe, wer dran<1>ist: die rote Raute ist der Gegner,<1>die blaue Scheibe bist du. Zwei<1>Rauten vor der Scheibe: er handelt<1>zweimal. Tipp: erst heilen.
+$GymT7: Buffs und Debuffs
+$GymT7P0: Ein BUFF hebt einen Wert (Angriff,<1>Verteidigung, Tempo); ein DEBUFF<1>senkt ihn. Ein Pfeil nach oben oder<1>unten am Digimon zeigt jeden an.<1>Gleiche addieren sich nicht: der<1>stärkste zählt. Resist Down (eine<1>Technik) öffnet eine neue Schwäche.<1>Tipp: Bosse nehmen Debuffs voll.

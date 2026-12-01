@@ -4,7 +4,7 @@
  * savestate; what goes in it are sections, one named object per slot each, that consumers register in
  * definitive_expansion_sections.c. The core never knows what a section holds.
  *
- *   {"version": 2, "slots": [{"gen": 7, "personas": {...}, "<another section>": {...}}, ...]}
+ *   {"version": 3, "slots": [{"gen": 7, "personas": {...}, "<another section>": {...}}, ...]}
  *
  * The pairing: a generation per slot, in the slot's entry and in the card's first record (DEF_EXPANSION_CARD_BYTES:
  * the magic "EXP1", the generation, 4 bytes low first, the rest spare). Every save that keeps anything takes a new one,
@@ -17,9 +17,9 @@
  * The launcher carries this file with the card as one save (launcher/cloud.h: the sha, backups, restore, cloud, the
  * RecompLauncher mirror). Changing the schema (bumping "version"): the game only reads its own version or older, so the
  * migration belongs to the launcher: one step in launcher/migrate.c (SCHEMA_SAVE), applied before the game starts, the
- * old file kept as <file>.v<N>.bak. A new section alone is still a bump (owner, 2026-11-24).
+ * old file kept as <file>.v<N>.bak. A new section alone is still a bump.
  *
- * Adding a section: .plan/tasks/expansion-save.md "How to add a section". */
+ * Adding a section: append it in definitive_expansion_sections.c and bump the version. */
 #ifndef DEFINITIVE_EXPANSION_H
 #define DEFINITIVE_EXPANSION_H
 
@@ -47,7 +47,7 @@ typedef struct DefExpansionSection {
 extern const DefExpansionSection *const def_expansion_sections[];
 
 #define DEF_EXPANSION_CARD_BYTES 18
-#define DEF_EXPANSION_VERSION 2 /* 2 (2026-11-24): the "respec" section; a version 1 file reads as it is */
+#define DEF_EXPANSION_VERSION 4 /* 3: 0.9.1+ ("bestiary", "story"); 4: "gym" */
 
 /* ---- The card's side (definitive_bestiary.c's first record). */
 void def_expansion_reset(void);                       /* a new game: every section empty, no generation */

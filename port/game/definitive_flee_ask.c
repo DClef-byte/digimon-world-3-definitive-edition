@@ -1,4 +1,4 @@
-/* The battle's escape asks first (owner, 2026-11-19: one press on Escape fled at once, an easy slip). Choosing Escape
+/* The battle's escape asks first (one press on Escape fled at once, an easy slip). Choosing Escape
  * in the command menu opens this question instead of acting (fightstg_command_update's substep 10): the confirm button
  * flees, the cancel button (or triangle) goes back to the menu. It is the Overlevel Rush question's panel
  * (definitive_rush_panel.c): a heading in the callouts' polygon letters and, under it, the two answers after their
@@ -22,7 +22,6 @@
 
 extern int def_on(void);
 extern void port_log(const char *fmt, ...);
-extern u8 port_face_text_code(int bit);
 extern const unsigned char def_str_FleeAskYes[], def_str_FleeAskNo[];
 
 #define FA_LAYER 0x1005  /* the battle HUD's layer (the names and HP windows): offset (0, 0), over the 3D */
@@ -54,30 +53,25 @@ static const char *fa_title(void) {
                     "FUGGIRE DALLO SCONTRO?", "HUIR DEL COMBATE?");
 }
 
-/* "(confirm) Run     (cancel) Back": each answer's button as the symbol of the bit read (the player's own letter
- * when pad.map has one), as the Rush question writes its answers. */
+/* "(confirm) Run     (cancel) Back": each answer's button as the Rush question writes its answers. */
 static void fa_keys_open(void) {
     static const unsigned char space[] = { 0x01, 0x01, 0x00 };
-    unsigned char sym[3] = { 0x01, 0x00, 0x00 };
+    unsigned char sym[PORT_BUTTON_TEXT];
     unsigned char *t = flee_ask.keys_text;
     int p = 0, i;
     MessageWindow *w;
 
     t[0] = 0;
-    sym[1] = port_face_text_code(pad_state.get_button_map(0, 13));
-    if (sym[1] != 0) {
-        def_glyph_put(t, &p, sizeof(flee_ask.keys_text), sym);
-        def_glyph_put(t, &p, sizeof(flee_ask.keys_text), space);
-    }
+    port_button_text(PORT_BUTTON_CONFIRM, sym, sizeof(sym));
+    def_glyph_put(t, &p, sizeof(flee_ask.keys_text), sym);
+    def_glyph_put(t, &p, sizeof(flee_ask.keys_text), space);
     def_glyph_put(t, &p, sizeof(flee_ask.keys_text), def_str_FleeAskYes);
     for (i = 0; i < 5; i++) {
         def_glyph_put(t, &p, sizeof(flee_ask.keys_text), space);
     }
-    sym[1] = port_face_text_code(pad_state.get_button_map(0, 14));
-    if (sym[1] != 0) {
-        def_glyph_put(t, &p, sizeof(flee_ask.keys_text), sym);
-        def_glyph_put(t, &p, sizeof(flee_ask.keys_text), space);
-    }
+    port_button_text(PORT_BUTTON_BACK, sym, sizeof(sym));
+    def_glyph_put(t, &p, sizeof(flee_ask.keys_text), sym);
+    def_glyph_put(t, &p, sizeof(flee_ask.keys_text), space);
     def_glyph_put(t, &p, sizeof(flee_ask.keys_text), def_str_FleeAskNo);
     w = message_create_window(FA_LAYER, FA_FONT, 0, 0);
     w->set_ot_depth(w, 0);

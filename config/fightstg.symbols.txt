@@ -1,7 +1,7 @@
 // Symbol names for AAA/PRO/FIGHTSTG.PRO (splat format). Tier-1 overlays share one address range,
 // so each overlay has its own symbol file; the EXE's names come from config/symbol_addrs.txt.
 
-// Functions spimdisasm cut short at a switch case (tools/split_case_sizes.py).
+// Functions spimdisasm cut short at a switch case.
 fightstg_script_get_slot = 0x8008B630; // type:func size:0x6C
 fightstg_message_list_members = 0x80098DE0; // type:func size:0x360
 
@@ -27,7 +27,7 @@ wfightmn_count_boss_hits = 0x800AAB10; // type:func absolute:True
 wfightmn_check_final_phase_end = 0x800AABA0; // type:func absolute:True
 wfightmn_cap_damage = 0x800AABF0; // type:func absolute:True
 
-// Names (DECISIONS "Naming conventions"; fightstg-names).
+// Names (fightstg-names).
 fightstg_player_reaction_pos = 0x80082D30;
 fightstg_model_blend_part = 0x800832D0; // type:func
 fightstg_model_pose_part = 0x800835F4; // type:func

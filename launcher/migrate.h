@@ -1,4 +1,4 @@
-/* Versioned files and their migrations (owner, 2026-11-24). Every file the launcher or the game keeps carries a schema
+/* Versioned files and their migrations. Every file the launcher or the game keeps carries a schema
  * number; a release that changes a schema adds ONE step to the file's table in migrate.c (from N to N+1) and raises the
  * file's current number. The launcher applies the steps in sequence from the file's own number up to the current one,
  * keeping the old file beside it as <file>.v<N>.bak first (never overwritten, so the oldest copy stays).
@@ -16,8 +16,8 @@
 
 #include <stddef.h>
 
-#define SCHEMA_TUI_STATE 1 /* 0 -> 1: the Fight button's new default (was bm_v=2) and 60 Hz, then "schema=1" */
-#define SCHEMA_SAVE 2      /* 1 -> 2: the "respec" section (the pig's swaps); the data of version 1 is unchanged */
+#define SCHEMA_TUI_STATE 2 /* 0 -> 1: Fight/60Hz defaults; 1 -> 2: drop USA lang (6 -> 0, 7 -> 6) */
+#define SCHEMA_SAVE 4      /* 2 -> 3: 0.9.1+ ("story") -> 3; saves from before 0.9.1 are not migrated; 3 -> 4: "gym" */
 
 enum { MIGRATE_NONE = 0, MIGRATE_DONE = 1, MIGRATE_NEWER = 2, MIGRATE_FAILED = -1 };
 

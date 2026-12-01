@@ -36,6 +36,7 @@ HARNESS = r"""
 #include "cloud.h"
 #include "selfupdate.h"
 long plat_now_ms(void) { return 0; }
+int plat_key_known(const char *name) { (void)name; return 1; }
 void plat_desktop_size(int *w, int *h) { *w = 640; *h = 480; }
 /* argv: exe_dir url sha size  [cancel]: the launcher's side of an update, as main.c drives it */
 int main(int argc, char **argv) {

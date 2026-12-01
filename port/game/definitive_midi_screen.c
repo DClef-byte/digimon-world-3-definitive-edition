@@ -345,12 +345,18 @@ static void board_fill(void) {
     }
     if (ms.hint != NULL) {
         int hp = 0;
-        const char *hstr = def_pick("A:Pick  X:Play/Stop  L/R:Vol  B:Back",
-                                    "A:Escolher  X:Tocar  Esq/Dir:Vol  B:Sair",
-                                    "A:Choisir  X:Jouer  G/D:Vol  B:Retour",
-                                    "A:Wahl  X:Test  L/R:Vol  B:Zurueck",
-                                    "A:Scegli  X:Prova  S/D:Vol  B:Esci",
-                                    "A:Elegir  X:Probar  I/D:Vol  B:Salir");
+        /* the confirm, the play (the square, PAD 15) and the back; L/R: the D-pad's left and right, in the language's
+         * own words */
+        const char *hfmt = def_pick("%s:Pick  %s:Play/Stop  L/R:Vol  %s:Back",
+                                    "%s:Escolher  %s:Tocar  Esq/Dir:Vol  %s:Sair",
+                                    "%s:Choisir  %s:Jouer  G/D:Vol  %s:Retour",
+                                    "%s:Wahl  %s:Test  L/R:Vol  %s:Zurueck",
+                                    "%s:Scegli  %s:Prova  S/D:Vol  %s:Esci",
+                                    "%s:Elegir  %s:Probar  I/D:Vol  %s:Salir");
+        char hstr[64];
+
+        snprintf(hstr, sizeof(hstr), hfmt, port_button_label(PORT_BUTTON_CONFIRM), port_button_label(PORT_BUTTON_CARD),
+                 port_button_label(PORT_BUTTON_BACK));
         hint_text[0] = 0;
         ascii_glyphs(hint_text, &hp, sizeof(hint_text), hstr, 46);
         ms.hint->set_text(ms.hint, hint_text, -1);

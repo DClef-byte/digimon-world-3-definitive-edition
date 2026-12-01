@@ -77,9 +77,9 @@ static int kv_set(char **text, const char *key, const char *value) {
 
 /* 0 -> 1. Both are defaults a tui.state written before this never chose, so a file still on them takes the new ones;
  * anything else was the player's and stays:
- *  - The Fight button (2026-11-23, was bm_v=2): Fight moved to the bottom face button. A file with Fight right and Tag
+ *  - The Fight button (was bm_v=2): Fight moved to the bottom face button. A file with Fight right and Tag
  *    bottom had the old defaults (every save writes all eight buttons): the two swap, as cfg_set_fight_place does.
- *  - 60 Hz (2026-11-24): the launcher had no screen for the refresh rate, so its 50 was never a choice. */
+ *  - 60 Hz: the launcher had no screen for the refresh rate, so its 50 was never a choice. */
 static int tui_0_to_1(char **text) {
     if (kv_int(*text, "bm_v", 0) < 2 && kv_is(*text, "bm_fight", "east") && kv_is(*text, "bm_tag", "south")) {
         if (kv_set(text, "bm_fight", "south") || kv_set(text, "bm_tag", "east")) return -1;
@@ -88,7 +88,14 @@ static int tui_0_to_1(char **text) {
     return kv_set(text, "bm_v", NULL);
 }
 
-static const MigrateStep tui_steps[] = {tui_0_to_1}; /* tui_steps[N] takes version N to N + 1 */
+static int tui_1_to_2(char **text) {
+    int lang = kv_int(*text, "lang", -1);
+    if (lang == 6) return kv_set(text, "lang", "0");
+    if (lang == 7) return kv_set(text, "lang", "6");
+    return 0;
+}
+
+static const MigrateStep tui_steps[] = {tui_0_to_1, tui_1_to_2}; /* tui_steps[N] takes version N to N + 1 */
 
 int migrate_tui_text(char **text, int *from_out) {
     int v = kv_int(*text, "schema", 0), from = v;
@@ -147,13 +154,29 @@ static int save_set_version(char **text, int version) {
     return 0;
 }
 
-/* 1 -> 2: the "respec" section is new; a slot without it reads as no swaps, so nothing in the data changes. */
-static int save_1_to_2(char **text) {
+static int save_has_story(const char *text) {
+    for (const char *p = text; (p = strstr(p, "\"story\"")) != NULL; p += 7) {
+        const char *q = p + 7;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        if (*q == ':') return 1;
+    }
+    return 0;
+}
+
+/* 2 -> 3: 0.9.1+ files carry "story" and step to 3 unchanged; saves from before 0.9.1 are not migrated. */
+static int save_2_to_3(char **text) {
     (void)text;
     return 0;
 }
 
-static const MigrateStep save_steps[] = {NULL, save_1_to_2}; /* save_steps[N] takes version N to N + 1 */
+/* 3 -> 4: the gym guide's "gym" section is new; a 3 file has none, so it steps to 4 unchanged (the game reads a missing
+ * section as nothing read yet). */
+static int save_3_to_4(char **text) {
+    (void)text;
+    return 0;
+}
+
+static const MigrateStep save_steps[] = {NULL, NULL, save_2_to_3, save_3_to_4}; /* save_steps[N] takes version N to N + 1 */
 
 int migrate_save_text(char **text, int *from_out) {
     size_t at, len;
@@ -162,11 +185,11 @@ int migrate_save_text(char **text, int *from_out) {
     if (from_out) *from_out = v;
     if (v == SCHEMA_SAVE) return MIGRATE_NONE;
     if (v > SCHEMA_SAVE || v < 0) return MIGRATE_NEWER; /* the game leaves it as it is too */
-    if (v < 1) return MIGRATE_NONE;
+    if (v < 2 || (v == 2 && !save_has_story(*text))) return MIGRATE_NONE;
     char *t = strdup(*text);
     if (!t) return MIGRATE_FAILED;
     for (; v < SCHEMA_SAVE; v++) {
-        if (save_steps[v](&t) || save_set_version(&t, v + 1)) { free(t); return MIGRATE_FAILED; }
+        if (!save_steps[v] || save_steps[v](&t) || save_set_version(&t, v + 1)) { free(t); return MIGRATE_FAILED; }
     }
     free(*text);
     *text = t;

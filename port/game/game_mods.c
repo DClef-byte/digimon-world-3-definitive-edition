@@ -1,8 +1,7 @@
 /* The game's built-in mods (docs/LAUNCHER.md "Built-in mods"; psxstack/game.h game_mods): skip_dialogues,
- * battle_animations, preset_language, widescreen, led_bar and battle_menu (the battle text is no longer a mod: it is
- * always skipped)
+ * battle_animations, preset_language, widescreen, led_bar, battle_menu and battle_text
  * (and, after them, the handheld's features and the player's pad.map), as PortMod records the
- * runtime's engine (port/runtime/mods.c) reads the settings of, gives hotkeys to and runs every vsync. Each reaches the game's C through
+ * runtime's engine (psxstack/runtime/mods.c) reads the settings of, gives hotkeys to and runs every vsync. Each reaches the game's C through
  * the port_mod_* flags and functions of include/port.h, read inside `#ifdef PC_PORT` blocks. The runtime's own mod,
  * fast_forward, is the engine's; skip_dialogues asks for it with port_fast_forward_request. */
 #include <stddef.h>
@@ -53,11 +52,25 @@ static void sd_start(struct PortMod *mod) {
  * also sets every vsync: both ask through sd_frame below, and the button asks itself when it is tapped (for a player
  * with skip_dialogues off, whose sd_frame does not run). */
 int dw3_touch_fast_forward;
+static int dw3_loading_ff;
+static int dw3_sd_ff;
+
+static void dw3_ff_sync(void) {
+    port_fast_forward_request(dw3_loading_ff ? 2 : (dw3_touch_fast_forward || dw3_sd_ff));
+}
 
 void dw3_touch_fast_forward_set(int on) {
     dw3_touch_fast_forward = on != 0;
     port_log("touch pad: fast-forward %s at frame %ld", on ? "on" : "off", port_frames);
-    port_fast_forward_request(dw3_touch_fast_forward);
+    dw3_ff_sync();
+}
+
+void dw3_loading_fast_forward_set(int on) {
+    int v = on != 0;
+    if (v != dw3_loading_ff) {
+        dw3_loading_ff = v;
+        dw3_ff_sync();
+    }
 }
 
 static void sd_frame(struct PortMod *mod) {
@@ -72,9 +85,9 @@ static void sd_frame(struct PortMod *mod) {
         port_log("skip dialogues: %s at frame %ld", on ? "on" : "off", port_frames);
     }
     /* fieldstg_stage is FIELDSTG's: valid only while FIELDSTG is the tier-1 overlay */
-    port_fast_forward_request(dw3_touch_fast_forward ||
-                              (on && mod->values[SD_FF_WAITS].number != 0 && field != NULL &&
-                               strcmp(field->name, "FIELDSTG") == 0 && fieldstg_stage.event_running != 0));
+    dw3_sd_ff = on && mod->values[SD_FF_WAITS].number != 0 && field != NULL &&
+                strcmp(field->name, "FIELDSTG") == 0 && fieldstg_stage.event_running != 0;
+    dw3_ff_sync();
 }
 
 /* The window's title while it is on. */
@@ -153,9 +166,9 @@ s32 port_inn_save_screen(s32 map) {
  * in its order (cnty_sel_languages), then USA and JPN, whose sets are on the EU disc but which the screen never
  * reaches. */
 static const char *const pl_languages[] = {
-    "english", "portuguese", "french", "german", "italian", "spanish", "usa", "japanese", NULL
+    "english", "portuguese", "french", "german", "italian", "spanish", "japanese", NULL
 };
-static const s32 pl_codes[] = { 2, 2, 3, 5, 4, 6, 1, 0 };
+static const s32 pl_codes[] = { 2, 2, 3, 5, 4, 6, 0 };
 enum { PL_LANGUAGE };
 static const PortModOption pl_options[] = {
     { .id = "language", .type = PORT_MOD_ENUM, .def = "\"english\"", .values = pl_languages, .applies = "restart" },
@@ -172,7 +185,7 @@ static void pl_start(struct PortMod *mod) {
              (int)port_preset_language, i <= 5 ? i : 0);
 }
 
-/* ---- The party's shared experience (definitive edition; was the party_xp mod; docs/MECHANICS.md section 6):
+/* ---- The party's shared experience (definitive edition; docs/MECHANICS.md section 6):
  * STFGTREP's report asks port_party_xp_share for every party member's experience. A member that took part keeps one
  * fighter's split share; one that sat out gets DEF_XP_PARTY_SHARE percent of it (at least 1 when both are above 0); a
  * knocked-out one (port_party_xp_knocked_out, from WFIGHTMN) gets none. */
@@ -265,45 +278,43 @@ static const char *led_bar_status(struct PortMod *mod) {
  * its cursor (always on in the port; a replay script keeps the list). Each option names a place on the player's pad; port_battle_menu_bit (below, after pad.map's code) turns it
  * into the PS1 bit the player's own button delivers, so the menu follows the pad map and shows that button's glyph.
  * Two actions on one place cannot both work: the defaults are used then. */
-/* The eight places a battle menu action (and a pad.map letter) can sit on, one table for everything that is known about
- * a place: X(name, pad.map's alias, the PS1 bit the runtime delivers there, the index of the place carrying this name in
- * the other vocabulary, the letter the Xbox layout prints at the place pad.map calls by this name when there is no
- * pad.map).
+/* The eight places a battle menu action can sit on, one table for everything the input needs about a place:
+ * X(name, pad.map's alias, the PS1 bit the runtime delivers there, the index of the place carrying this name in the
+ * other vocabulary). What a place looks like is port_button.c's (port_button_place_text).
  *
  * Two vocabularies meet here. The launcher names a place by the physical button; pad.map names it in the game's terms,
  * because the launcher translates (launcher/cfg.c, game_name) when it writes the file: physical south is the game's
  * west, west is east, east is south, north is north. The game index is that translation: `game`, an index of this same
  * table. The order is the options' values and bm_place's indexes. */
 #define BM_PLACES(X)                                \
-    X("south", NULL, 14, 0, 'A')                    \
-    X("west", NULL, 15, 1, 'X')                     \
-    X("north", NULL, 12, 2, 'Y')                    \
-    X("east", NULL, 13, 3, 'B')                     \
-    X("l1", "leftshoulder", 10, 4, 0)               \
-    X("r1", "rightshoulder", 11, 5, 0)              \
-    X("l2", "lefttrigger", 8, 6, 0)                 \
-    X("r2", "righttrigger", 9, 7, 0)
+    X("south", NULL, 14, 0)                         \
+    X("west", NULL, 15, 1)                          \
+    X("north", NULL, 12, 2)                         \
+    X("east", NULL, 13, 3)                          \
+    X("l1", "leftshoulder", 10, 4)                  \
+    X("r1", "rightshoulder", 11, 5)                 \
+    X("l2", "lefttrigger", 8, 6)                    \
+    X("r2", "righttrigger", 9, 7)
 #define BM_PLACE_COUNT 8
-#define BM_NAME(name, alias, bit, game, xbox) name,
+#define BM_NAME(name, alias, bit, game) name,
 static const char *const bm_places[] = { BM_PLACES(BM_NAME) NULL };
-#define BM_SLOT(name, alias, bit, game, xbox) { name, alias, bit, game, xbox },
+#define BM_SLOT(name, alias, bit, game) { name, alias, bit, game },
 static const struct {
     const char *name;
     const char *alias; /* pad.map's own name for it, or NULL */
     u8 bit;
     u8 game;           /* the slot whose pad.map name this launcher place carries (the launcher's translation) */
-    char xbox;         /* by pad.map's name */
 } bm_slot[BM_PLACE_COUNT] = { BM_PLACES(BM_SLOT) };
 /* The options' order is the original list's (and the menu's result's): Fight, Tech, Digivolve, Tag, Item, Run. */
 enum { BM_FIGHT, BM_TECH, BM_DV, BM_TAG, BM_ITEM, BM_RUN, BM_COUNT, BM_REMEMBER = BM_COUNT, BM_BUFFER, BM_INSPECT_OPT,
        BM_BLAST_OPT, BM_OPTIONS };
-/* Fight on the bottom face button, Tag on the right (the owner, 2026-11-23: the launcher's "Fight button" row gives the
+/* Fight on the bottom face button, Tag on the right (the launcher's "Fight button" row gives the
  * old Fight right, Tag bottom back; replay scripts never see these, they keep the original list menu) */
 static const u8 bm_default_places[BM_COUNT] = { 0, 5, 2, 3, 4, 1 }; /* south r1 north east l1 west */
 #define BM_OPTION(name, default_place) \
     { .id = name, .type = PORT_MOD_ENUM, .def = default_place, .values = bm_places, .applies = "live" }
 static const char *const bm_buffers[] = { "off", "short", "long", NULL };
-static const int bm_buffer_ms[] = { 0, 1000, 1500 }; /* off, short, long (the owner played with 1.0 s: now the default) */
+static const int bm_buffer_ms[] = { 0, 1000, 1500 }; /* off, short, long (1.0 s is the default) */
 static const PortModOption bm_options[BM_OPTIONS] = {
     BM_OPTION("fight", "\"south\""),  BM_OPTION("tech", "\"r1\""),   BM_OPTION("digivolve", "\"north\""),
     BM_OPTION("tag", "\"east\""),    BM_OPTION("item", "\"l1\""),   BM_OPTION("run", "\"west\""),
@@ -522,15 +533,63 @@ void port_bm_remember(s32 kind, s32 member, s32 value) {
     bm_memory[kind][member & 63] = value;
 }
 
-/* ---- battle text: always skipped (the owner, 2026-11-23). It was the `battle_text` mod, with off / skip / async;
- * from now on the battle's message box (FightstgMessage) never waits and never shows: every action goes on, and the
- * player reads the result rather than the box. The mode stays a code variable (BT_SKIP: 1) for the FIGHTSTG side and
- * for a future change. The toast's windows are arena objects held here (FIGHTSTG runs and draws them), so they are
- * part of the save state. */
-#define BT_SKIP 1
-int port_mod_battle_text = BT_SKIP;
-void *port_battle_text_windows[2];
-s32 port_battle_text_frames;
+/* ---- battle_text (docs/LAUNCHER.md "Battle text"): the battle's message box (FightstgMessage) is only presentation,
+ * and every action waits for it and for a confirm press. The game's own box is gone: `mode` skip (the default) drops
+ * every message, async formats the message into the HUD notice queue (fightstg_notice_push) and ends it at once so combat flows. */
+static const char *const bt_modes[] = { "skip", "async", NULL };
+enum { BT_MODE };
+static const PortModOption bt_options[] = {
+    { .id = "mode", .type = PORT_MOD_ENUM, .def = "\"skip\"", .values = bt_modes, .applies = "live" },
+};
+int port_mod_battle_text = 1;
+
+static void bt_frame(struct PortMod *mod) {
+    port_mod_battle_text = (int)mod->values[BT_MODE].number + 1; /* 1 skip, 2 async */
+}
+
+void port_battle_text_log(const u8 *text) {
+    char out[256];
+    size_t n = 0;
+    size_t i = 0;
+
+    if (text == NULL) {
+        return;
+    }
+    while (text[i] != 0 && n + 4 < sizeof(out)) {
+        u8 b = text[i++];
+        if (b == 1 && text[i] != 0) {
+            u8 e = text[i++];
+            char c = e == 1 ? ' ' : e == 4 ? ',' : e == 5 ? '.' : e == 7 ? ':' : e == 9 ? '?' : e == 10 ? '!' :
+                     e == 0x13 ? '\'' : e == 0x1A ? '-' : ' ';
+            out[n++] = c;
+        } else if (b == 2 && text[i] != 0) {
+            u8 c = text[i++];
+            if (c == 1) {
+                out[n++] = ' ';
+                out[n++] = '/';
+                out[n++] = ' ';
+            }
+        } else if (b >= 0x04 && b <= 0x0D) {
+            out[n++] = (char)('0' + (b - 0x04));
+        } else if (b >= 0x0E && b <= 0x27) {
+            out[n++] = (char)('A' + (b - 0x0E));
+        } else if (b >= 0x28 && b <= 0x41) {
+            out[n++] = (char)('a' + (b - 0x28));
+        } else if (b == 0xE5) {
+            out[n++] = '.';
+        } else if (b == 0xE6) {
+            out[n++] = '?';
+        } else if (b == 0xE7) {
+            out[n++] = '!';
+        } else if (b == 0xE8) {
+            out[n++] = '-';
+        } else if (b == 0xE9) {
+            out[n++] = '~';
+        }
+    }
+    out[n] = '\0';
+    port_log("battle text: frame %ld: %s", port_frames, out);
+}
 
 static PortMod game_mod_table[] = {
     { .id = "skip_dialogues", .version = "0.1", .options = sd_options,
@@ -545,6 +604,8 @@ static PortMod game_mod_table[] = {
     { .id = "led_bar", .version = "0.1", .start = led_bar_start, .frame = led_bar_frame,
       .status = led_bar_status },
     { .id = "battle_menu", .version = "0.1", .options = bm_options, .option_count = BM_OPTIONS, .start = bm_start },
+    { .id = "battle_text", .version = "0.1", .options = bt_options,
+      .option_count = (int)(sizeof(bt_options) / sizeof(bt_options[0])), .start = bt_frame, .frame = bt_frame },
 };
 
 int game_mod_count(void) {
@@ -560,8 +621,6 @@ PortMod *game_mods(void) {
  * and toggles are settings: the loading run's own. */
 void game_savestate(struct PortState *s) {
     PORT_STATE_VAR(s, px_ko);
-    PORT_STATE_VAR(s, port_battle_text_windows);
-    PORT_STATE_VAR(s, port_battle_text_frames);
     PORT_STATE_VAR(s, bmb);
     PORT_STATE_VAR(s, bmb_n);
     PORT_STATE_VAR(s, bm_memory);
@@ -603,7 +662,7 @@ void dw3_feats_arm(void) {
 
 /* ---- pad.map (the launcher, launcher/cfg.c, writes it): one line per PS1 button, "<button> <gamepad input> <letter>".
  *
- * The letter replaces the button's symbol in the game's text (dw3_button_glyph). The middle column is the player's pad,
+ * The letter and the place are the button hints' (port_button.c reads each line too). The middle column is the player's pad,
  * which dw3_pad_permute applies inside pad_read_buttons: the handheld's SDL2 runtime (psxstack/runtime/input.c, the
  * PSXSTACK_SDL2 branch) has a fixed button map and ignores input.gamepad, so the game is the one place the player's
  * choice can land - and it has to be there anyway, because most of the game reads the pad's bits directly and never
@@ -644,12 +703,12 @@ static const u8 dw3_pad_rot[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 12
 
 static struct {
     int loaded;
-    int has_file;    /* pad.map was read: without it the places carry the Xbox letters (bm_slot.xbox) */
+    int has_file;    /* pad.map was read */
     int remap;       /* DW3_PAD_REMAP: this runtime has no pad map, the game applies the file's */
-    char letter[16]; /* by PS1 button: the letter the text shows, or 0 for the button's own symbol */
     u16 perm[16];    /* by PS1 button: the bit the runtime delivers when it is pressed */
     u8 at[BM_PLACE_COUNT]; /* by place (pad.map's name for it): the PS1 button whose row sits there */
 } dw3_pad;
+static PortButtonSource dw3_pad_glyphs; /* the button hints' source: pad.map's, or the Xbox layout without one */
 
 static int dw3_pad_bit_of_name(const char *name) {
     int i;
@@ -688,6 +747,28 @@ static int dw3_pad_bit_of_place(const char *place) {
     return -1;
 }
 
+/* keys.map (the launcher's KEYBOARD page): which glyphs the hints show, the controller's or the keyboard's keys. A
+ * missing file or a garbled one is the controller, the default. */
+static PortButtonSource dw3_key_glyphs;
+static int dw3_key_hints;
+
+static void dw3_keys_load(void) {
+    char text[1024];
+    size_t n = 0;
+    FILE *f = fopen("keys.map", "r");
+
+    if (f == NULL) {
+        return;
+    }
+    n = fread(text, 1, sizeof(text) - 1, f);
+    fclose(f);
+    text[n] = 0;
+    dw3_key_hints = port_button_source_keys(&dw3_key_glyphs, text);
+    if (dw3_key_hints) {
+        port_log("button hints: the keyboard's keys (keys.map)");
+    }
+}
+
 /* Reads pad.map once. Without the file: the identity, and the Xbox letters at the handheld's own positions. */
 static void dw3_pad_load(void) {
     FILE *f;
@@ -699,18 +780,21 @@ static void dw3_pad_load(void) {
     }
     dw3_pad.loaded = 1;
     dw3_pad.remap = feat_on("DW3_PAD_REMAP", 0);
+    dw3_keys_load();
     for (i = 0; i < 16; i++) {
         dw3_pad.perm[i] = (u16)i;
-        dw3_pad.letter[i] = 0;
     }
     for (i = 0; i < BM_PLACE_COUNT; i++) {
         dw3_pad.at[i] = bm_slot[i].bit; /* until a row says otherwise: the button the runtime delivers there */
     }
     f = fopen("pad.map", "r");
     if (f == NULL) {
+        port_button_source_layout(&dw3_pad_glyphs, "xbox"); /* the launcher's default layout */
+        port_button_source_keys_follow(&dw3_key_glyphs, &dw3_pad_glyphs);
         return;
     }
     dw3_pad.has_file = 1;
+    port_button_source_pad_map_begin(&dw3_pad_glyphs);
     {
         char line[128];
         while (fgets(line, sizeof(line), f) != NULL) {
@@ -720,13 +804,8 @@ static void dw3_pad_load(void) {
             if (sscanf(line, "%15s %15s %c", name, place, &letter) != 3) {
                 continue;
             }
+            port_button_source_pad_map_line(&dw3_pad_glyphs, line);
             bit = dw3_pad_bit_of_name(name);
-            if (letter >= 'a' && letter <= 'z') {
-                letter = (char)(letter - 'a' + 'A');
-            }
-            if (bit >= 0 && bit < 16) {
-                dw3_pad.letter[bit] = (letter >= 'A' && letter <= 'Z') ? letter : 0; /* '-': the symbol itself */
-            }
             at = dw3_pad_bit_of_place(place);
             if (at >= 0 && at < 16 && bit >= 0 && bit < 16) {
                 dw3_pad.perm[bit] = (u16)at;
@@ -738,9 +817,12 @@ static void dw3_pad_load(void) {
         }
     }
     fclose(f);
+    port_button_source_keys_follow(&dw3_key_glyphs, &dw3_pad_glyphs);
     port_log("button icons: cross %c circle %c square %c triangle %c (pad.map)",
-             dw3_pad.letter[14] != 0 ? dw3_pad.letter[14] : '-', dw3_pad.letter[13] != 0 ? dw3_pad.letter[13] : '-',
-             dw3_pad.letter[15] != 0 ? dw3_pad.letter[15] : '-', dw3_pad.letter[12] != 0 ? dw3_pad.letter[12] : '-');
+             dw3_pad_glyphs.letter[14] != 0 ? dw3_pad_glyphs.letter[14] : '-',
+             dw3_pad_glyphs.letter[13] != 0 ? dw3_pad_glyphs.letter[13] : '-',
+             dw3_pad_glyphs.letter[15] != 0 ? dw3_pad_glyphs.letter[15] : '-',
+             dw3_pad_glyphs.letter[12] != 0 ? dw3_pad_glyphs.letter[12] : '-');
     if (dw3_pad.remap) {
         port_log("pad map: remap on, cross on %d circle on %d square on %d triangle on %d (the runtime's bits)",
                  (int)dw3_pad.perm[14], (int)dw3_pad.perm[13], (int)dw3_pad.perm[15], (int)dw3_pad.perm[12]);
@@ -772,61 +854,23 @@ u16 dw3_pad_permute(u16 buttons, int rotated) {
     return out;
 }
 
-/* The game's extra glyph (`01 xx`) that draws each face button's symbol. */
-static const struct {
-    u8 code;
-    int bit;
-} dw3_face_codes[] = {
-    { 0x1B, 14 }, /* cross */
-    { 0x2F, 13 }, /* circle */
-    { 0x32, 15 }, /* square */
-    { 0x34, 12 }, /* triangle */
-};
-#define DW3_FACE_CODES ((int)(sizeof(dw3_face_codes) / sizeof(dw3_face_codes[0])))
+/* The button hints' context (include/port_button.h): pad.map's source, the icons feature, a replay script. A debug run
+ * with DW3_BUTTON_SHEET set prints the whole sheet once, the context in use last. */
+const PortButtonCtx *port_button_ctx(void) {
+    static PortButtonCtx ctx;
+    static int sheet;
 
-/* The extra glyph of the face button `bit`'s own symbol, or 0 for a button without one (a shoulder, a trigger). */
-u8 port_face_symbol_code(int bit) {
-    int i;
-
-    for (i = 0; i < DW3_FACE_CODES; i++) {
-        if (dw3_face_codes[i].bit == bit) {
-            return dw3_face_codes[i].code;
-        }
-    }
-    return 0;
-}
-
-/* The extra glyph to write in a text for the face button `bit` so that it comes out as that button's own symbol (or its
- * pad.map letter): message.c swaps circle and triangle in the game's own text (the rotation of the face buttons for the
- * other languages), so a text the port writes itself has to swap them first, as the battle menu does. 0: no symbol. */
-u8 port_face_text_code(int bit) {
-    u8 code = port_face_symbol_code(bit);
-
-    if (!port_script_active) {
-        if (code == 0x2F) {
-            code = 0x34;
-        } else if (code == 0x34) {
-            code = 0x2F;
-        }
-    }
-    return code;
-}
-
-/* The glyph code of the letter pad.map gives a face symbol (the extra glyph `code`), or 0 to keep the symbol. */
-s16 dw3_button_glyph(u8 code) {
-    char letter = 0;
-    int i;
-
-    if (!dw3_feat_icons) {
-        return 0;
-    }
     dw3_pad_load();
-    for (i = 0; i < DW3_FACE_CODES; i++) {
-        if (dw3_face_codes[i].code == code) {
-            letter = dw3_pad.letter[dw3_face_codes[i].bit];
+    ctx.src = dw3_key_hints ? &dw3_key_glyphs : &dw3_pad_glyphs;
+    ctx.icons = dw3_feat_icons;
+    ctx.script = port_script_active;
+    if (!sheet) {
+        sheet = 1;
+        if (getenv("DW3_BUTTON_SHEET") != NULL) {
+            port_button_dump_sheet(stderr);
         }
     }
-    return (letter >= 'A' && letter <= 'Z') ? (s16)(0x0E + (letter - 'A')) : 0;
+    return &ctx;
 }
 
 /* Where a PS1 bit sits on the player's pad: the bit the runtime delivers for it (pad.map's middle column; the identity
@@ -872,42 +916,19 @@ int port_battle_menu_pressed(int action) {
     return (bit >= 0 && bit < 16) ? ((dw3_raw_pressed >> bit) & 1) : 0;
 }
 
-/* The action's place in pad.map's names (the launcher's physical south is the game's west...: bm_slot.game). The
- * letters and symbols are indexed by the file's names, so a lookup that skipped this showed the glyph of another button
- * (only north, the one place the two agree on, was right). */
-static int bm_place_in_file(int action) {
-    return bm_slot[bm_place[action]].game;
-}
-
 /* Where the action is drawn on the battle menu: its place on the pad (bm_places' index: 0 south, 1 west, 2 north,
- * 3 east, 4 l1, 5 r1, 6 l2, 7 r2), so a remapped action appears at its button's spot (the owner, 2026-11-23). Display
+ * 3 east, 4 l1, 5 r1, 6 l2, 7 r2), so a remapped action appears at its button's spot. Display
  * only: the input never reads it. Unique once bm_start has resolved the clashes. */
 int port_battle_menu_screen_place(int action) {
     return action >= 0 && action < BM_ACTIONS ? bm_place[action] : -1;
 }
 
-/* The PS1 button at the action's physical place: the symbol the menu shows when there is no letter. */
+/* The PS1 bit of the action's physical place (its chip: port_button_place_text). */
 int port_battle_menu_symbol_bit(int action) {
     if (action < 0 || action >= BM_ACTIONS) {
         return -1;
     }
     return bm_slot[bm_place[action]].bit;
-}
-
-/* The letter on the button at the action's place: its row's own, or the Xbox one when there is no pad.map; 0 is the
- * button's symbol. */
-char port_battle_menu_letter(int action) {
-    char letter;
-
-    if (action < 0 || action >= BM_ACTIONS || !dw3_feat_icons) { /* icons off: the symbols, as in the game's text */
-        return 0;
-    }
-    dw3_pad_load();
-    if (!dw3_pad.has_file) {
-        return bm_slot[bm_place_in_file(action)].xbox;
-    }
-    letter = dw3_pad.letter[dw3_pad.at[bm_place_in_file(action)]];
-    return (letter >= 'A' && letter <= 'Z') ? letter : 0;
 }
 
 /* One line a press on the menu: what tests/port/mods.py reads (the action the button chose, or the refusal of one the

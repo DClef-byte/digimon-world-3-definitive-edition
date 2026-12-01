@@ -129,9 +129,11 @@ Appareils testés, détails d'installation et problèmes connus : [`.ci-cd/portm
    l'échelle **`FILL` ou `INTEGER`**, la **résolution** interne (3X par défaut), le rendu **GPU** ou logiciel et les
    **filtres** d'écran. Le launcher se met à jour tout seul quand une nouvelle version sort.
 
-**Vous venez d'une ancienne version ?** Votre sauvegarde s'ouvre et se joue. Pour lui donner les nouvelles tables de MP
-et de TP, lancez une fois `tools/convert_save_mp.py card1.mcd` (une copie de secours est conservée). Le launcher met à jour tout seul ses réglages et la sauvegarde
-d'extension à côté de la carte (`card1.def.json`), en gardant l'ancien fichier en copie de secours.
+**Vous venez d'une ancienne version ?** Les sauvegardes de la **0.9.1 ou plus récente** s'ouvrent et se jouent : le
+launcher met à jour tout seul ses réglages et la sauvegarde d'extension à côté de la carte (`card1.def.json`), en
+gardant une copie de secours. Les sauvegardes **antérieures à la 0.9.1** ne sont pas migrées (commencez une nouvelle
+partie). Les sauvegardes PS1 d'origine s'ouvrent et se jouent aussi — lancez une fois `tools/convert_save_mp.py card1.mcd`
+pour les nouvelles tables de MP et de TP (une copie de secours est conservée).
 
 ---
 
@@ -368,8 +370,8 @@ une voix.
   mots, et des centaines de répliques changent selon vos décisions. Chaque choix est retenu — façonnant liens,
   réputation et 10 combats de boss, rendant l'aventure plus facile ou plus difficile.
 - **Un script réécrit** (écrit, relu et soigné personnellement en portugais du Brésil dans l'esprit et l'argot des
-  doublages d'anime classiques des années 80/90, avec l'anglais traduit directement à partir de lui ; en français, c'est
-  la campagne d'origine du disque) : les répliques puériles ont mûri, l'ordre et les quêtes sont intacts, et le héros
+  doublages d'anime classiques des années 80/90, puis traduit à partir de lui en anglais, français, allemand, italien et
+ espagnol) : les répliques puériles ont mûri, l'ordre et les quêtes sont intacts, et le héros
   est écrit pour qui tient la manette.
 - **Une silhouette encapuchonnée** barre la route dans le Bug Maze, et **une pièce où le temps s'arrête** attend avant
   le point de non-retour, pour s'assurer que vous êtes prêt.
@@ -400,8 +402,8 @@ fort. Chacun que vous abattez rapporte un cristal et débloque un **skin de hér
 ## Votre héros, à votre façon
 
 **Girls Power** : à la New Game, choisissez **Kail** ou **Junior** comme héros. Les rôles s'échangent dans les sprites
-de terrain, les cinématiques, les actions de terrain et les menus, avec chaque image qui manquait à Kail dessinée à la
-main, et le texte de l'histoire suit l'échange. Treize **skins de héros** issus des chasses Super Rare recolorent les
+de terrain, les cinématiques, les actions de terrain et les menus, avec chaque image qui manquait à Kail dessinée pixel par
+pixel, et le texte de l'histoire suit l'échange. Treize **skins de héros** issus des chasses Super Rare recolorent les
 cheveux et les vêtements de votre héros.
 
 ## Confort et qualité de vie
@@ -448,15 +450,26 @@ certaines parties n'ont été jouées que quelques fois, alors attendez-vous à 
 Ce qui reste :
 
 - **Relecture des traductions.** L'histoire réécrite a été entièrement écrite, relue et soignée personnellement en
-  portugais du Brésil (argot et ton des anime classiques des années 80/90), et traduite directement en anglais. Le
-  français, l'allemand, l'italien et l'espagnol couvrent les textes propres à la Definitive Edition (traduits avec l'aide
-  de la machine, pas encore relus en jeu par des locuteurs natifs : attendez-vous à des phrases maladroites et à quelques
-  libellés trop larges pour leur cadre) ; dans ces quatre langues, c'est la campagne originale du disque qui se joue.
+  portugais du Brésil (argot et ton des anime classiques des années 80/90), puis traduite à partir de là en anglais,
+  français, allemand, italien et espagnol. Les quatre dernières versions n'ont pas encore été relues en jeu par des
+  locuteurs natifs : attendez-vous à des phrases maladroites et à quelques libellés trop larges pour leur cadre.
 - **L'équilibrage général du jeu.** Jusqu'ici, il n'a été équilibré que par le calcul. Je le joue en parallèle et
   je publie des hotfixes au fur et à mesure, Chosen Evolution et combats secrets de fin de jeu compris.
+- **Plantages connus.** Certains joueurs ont des plantages que nous ne savons pas encore reproduire, surtout sous
+  Windows (code `0xC0000005`). Si cela vous arrive, mettez DEBUG > JOURNAUX sur COMPLET (ou LÉGER, pour envoyer moins), jouez
+  jusqu'à ce que cela se reproduise, puis DEBUG > ENVOYER : le journal du jeu et son rapport de plantage sont ce qui
+  rend une correction possible. L'envoi suffit ; une issue avec le code du rapport nous permet de vous répondre.
 
 Rien d'autre n'est prévu : désormais, le travail se résume à des hotfixes. Les bugs vont dans l'
 [issue tracker](https://github.com/al4xdev/digimon-world-3-definitive-edition/issues).
+
+### Rythme des mises à jour
+
+- **0.9.3 – 0.9.5** (après la 0.9.2) : mises à jour hebdomadaires.
+- **0.9.6 – 0.9.9** : mises à jour toutes les deux semaines. À la 0.9.9, l'état du projet sera évalué, avec jusqu'à cinq mises à jour supplémentaires si nécessaire avant la 1.0.
+- **1.0 et après** : hotfixes mensuels regroupés, sans calendrier fixe pour de nouvelles fonctionnalités.
+
+**Suivi des issues :** les nouvelles issues sont généralement examinées sous 1 à 4 jours et marquées `next-release` lorsqu'elles sont prévues pour la prochaine fenêtre de mise à jour, ou `help wanted` si je ne peux pas les résoudre seul. Le projet n'ayant qu'un seul mainteneur, il est difficile de répondre sur tous les canaux — suivez plutôt l'avancement via les issues et leurs étiquettes.
 
 ## Sous le capot
 

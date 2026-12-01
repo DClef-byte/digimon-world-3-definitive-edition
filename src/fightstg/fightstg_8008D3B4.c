@@ -38,7 +38,7 @@
 s32 fightstg_bm_in_menu;
 #ifdef PC_PORT
 /* The vsync (port_frames) of the battle menu's last RUN tick: while it is fresh the menu is up, and the HUD leaves the
- * original Blast bar out (the menu's Blast tab carries the gauge then; the owner, 2026-11-23). A stamp, not a flag, so
+ * original Blast bar out (the menu's Blast tab carries the gauge then). A stamp, not a flag, so
  * the bar is back the frame after the menu goes, however it goes. */
 extern long port_frames;
 long fightstg_bmenu_seen = -100;
@@ -985,7 +985,8 @@ void fightstg_item_update(FightstgItem *obj, FightstgMessage **data) {
                             }
                         }
                     }
-                    /* Blast Gauge phase 1: the DV Plug is the cursed catalyst, one use sets the Blast off (the Blast, not the Plug, costs TP) */
+                    /* Blast Gauge: the DV Plug is the cursed catalyst, one use sets the Blast off (the Blast, not the
+                     * Plug, costs TP) */
                     blasted = def_blast_plug();
                     if (revived_any || blasted) {
                         *data = fightstg_message_create();
@@ -3805,7 +3806,7 @@ blast_bar_done:
 }
 
 #ifdef PC_PORT
-/* The Tech / Item sheet (battle HUD part 3), defined with the Tech screen: the HUD draws it, the menus drive it. */
+/* The Tech / Item sheet of the battle HUD, defined with the Tech screen: the HUD draws it, the menus drive it. */
 static void fightstg_sheet_tick(MessageWindow *icon);
 static void fightstg_sheet_begin(s32 action, s32 ox, s32 oy, s32 plate_x, s32 plate_w);
 static void fightstg_sheet_retab(s32 action, s32 ox, s32 oy, s32 plate_x, s32 plate_w);
@@ -4019,26 +4020,13 @@ static void fightstg_p4_keys_hide(void) {
 
 static void fightstg_p4_keys_init_text(void) {
     FightstgHudData *d = fightstg_p4.hud_data;
-    u8 cbuf[4], bbuf[4];
+    u8 cbuf[PORT_BUTTON_TEXT], bbuf[PORT_BUTTON_TEXT];
 
     if (d == NULL || fightstg_p4.keys_inited) {
         return;
     }
-    if (dw3_feat_icons) {
-        cbuf[0] = 0x0E; /* A */
-        cbuf[1] = 0;
-        bbuf[0] = 0x0F; /* B */
-        bbuf[1] = 0;
-    } else {
-        u8 cc = port_face_text_code(13);
-        u8 bc = port_face_text_code(14);
-        cbuf[0] = 1;
-        cbuf[1] = cc != 0 ? cc : 0x32;
-        cbuf[2] = 0;
-        bbuf[0] = 1;
-        bbuf[1] = bc != 0 ? bc : 0x34;
-        bbuf[2] = 0;
-    }
+    port_button_text(PORT_BUTTON_CONFIRM, cbuf, sizeof(cbuf));
+    port_button_text(PORT_BUTTON_BACK, bbuf, sizeof(bbuf));
     if (d->p4_confirm_key != NULL) {
         d->p4_confirm_key->set_palette(d->p4_confirm_key, 0);
         d->p4_confirm_key->set_text(d->p4_confirm_key, cbuf, -1);
@@ -4646,22 +4634,11 @@ static const char *fightstg_p4_status_key_label(void) {
     s32 bit = port_battle_menu_bit(6);
 
     if (bit >= 0 && bit < 16 && !(((0x0400 | 0x0800 | 0x2000 | 0x4000 | 0x00F0 | 0x0008) >> bit) & 1)) {
-        switch (bit) {
-        case 0:
-            return "SELECT";
-        case 8:
-            return "L2";
-        case 9:
-            return "R2";
-        case 12:
-            return "Y";
-        case 15:
-            return "X";
-        default:
-            return "L2";
-        }
+        s32 action = port_button_of_row(bit); /* Inspect's row: L2 by default, a face or SELECT once remapped */
+
+        return port_button_label(action >= 0 ? (PortButton)action : PORT_BUTTON_L2);
     }
-    return "START";
+    return port_button_label(PORT_BUTTON_START);
 }
 
 static void fightstg_p4_status_draw(s32 member, s32 form_idx, s32 digimon_id, s32 can_cancel) {
@@ -5164,8 +5141,8 @@ void fightstg_command_menu_update(FightstgCommandMenu *obj, FightstgCommandMenuD
 /* battle_menu (docs/LAUNCHER.md "Battle menu"): the command menu with one button per action instead of the list and
  * its cursor. It keeps the original's contract: *result is -1, then the chosen entry (0 Fight, 1 Tech, 2 Digivolve,
  * 3 Tag, 4 Item, 5 Run), and the same refusals (a Digimon with status 8 cannot Fight, Tech or Digivolve; with 0x20 it
- * cannot Digivolve). Each action is an icon window (the button's glyph, which dw3_button_glyph turns into the player's
- * own letter) and the entry's label window, placed where the button is on the player's pad. */
+ * cannot Digivolve). Each action is an icon window (what is printed on the player's button: port_button_place_text)
+ * and the entry's label window, placed where the button is on the player's pad. */
 /* The actions: the game's six (0 Fight, 1 Tech, 2 Digivolve, 3 Tag, 4 Item, 5 Run), 6 Inspect and 7 Blast (definitive
  * combat; DEF_BLAST_COMMAND_ID is its result). */
 #define FIGHTSTG_BMENU_ACTIONS 8
@@ -5181,7 +5158,7 @@ typedef struct FightstgBattleMenuData {
 } FightstgBattleMenuData; /* only pointers: the block is run and scanned as objects */
 
 /* The menu's object: FightstgCommandMenu's own fields, then what the drawing and the animation need (never in the data
- * block). The layout is the pad's (2026-11-23 redesign, .plan/tasks/battle-hud-redesign.md): the four face buttons are
+ * block). The layout is the pad's: the four face buttons are
  * a diamond as on the pad, each a chip with the button's glyph and the command written out beside it in the callouts'
  * polygon capitals (def_poly_text: no texture, sharp at any scale), the word on the outside; the shoulders are a
  * separate group of tabs above it, the left ones on the left and the right ones on the right, L2/R2 above L1/R1 as on
@@ -5211,7 +5188,7 @@ typedef struct FightstgBattleMenu {
     s16 word_size[FIGHTSTG_BMENU_ACTIONS]; /* 8.8 of the callouts' 16-pixel letters */
     s16 plate_x[FIGHTSTG_BMENU_ACTIONS]; /* from x: the plate behind chip and word */
     s16 plate_w[FIGHTSTG_BMENU_ACTIONS];
-    s32 tag_free; /* the Tag tab shows the free swap's picture (an enemy is open and the window's swap is unspent) */
+    s32 tag_free; /* the Tag tab blinks: the free swap (an enemy is open and the window's swap is unspent) */
     s32 tempt;    /* a full gauge at a critical moment: the Blast tab turns bright and shakes (def_blast_tempt) */
     s32 notice;   /* the refusal's box is open (above the menu) */
     u8 spot[FIGHTSTG_BMENU_ACTIONS]; /* where each action is drawn (fightstg_bmenu_place's index) */
@@ -5228,14 +5205,12 @@ typedef struct FightstgBattleMenu {
 #define FIGHTSTG_BMENU_TAG 3
 #define FIGHTSTG_BMENU_INSPECT 6
 #define FIGHTSTG_BMENU_BLINK 8 /* ticks of each look of the full Blast tab */
-#define FIGHTSTG_BMENU_WIDE_SHIFT 110 /* % of the widescreen pad the block follows in widescreen: the owner's
-                                       * walk of the range on screen, and 110 is the minimum where the words clear the
-                                       * seam between the 4:3 buffer and the wide canvas (100..109 leave the band over
-                                       * the commands) */
+#define FIGHTSTG_BMENU_WIDE_SHIFT 110 /* % of the widescreen pad the block follows in widescreen: 110 is the minimum
+                                       * where the words clear the seam between the 4:3 buffer and the wide canvas
+                                       * (100..109 leave the band over the commands) */
 
-/* The places (4:3 screen), one compact block in the left middle (the owner, round 6: the v3 cut's placement, which he
- * prefers to the split layout's one along the bottom edge): the shoulders' two rows on top, L2/L1 at the block's left
- * and R2/R1 at its right, then the face diamond below them on a dark rhombus of its own, so it reads as the pad's
+/* The places (4:3 screen), one compact block in the left middle: the shoulders' two rows on top, L2/L1 at the block's
+ * left and R2/R1 at its right, then the face diamond below them on a dark rhombus of its own, so it reads as the pad's
  * diamond and not as a list. The block spans x 6-157 and y 136-225: the arena's middle (the enemy) and the fighter on
  * the right stay clear, and the right middle, which the portrait window used, holds the Inspect panel and the
  * refusal's box. In each tab the chip is on the outside (where the button is on the pad) and the word inside; in the
@@ -5260,7 +5235,7 @@ typedef struct FightstgBattleMenu {
 #define FIGHTSTG_BMENU_WEST_W 34   /* but the left face's: between the left tabs' plates and its chip (RUN fits) */
 
 /* The eight spots, by place on the pad (port_battle_menu_screen_place: 0 south, 1 west, 2 north, 3 east, 4 L1, 5 R1,
- * 6 L2, 7 R2). An action is drawn at the spot of the button it is mapped to (the owner, 2026-11-23: a remapped action
+ * 6 L2, 7 R2). An action is drawn at the spot of the button it is mapped to (a remapped action
  * moves with its button; the chip shows that button's glyph). kind 0: a face chip with its word on the right; 1: a face
  * chip with its word on the left (the diamond's left arm); 2: a left shoulder tab (chip at the block's left edge, then
  * the word); 3: a right shoulder tab (word, then chip at the block's right edge). */
@@ -5288,7 +5263,7 @@ static s32 fightstg_bmenu_spot(s32 action) {
 
 /* The command's word, in the language in use (capitals of the callouts' letters: accents in UTF-8). */
 static const char *fightstg_bmenu_word(s32 action) {
-    /* English only (the owner, 2026-11-23): these words are read at 320x240 in a fraction of a second, and a
+    /* English only: these words are read at 320x240 in a fraction of a second, and a
      * translated set makes them change length, wrap and shrink per language - a UI/UX problem, not a translation one.
      * The game's own texts stay in the player's language; only the eight commands are fixed. */
     static const char *const words[FIGHTSTG_BMENU_ACTIONS] = {"FIGHT", "TECH",   "DIGIVOLVE", "TAG",
@@ -5297,39 +5272,10 @@ static const char *fightstg_bmenu_word(s32 action) {
     return action >= 0 && action < FIGHTSTG_BMENU_ACTIONS ? words[action] : "BLAST";
 }
 
-/* Tag's picture while the swap is free (the enemy is open): the red disc after the word. */
-static const u8 fightstg_bmenu_tag_free_glyph[3] = { 1, 0x2F, 0 };
-
-/* The game's text for the button of an action: direct letter from the configured place if mapped,
- * else the face buttons' own glyphs (01 xx, the symbol), else its name in the main font (L1, R1...). */
+/* The chip of an action: what is printed on the button at its place (`buf`: 4 bytes, the sheet's and the INFO tab's
+ * size; a letter, a symbol or L1..R2 fit). */
 static void fightstg_battle_menu_icon_text(u8 *buf, s32 action) {
-    char letter = port_battle_menu_letter(action);
-    /* The symbol follows pad.map's row at the action's place, as the letter does; the input bit is unrelated. */
-    s32 bit = port_battle_menu_symbol_bit(action);
-    u8 code = port_face_symbol_code(bit);
-
-    if (letter >= 'A' && letter <= 'Z') {
-        buf[0] = (u8)(0x0E + (letter - 'A'));
-        buf[1] = 0;
-        return;
-    }
-    if (code != 0) {
-        extern int port_script_active;
-        if (!port_script_active) {
-            if (code == 0x2F) {
-                code = 0x34;
-            } else if (code == 0x34) {
-                code = 0x2F;
-            }
-        }
-        buf[0] = 1;
-        buf[1] = code;
-        buf[2] = 0;
-        return;
-    }
-    buf[0] = (bit == 10 || bit == 8) ? 0x19 : (bit == 11 || bit == 9) ? 0x1F : 0x25; /* L, R, else X */
-    buf[1] = (bit == 10 || bit == 11) ? 5 : (bit == 8 || bit == 9) ? 6 : 0;
-    buf[2] = 0;
+    port_button_place_text(port_battle_menu_symbol_bit(action), buf, 4);
 }
 
 /* A flat quad on the menu's layer, behind the text: `abr` 2 subtracts the colour from the scene (the dark panel, which
@@ -5597,7 +5543,7 @@ static s32 fightstg_battle_menu_gauge(void) {
 static void fightstg_battle_menu_show(FightstgBattleMenu *obj, FightstgBattleMenuData *data, s32 i, s32 dx, s32 dy,
                                       s32 glow) {
     static const u8 white[3] = { 236, 242, 255 }, warm[3] = { 255, 214, 120 }, grey[3] = { 112, 116, 130 },
-                    cyan[3] = { 170, 240, 255 }, green[3] = { 150, 255, 170 },
+                    cyan[3] = { 170, 240, 255 },
                     shadow[3] = { 6, 10, 34 };
     GfxLayer *layer = gfx_module.funcs.get_layer(0x1005);
     s32 x = obj->x[i] + dx - port_video_widescreen_pad() * FIGHTSTG_BMENU_WIDE_SHIFT / 100;
@@ -5611,19 +5557,21 @@ static void fightstg_battle_menu_show(FightstgBattleMenu *obj, FightstgBattleMen
     s32 gauge = i == FIGHTSTG_BMENU_BLAST ? fightstg_battle_menu_gauge() : 0;
     s32 full = i == FIGHTSTG_BMENU_BLAST && gauge >= 1000;
     /* lit: full AND spendable. A full gauge the battle refuses (no TP, a status, a purification) keeps the charging
-     * blue and only turns its word white: the amber and the buzz mean "you can spend it now" (the owner) */
+     * blue and only turns its word white: the amber and the buzz mean "you can spend it now" */
     s32 lit = full && !obj->grey[i];
-    /* the full tab alternates between its two looks (the owner): the dark amber with the word white, then the pale
+    /* Tag's free swap (Baton Pass) says so the way a ready Blast does: the tab blinks between the same two looks, and
+     * no extra glyph is drawn after the word (the red disc was a face symbol that message.c turned into a pad letter) */
+    s32 swap = i == FIGHTSTG_BMENU_TAG && obj->tag_free && !obj->grey[i];
+    /* the full tab alternates between its two looks: the dark amber with the word white, then the pale
      * straw with the word dark, so the word keeps its contrast on whichever fill is showing */
     s32 blink = (obj->age / FIGHTSTG_BMENU_BLINK) % 2;
     const u8 *rgb = glow == 4                                       ? shadow
-                    : lit                                           ? (blink ? shadow : white)
+                    : lit || swap                                   ? (blink ? shadow : white)
                     : full                                          ? white
                     : glow == 2 && i == obj->refused                 ? white
                     : dim                                           ? grey
                     : i == FIGHTSTG_BMENU_FIGHT                     ? warm
                     : i == FIGHTSTG_BMENU_BLAST                     ? cyan
-                    : i == FIGHTSTG_BMENU_TAG && obj->tag_free      ? green
                                                                     : white;
     const u8 *tint = fightstg_bmenu_tints[obj->tint[i]];
     const char *word = fightstg_bmenu_word(i);
@@ -5633,9 +5581,6 @@ static void fightstg_battle_menu_show(FightstgBattleMenu *obj, FightstgBattleMen
     def_poly_text(layer, 0, x + obj->word_x[i], wy, size, word, rgb);
     def_poly_text(layer, 0, x + obj->word_x[i] + 1, wy + 1, size, word, glow == 4 ? white : shadow);
     data->icons[i]->set_pos(data->icons[i], x + (obj->chip_w[i] - obj->sym_w[i]) / 2, y + 1);
-    if (data->labels[i] != NULL) { /* Tag's free swap: the red disc after the word */
-        data->labels[i]->set_pos(data->labels[i], x + obj->word_x[i] + obj->word_w[i] + 3, y);
-    }
     /* the chip: opaque, dark, outlined in the button's colour (one quad on another) */
     fightstg_battle_menu_plate(x + 1, y + 1, obj->chip_w[i] - 2, h - 2, 0, -1, dim ? 26 : 16, dim ? 26 : 18, dim ? 30 : 30);
     if (dim) {
@@ -5653,7 +5598,7 @@ static void fightstg_battle_menu_show(FightstgBattleMenu *obj, FightstgBattleMen
         fightstg_battle_menu_plate(x + obj->plate_x[i], y - 1, obj->plate_w[i], h + 2, FIGHTSTG_BMENU_SKEW, -1, 70, 215, 245);
     }
     if (i == FIGHTSTG_BMENU_BLAST) {
-        /* the tab itself is the gauge (the owner, round 6: a bar of its own was one more thing to read). The tab is a
+        /* the tab itself is the gauge (no bar of its own to read). The tab is a
          * dark slot filled from its left end as the gauge charges, in the Blast's cyan (never Fight's warm colour, never
          * a refusal's red), so the fill grows towards the button it stands for; full, it is white-cyan, and glow 3's
          * pulse and glow 4's bright plate still mark ready and tempting. Queued after the word and the chip and before
@@ -5663,19 +5608,24 @@ static void fightstg_battle_menu_show(FightstgBattleMenu *obj, FightstgBattleMen
         s32 tw = obj->plate_w[i];
 
         g = g < 0 ? 0 : g > 1000 ? 1000 : g;
-        /* the fill alone, with no slot of its own behind it (the owner): the tab's empty part is the arena, and the
+        /* the fill alone, with no slot of its own behind it: the tab's empty part is the arena, and the
          * charge is what shows over it. Queued after the word and the chip, so drawn under them, and before the dark
          * plate, so over it. */
         if (g > 0) {
             /* mode 0, the half blend: the charge reads as a translucent slab over the arena, as the tabs' own veils
-             * do, instead of the additive mode that clipped to solid cyan over the bright floor (the owner) */
+             * do, instead of the additive mode that clipped to solid cyan over the bright floor */
             fightstg_battle_menu_plate(tx, y - 1, tw * g / 1000, h + 2, FIGHTSTG_BMENU_SKEW, 0,
                                        lit ? (blink ? 250 : 230) : 80, lit ? (blink ? 225 : 160) : 230,
                                        lit ? (blink ? 160 : 40) : 255);
         }
     }
+    if (swap) { /* the Blast's ready look on Tag's tab, under the word and the chip like the gauge's fill. Only the plate
+                 * buzzes: the word and the chip stay put, so they read while it moves */
+        fightstg_battle_menu_plate(x + obj->plate_x[i] + ((obj->age & 1) ? 1 : -1), y - 1, obj->plate_w[i], h + 2, FIGHTSTG_BMENU_SKEW, 0,
+                                   blink ? 250 : 230, blink ? 225 : 160, blink ? 160 : 40);
+    }
     /* the dark plate: darkens the arena so the word reads over any stage */
-    /* Three weights by PLACE, not by action (the owner, round 6): the bottom and left arms carry the diamond's own
+    /* Three weights by PLACE, not by action: the bottom and left arms carry the diamond's own
      * black, the right arm sits between that and the shoulders' veil, the top arm keeps the plain veil. Swapping Fight
      * and Tag between arms keeps the weights where they are. */
     {
@@ -5687,7 +5637,7 @@ static void fightstg_battle_menu_show(FightstgBattleMenu *obj, FightstgBattleMen
             g = 195;
             b = 150;
         } else if (spot == 3) { /* east (right): between the shoulders' veil (90,95,65) and the diamond's black
-                                 * (200,195,150), a touch under halfway (the owner: 145 was too strong, 118 too weak) */
+                                 * (200,195,150), a touch under halfway */
             r = 131;
             g = 133;
             b = 97;
@@ -5730,12 +5680,12 @@ static void fightstg_battle_menu_paint(FightstgBattleMenuData *data, s32 i, u8 p
 #define FIGHTSTG_NOTICE_LINES 3
 static const u8 fightstg_inspect_empty[1] = { 0 };
 
-/* The INFO panel's second part (.plan/tasks/battle-hud-part2-info.md): what kind of enemy it is. Under the title a
+/* The INFO panel's second part: what kind of enemy it is. Under the title a
  * traits row: one picture per trait (SHIFT's two halves, the guard's shield, the speed's chevrons, the cracked block
  * of a lowered Defense), and at its right end the next turns as a queue of chips (red diamond the enemy, blue disc
- * us: two diamonds before the disc is the old "Enemy x2"), for every enemy, so it needs no legend; under the grid the
+ * us: two diamonds before the disc is "Enemy x2"), for every enemy, so it needs no legend; under the grid the
  * legend, one entry per trait with the same picture and the row's own values. The pictures are new on purpose,
- * drawn as flat pixels on the panel's layer, so none reads as an element (part 1's critic). The panel grows down
+ * drawn as flat pixels on the panel's layer, so none reads as an element. The panel grows down
  * over the player's Digimon, inside the 240 lines with the most traits a row has (6 legend lines). */
 #define FIGHTSTG_INSPECT_PICT 11       /* a picture's side */
 #define FIGHTSTG_INSPECT_TRAIT_STEP 15 /* picture to picture on the traits row */
@@ -5847,7 +5797,7 @@ static s32 fightstg_inspect_lines(const u8 *text) {
     return n;
 }
 
-/* The panel's animation (the owner, 2026-11-24; .plan/tasks/battle-hud-part2b-anim.md): it comes out of INFO's tab
+/* The panel's animation : it comes out of INFO's tab
  * and goes back into it. One parameter, obj->panel_t, from 0 (closed) to FIGHTSTG_PANEL_OPEN (open) in game ticks,
  * walks toward what obj->inspect says: the menu's state still changes at once, input never waits for the picture, and a
  * press mid-way turns it around from where it is. The close is the open played backwards, faster. Stages: a trace
@@ -5866,8 +5816,8 @@ static s32 fightstg_inspect_lines(const u8 *text) {
 #define FIGHTSTG_PANEL_BLIP 4        /* ticks INFO's tab lights as the panel leaves it, and as it comes back */
 static const u8 fightstg_panel_trace_rgb[2][3] = { { 90, 190, 255 }, { 225, 248, 255 } }; /* the line, its head */
 
-/* The INFO panel's state. It lived in the battle menu; the HUD holds it now (battle HUD part 3, the owner 2026-11-24:
- * INFO opens and closes inside Tech / Item too, without stopping anything, the sheet on the left half and INFO on the
+/* The INFO panel's state. It lived in the battle menu; the HUD holds it now
+ * (INFO opens and closes inside Tech / Item too, without stopping anything, the sheet on the left half and INFO on the
  * right). A menu that shows it (the battle menu, Tech's or Item's sheet) holds it each frame and says where INFO's tab
  * is; when none has for FIGHTSTG_INFO_LOST frames the turn went on, and it is cut. */
 #define FIGHTSTG_INFO_LOST 6
@@ -6054,7 +6004,7 @@ static void fightstg_info_frame(s32 ox, s32 oy) {
                                     : fightstg_anim_ease(w + FIGHTSTG_PANEL_OVERSHOOT, w, t - FIGHTSTG_PANEL_PEAK,
                                                          FIGHTSTG_PANEL_WIDE - FIGHTSTG_PANEL_PEAK);
         /* the bar is the trace turned along the panel's top, in its colours: the frame's own thin blue lines over
-         * the arena did not read (capture, 2026-11-24) */
+         * the arena did not read (capture) */
         fightstg_inspect_pixels(x + w - 2, y - 1, 3, 3, fightstg_panel_trace_rgb[1], 0);
         fightstg_inspect_pixels(x, y, w, 2, fightstg_panel_trace_rgb[0], 0);
         return;
@@ -6539,7 +6489,7 @@ void fightstg_battle_menu_update(FightstgBattleMenu *obj, FightstgBattleMenuData
         data->labels[FIGHTSTG_BMENU_TAG] = message_create_window(0x1005, 1, 0, 0);
         data->labels[FIGHTSTG_BMENU_TAG]->set_text(data->labels[FIGHTSTG_BMENU_TAG], (u8 *)fightstg_inspect_empty, -1);
         obj->tag_free = 0;
-        /* The next turns (the old "Enemy x2", which left the middle of the screen: the owner, 2026-11-24) live in the
+        /* The next turns (the old "Enemy x2", which left the middle of the screen) live in the
          * panel only. Read here, once: def_turn_queue asks the turn delays, which rewrites fightstg_rules.stats. */
         fightstg_info.queue_n = def_on() ? def_turn_queue(fightstg_info.queue) : 0;
         fightstg_info.seen = port_frames;
@@ -6557,7 +6507,7 @@ void fightstg_battle_menu_update(FightstgBattleMenu *obj, FightstgBattleMenuData
         data->notice = message_create_window(0x1005, 1, FIGHTSTG_NOTICE_X + wide_pad, FIGHTSTG_NOTICE_Y);
         data->notice->set_page_lines(data->notice, FIGHTSTG_NOTICE_LINES); /* a window pages two lines by default */
         fightstg_battle_menu_notice_set(obj, data, def_battle_menu_notice());
-        /* The temptation has no line of its own any more (the owner, 2026-11-23): the Blast tab itself calls, turning
+        /* The temptation has no line of its own: the Blast tab itself calls, turning
          * bright cyan with a dark word and shaking (fightstg_battle_menu_show's glow 4). The window stays, empty. */
         data->tempt = message_create_window(0x1005, 1, FIGHTSTG_TEMPT_X + wide_pad, FIGHTSTG_TEMPT_Y);
         data->tempt->set_text(data->tempt, (u8 *)fightstg_inspect_empty, -1);
@@ -6583,11 +6533,8 @@ void fightstg_battle_menu_update(FightstgBattleMenu *obj, FightstgBattleMenuData
                 obj->refused = -1;
             }
         }
-        if (obj->tag_free != def_swap_free()) { /* the free swap came or went: Tag's word and disc follow */
+        if (obj->tag_free != def_swap_free()) { /* the free swap came or went: Tag's tab starts or stops blinking */
             obj->tag_free = def_swap_free();
-            data->labels[FIGHTSTG_BMENU_TAG]->set_text(data->labels[FIGHTSTG_BMENU_TAG],
-                                                       (u8 *)(obj->tag_free ? fightstg_bmenu_tag_free_glyph
-                                                                            : fightstg_inspect_empty), -1);
         }
         x = fightstg_sheet_action(); /* the sheet's tab follows this menu's: the slide-in, a remap, widescreen */
         if (x >= 0) {
@@ -6665,14 +6612,14 @@ void fightstg_battle_menu_update(FightstgBattleMenu *obj, FightstgBattleMenuData
             } else if (i == FIGHTSTG_BMENU_INSPECT && fightstg_info.blip > 0) {
                 glow = 1; /* the panel leaves the tab, or comes back into it */
             } else if (i == FIGHTSTG_BMENU_BLAST && !obj->grey[i] && obj->press < 0 && obj->tempt) {
-                /* the temptation: the tab stays lit (bright cyan, dark word) and shakes in bursts, 8 ticks in 24 (critic, round 5:
-                 * any more and it nears the meter above and Tech below) */
+                /* the temptation: the tab stays lit (bright cyan, dark word) and shakes in bursts, 8 ticks in 24 (any
+                 * more and it nears the meter above and Tech below) */
                 glow = 4;
                 if (obj->age % FIGHTSTG_TEMPT_SHAKE_EVERY < FIGHTSTG_TEMPT_SHAKE) {
                     dx += (obj->age & 1) ? 2 : -2; /* sideways only: a vertical pixel blurs the word at 320 */
                 }
             } else if (i == FIGHTSTG_BMENU_BLAST && !obj->grey[i] && obj->press < 0) {
-                /* the full tab buzzes in place (the owner): one pixel each way on every tick, this tab only */
+                /* the full tab buzzes in place: one pixel each way on every tick, this tab only */
                 dx += (obj->age & 1) ? 1 : -1;
             }
             fightstg_battle_menu_show(obj, data, i, dx, dy, glow);
@@ -7526,7 +7473,7 @@ typedef struct FightstgItemMenuData {
     /* 0x14 */ MessageWindow *description; /* the item's description */
     /* 0x18 */ MessageWindow *item_windows[7]; /* the page's items */
 #ifdef PC_PORT
-    /* The sheet (battle HUD part 3): each row's count. NULL in the original's screen. */
+    /* The battle HUD's sheet: each row's count. NULL in the original's screen. */
     MessageWindow *row_counts[7];
 #endif
 } FightstgItemMenuData; /* size 0x34 */
@@ -7534,7 +7481,7 @@ typedef struct FightstgItemMenuData {
 extern FightstgCursorParams fightstg_item_menu_cursor;
 
 #ifdef PC_PORT
-static s32 fightstg_sheet_on(void); /* the sheet (battle HUD part 3), after the Tech screen's code */
+static s32 fightstg_sheet_on(void); /* the battle HUD's sheet, after the Tech screen's code */
 void fightstg_info_sheet_input(u32 pad);
 static void fightstg_sheet_turn(s32 dir);
 static void fightstg_item_sheet_draw(FightstgItemMenu *obj, FightstgItemMenuData *data);
@@ -7842,7 +7789,7 @@ typedef struct FightstgTechMenuData {
     MessageWindow *elem_icons[6];
     MessageWindow *elem_icon;
     MessageWindow *elem_name;
-    /* The sheet (battle HUD part 3): each row's cost. NULL in the original's screen. */
+    /* The battle HUD's sheet: each row's cost. NULL in the original's screen. */
     MessageWindow *row_costs[6];
 #endif
 } FightstgTechMenuData; /* size 0x40 */
@@ -7866,7 +7813,7 @@ static void fightstg_tech_menu_set_element(MessageWindow *icon, MessageWindow *n
     }
 }
 
-/* The sheet (battle HUD part 3, .plan/tasks/battle-hud-part3-tech-menu.md): the Tech and Item screens redone in the
+/* The sheet: the Tech and Item screens redone in the
  * battle menu's and INFO's design, in the left half of the 4:3 screen (INFO keeps the right half, and opens over
  * neither), in widescreen too (fightstg_sheet_x). Top to bottom: a header (the action's chip and word as on
  * its tab, and the MP or the count), the page's rows, the page arrows, and the description, re-wrapped to the
@@ -7882,7 +7829,7 @@ static void fightstg_tech_menu_set_element(MessageWindow *icon, MessageWindow *n
 #define FIGHTSTG_SHEET_DESC_LINE 14
 
 /* A screen's layout. The description's lines: the longest re-wrapped text in the six languages takes two (measured
- * 2026-11-24, every technique and item). Item's page arrows are in its header: its seven rows leave no line for them. */
+ * every technique and item). Item's page arrows are in its header: its seven rows leave no line for them. */
 typedef struct FightstgSheetLayout {
     u8 action;    /* FIGHTSTG_BMENU_*: its chip and word in the header */
     u8 rows;
@@ -7908,7 +7855,7 @@ static s32 fightstg_sheet_on(void) {
     return port_mod_battle_menu != 0; /* the new screens go with the new battle menu */
 }
 
-/* Inside the 4:3 picture in widescreen too (the owner, 2026-11-24): following the menu block's shift put the header's
+/* Inside the 4:3 picture in widescreen too: following the menu block's shift put the header's
  * polygon word on the seam between the 4:3 buffer and the wide canvas, which cuts it. The lift carries the tab from
  * the block into it. */
 static s32 fightstg_sheet_x(void) {
@@ -8157,7 +8104,7 @@ static void fightstg_sheet_frame(const FightstgSheetLayout *l, s32 sel, s32 page
     }
 }
 
-/* The sheet's paper (the owner, 2026-11-24: "the menu itself turns into the screen, like a sheet of paper"). On Tech or
+/* The sheet's paper ("the menu itself turns into the screen, like a sheet of paper"). On Tech or
  * Item the pressed tab lifts into the header and the block under it becomes the sheet's foot (P0, the lift); then the
  * two panels above it unfold upwards like an accordion, each turning on its hinge from folded down (180 degrees) to
  * flat (P1 on P0's top edge, P2 on P1's), with a small overshoot that settles. Cancelling folds it back, twice as fast,
@@ -8541,6 +8488,25 @@ void fightstg_info_sheet_input(u32 pad) {
     }
 }
 
+/* The tab's word: INFO, or START INFO when INFO's button is taken (START's name as the player's pad shows it). */
+static const char *fightstg_sheet_info_word(s32 bit) {
+    static char word[PORT_BUTTON_LABEL + 8];
+    const char *start = port_button_label(PORT_BUTTON_START), *info = " INFO";
+    s32 n = 0;
+
+    if (bit >= 0) {
+        return "INFO";
+    }
+    while (*start != 0 && n < PORT_BUTTON_LABEL) {
+        word[n++] = *start++;
+    }
+    while (*info != 0) {
+        word[n++] = *info++;
+    }
+    word[n] = 0;
+    return word;
+}
+
 /* The sheet's INFO tab, hanging under its bottom right corner like a bookmark: INFO's chip and word (or the word
  * START when INFO's button is taken), lit as INFO's tab is in the battle menu when the panel leaves or comes back.
  * The panel's trace starts at its right end. */
@@ -8552,7 +8518,7 @@ static void fightstg_sheet_info_tab(s32 right, s32 y) {
     FightstgHudData *data = fightstg_info_windows();
     MessageWindow *key;
     s32 bit = fightstg_info_key_bit();
-    const char *word = bit >= 0 ? "INFO" : "START INFO";
+    const char *word = fightstg_sheet_info_word(bit);
     s32 size = FIGHTSTG_BMENU_SIZE_TAB;
     s32 ww = def_poly_text_width(size, word);
     s32 chip_w;
@@ -9687,7 +9653,7 @@ void fightstg_member_menu_show(FightstgMemberMenu *obj, FightstgMemberMenuData *
     }
 }
 
-/* Shape from the US decomp (func_800967A4; DECISIONS "Independent EU-only project on the unpatched disc"): case 0 reads the current member
+/* Shape from the US decomp (func_800967A4): case 0 reads the current member
  * into a local and the loop re-reads the global, case 1 keeps the cursor's sel in a local. */
 extern FightstgCursorParams fightstg_member_menu_cursor;
 
@@ -10632,13 +10598,13 @@ void fightstg_message_draw(FightstgMessage *obj) {
 }
 
 #ifdef PC_PORT
-/* battle_text (docs/LAUNCHER.md "Battle text"; port_mod_battle_text: 0 off, 1 skip, 2 async). The message box is pure
+/* battle_text (port_mod_battle_text: 1 skip, 2 async). The message box is pure
  * presentation: the rules ran before it was shown. Classes, set by fightstg_message_show:
  *  - KEEP: the message is the game's pacing (victory: closed by wfightmn_victory_wait after 100 frames; defeat),
  *    so it runs as on the disc in every mode;
  *  - DROP: a message the animation already says (a plain "Attack", "Evade", the stance and gauge notes);
- *  - NORMAL: skip ends it at once; async hands its windows to the toast below and ends it, so whoever waits for it
- *    goes on while the text stays up. */
+ *  - NORMAL: skip ends it at once; async formats its windows into the HUD notice queue (fightstg_notice_push) and
+ *    ends it, so whoever waits for it goes on while the text stays up. */
 enum { FIGHTSTG_MSG_NORMAL, FIGHTSTG_MSG_KEEP, FIGHTSTG_MSG_DROP };
 #define FIGHTSTG_TOAST_FRAMES 90
 
@@ -10659,23 +10625,6 @@ static s32 fightstg_message_port_class(s32 msg, const s32 *args) {
         }
     }
     return FIGHTSTG_MSG_NORMAL;
-}
-
-/* The toast's windows and the frames it has left: kept by game_mods.c (they are named in its save state: the windows
- * are arena objects, so a state resumes them). Owned by no object: fightstg_toast_run, called by the slots object
- * every frame of a battle, runs and draws them. */
-extern void *port_battle_text_windows[2];
-extern s32 port_battle_text_frames;
-
-void fightstg_toast_clear(void) {
-    s32 i;
-
-    for (i = 0; i < 2; i++) {
-        if (port_battle_text_windows[i] != NULL) {
-            heap_objects.stop(port_battle_text_windows[i]);
-            port_battle_text_windows[i] = NULL;
-        }
-    }
 }
 
 /* buffer_input: every frame of a battle (the slots object calls this), a press of one of the menu's six buttons, or the
@@ -10701,60 +10650,113 @@ void fightstg_bm_record(void) {
     }
 }
 
-/* A new battle: the old toast's windows went with the previous run's heap. */
-void fightstg_toast_reset(void) {
+void fightstg_bm_reset(void) {
     fightstg_bm_in_menu = 0;
-    port_battle_text_windows[0] = port_battle_text_windows[1] = NULL;
-    port_battle_text_frames = 0;
 }
 
-void fightstg_toast_run(void) {
-    Sprite sprite;
-    s32 i;
+static void fightstg_message_append_bytes(u8 *buf, s32 *out, s32 cap, const u8 *src, s32 max_len) {
+    s32 p = 0;
 
-    if (port_battle_text_windows[0] == NULL && port_battle_text_windows[1] == NULL) {
+    if (src == NULL) {
         return;
     }
-    if (port_battle_text_frames-- <= 0) {
-        fightstg_toast_clear();
+    while ((max_len < 0 || p < max_len) && src[p] != 0) {
+        if (*out + 1 >= cap) {
+            break;
+        }
+        buf[(*out)++] = src[p++];
+    }
+}
+
+static void fightstg_message_append_window(u8 *buf, s32 *out, s32 cap, MessageWindow *w) {
+    const u8 *src;
+    s32 len;
+    s32 p = 0;
+
+    if (w == NULL || w->lines[0].text == NULL || w->lines[0].length <= 0) {
         return;
     }
-    for (i = 0; i < 2; i++) {
-        if (port_battle_text_windows[i] != NULL) {
-            heap_objects.try_run(port_battle_text_windows[i]);
+    src = w->lines[0].text;
+    len = w->lines[0].length;
+    while (p < len && src[p] != 0) {
+        if (src[p] == 1) {
+            if (p + 1 < len && *out + 2 < cap) {
+                buf[(*out)++] = src[p];
+                buf[(*out)++] = src[p + 1];
+            }
+            p += 2;
+        } else if (src[p] == 2) {
+            u8 code = p + 1 < len ? src[p + 1] : 0;
+            s32 clen = code < 10 ? message_module.code_lengths[code] : 2;
+            if (clen < 2) {
+                clen = 2;
+            }
+            if (code == 0) {
+                break;
+            } else if (code == 1) {
+                if (*out + 2 < cap) {
+                    buf[(*out)++] = 2;
+                    buf[(*out)++] = 1;
+                }
+            } else if (code == 5 && p + 2 < len) {
+                u8 n = src[p + 2];
+                if (n >= 1 && n < 6 && w->lines[n].text != NULL) {
+                    fightstg_message_append_bytes(buf, out, cap, w->lines[n].text, w->lines[n].length);
+                }
+            } else if (code == 8) {
+                fightstg_message_append_bytes(buf, out, cap, gamestate_data.name, -1);
+            }
+            p += clen;
+        } else {
+            if (*out + 1 < cap) {
+                buf[(*out)++] = src[p];
+            }
+            p++;
         }
     }
-    sprite_init(&sprite);
-    sprite.set_layer_id(0x1005, 1);
-    sprite.set_vram_pos(0x200, 0);
-    sprite.draw(cdload_module.get_subfile_by_id(0x4550000), 0x31, 0xB, 0xBC); /* fightstg_message_draw's frame */
 }
 
-/* Async: shows the message's last page (a queued follow-up replaces its first: "HP gradually recovers" then "30 HP
- * healed" becomes the second) for a while, in place of any toast before it. */
+/* Async: formats the message's last page (a queued follow-up replaces its first: "HP gradually recovers" then "30 HP
+ * healed" becomes the second) into the HUD notice queue and stops the message's windows. */
 static void fightstg_message_to_toast(FightstgMessage *obj, FightstgMessageData *data) {
+    u8 buf[FIGHTSTG_NOTICE_TEXT_CAP];
+    s32 out = 0;
     s32 msg;
     s32 i;
 
     while ((msg = obj->queue[++obj->queue_index]) != 0) {
         obj->show(obj, msg, NULL);
     }
-    fightstg_toast_clear();
     for (i = 0; i < obj->window_count && i < 2; i++) {
-        port_battle_text_windows[i] = data->windows[i];
-        data->windows[i]->set_visible(data->windows[i], 1);
-        data->windows[i] = NULL; /* the message no longer owns it */
+        MessageWindow *w = data->windows[i];
+        if (w == NULL || w->lines[0].text == NULL || w->lines[0].length <= 0) {
+            continue;
+        }
+        if (out > 0 && out + 2 < FIGHTSTG_NOTICE_TEXT_CAP) {
+            buf[out++] = 2;
+            buf[out++] = 1;
+        }
+        fightstg_message_append_window(buf, &out, FIGHTSTG_NOTICE_TEXT_CAP, w);
     }
-    port_battle_text_frames = FIGHTSTG_TOAST_FRAMES;
+    for (i = 0; i < 2; i++) {
+        if (data->windows[i] != NULL) {
+            heap_objects.stop((Object *)data->windows[i]);
+            data->windows[i] = NULL;
+        }
+    }
+    buf[out] = 0;
+    if (out > 0) {
+        port_battle_text_log(buf);
+        fightstg_notice_push(buf, FIGHTSTG_TOAST_FRAMES);
+    }
 }
 
 /* The message, the frame it is ready: 1 when battle_text took it (it is over), 0 when it runs as on the disc. */
 static s32 fightstg_message_port_take(FightstgMessage *obj, FightstgMessageData *data) {
-    if (port_mod_battle_text == 0 || obj->ready == 0) {
+    if (obj->ready == 0) {
         return 0;
     }
     if (obj->port_class == FIGHTSTG_MSG_KEEP) {
-        fightstg_toast_clear(); /* the victory/defeat box takes the same place: no toast under it */
         return 0;
     }
     if (obj->base.step != 0) {
@@ -14360,7 +14362,7 @@ s32 fightstg_math_wave(s32 mode, s32 angle, s32 scale) {
     }
 }
 
-/* The tables below point to these WIP functions (asm unless NON_MATCHING). */
+/* The tables below point to these functions, defined further down. */
 void fightstg_events_cure_status(u8 side, s32 member, s32 id);
 s32 fightstg_rules_roll_wake(u8 side, s32 amount);
 

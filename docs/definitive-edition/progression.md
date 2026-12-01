@@ -34,8 +34,7 @@ for the last gym; the results screen tells you when a level-up lost TP to the ca
   fought (one knocked out at the end earns none), and each Digimon's three chosen forms earn form experience whether
   they fought or not.
 - **Card boosters drop 15 at a time**, so building a deck for the card game does not take a second playthrough.
-- These were launcher mods (party experience, XP boost); they are the game's own rules now, with no switch. The Evo
-  Buff mod is gone: weakness, stagger and the chain do its job.
+- These are the game's own rules, with no switch.
 
 ### Digivolution
 
@@ -55,14 +54,16 @@ lab, and the lab keeps the third slot closed. The choice is saved with the game.
 - **Super Hard** is the **Demon Bell**, key item 26, held in the bag. Guilmon in the [Velvet Room](velvet-room.md#the-velvet-room)
   hands it over and takes it back ("Take the Demon Bell. Foes grow stronger and faster... but they pay more Bits and more
   materials.").
-- While held: enemy Speed x1.5 (Speed may pass 999 and make the enemy act twice), enemy damage x1.25, the party's direct damage
-  x0.5, **Bits x2 and Hunt Materials x2**. Enemy HP is not raised (`DEF_SUPER_HP_PCT` 100, owner, 2026-11-22): HP has a
-  cap, and the halved damage already doubles it; with the old HP x1.5 an enemy took three times the blows.
+- While held: enemy Speed x1.5 (Speed may pass 999 and make the enemy act twice), enemy damage x1.25, the party's
+  direct damage x0.5, **Bits, XP and hunt bonuses x2, common Hunt Materials x3**. Enemy HP is not raised
+  (`DEF_SUPER_HP_PCT` 100): HP has a cap, and the halved damage already doubles it.
 - Hooks: `def_super_on` (`port/game/definitive_super.c`; the mode is the item in the bag, which the card already saves, so
   there is no flag of ours); HP in `wfightmn_init_members` (`def_super_hp`); Speed in `fightstg_rules_get_enemy_stats`
   (`def_super_speed`); Bits in `stfgtrep_main_run` and the Rush's `def_rush_apply_quiet` (`def_super_reward`, both paths);
   Hunt Materials in `common_drops` (`definitive_hunt.c`); numbers `DEF_SUPER_HP_PCT` 100, `DEF_SUPER_ENEMY_DMG_PCT` 125, `DEF_SUPER_PLAYER_DMG_PCT` 50, `DEF_SUPER_SPEED_PCT` 150,
   `DEF_SUPER_REWARD_PCT` 200 (`definitive.h`). Guilmon's talk toggles the item (`def_super_toggle`); `TALK05` 77 handed, 78
   taken back. Off in a replay script.
-- The balance of these numbers is the owner's, and **a real fight with the Bell is untested** (only the host tests).
+- The Overlevel Rush needs a 9-level lead instead of 3 while the Bell is held (`DEF_OVERLEVEL_GAP_SUPER`), so the x2 rewards
+  cannot be farmed by Rushing easy fights.
+- **A real fight with the Bell is untested** (only the host tests).
 - Hard Mode (two Digimon) is the New Game choice described above and is separate from this.

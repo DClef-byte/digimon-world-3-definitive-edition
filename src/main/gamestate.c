@@ -615,6 +615,10 @@ void gamestate_set_flag(s32 flag, s32 value) {
         gamestate_change_card(index, value);
     }
     if (type == 0x94) {
+#ifdef PC_PORT
+        /* definitive: a gym trainer asks first (train, the gym's guide or leave); its training opens from there */
+        if (!def_gym_ask(index))
+#endif
         LATE_CALL(func_8008B770)(0xA00, index, 0, 0, 0);
     }
     if (type == 0x7A) {

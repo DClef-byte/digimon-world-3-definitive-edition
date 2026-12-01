@@ -1,7 +1,7 @@
 #ifndef PORT_H
 #define PORT_H
 
-/* Hooks for the PC port (docs/PORT.md "Hook macros (`include/port.h`)"; DECISIONS "PC port architecture"; the
+/* Hooks for the PC port (docs/PORT.md "Hook macros (`include/port.h`)"; the
  * contract with the port stack: psxstack's GAME_CONTRACT.md "2. The hook header").
  *
  * Every macro here has two sides:
@@ -147,11 +147,11 @@ extern int port_mod_skip_dialogues;
  * its child command would have started, results[3] + 1); *sound_id and *sound_arg: the hit sound it would have played
  * (0: none), for fightstg_sound_play. The rules ran before the script started. */
 extern int port_mod_battle_animations;
-/* port_mod_battle_text: the battle text's mode, fixed at 1 (skip) since the owner's 2026-11-23 call that the battle
- * never waits for its message box; it is no longer a mod and the launcher has no option for it. 0 as the disc, 1 skip,
- * 2 async remain, for FIGHTSTG's message box (src/fightstg/fightstg_8008D3B4.c); the async toast's state (arena
- * windows, frames left) is game_mods.c's, named in its save state. */
+/* port_mod_battle_text: the battle text's mode (1 skip, 2 async; default 1 skip): the battle
+ * never waits for its message box; async pushes its formatted lines into the HUD notice queue
+ * (src/fightstg/fightstg_8008D3B4.c). */
 extern int port_mod_battle_text;
+void port_battle_text_log(const u8 *text);
 s32 port_battle_cut(const s16 *stream, s32 stage, const s32 *results, s32 hit_sound, s32 *sound_id, s32 *sound_arg);
 /* The inn's save screen (STGMCARD's 0xC.. map) for a field map, or 0 off an inn (port/game/game_mods.c). */
 s32 port_inn_save_screen(s32 map);
@@ -169,8 +169,8 @@ s32 port_party_xp_share(s32 slot, s32 took_part, s32 exp);
 /* port_mod_battle_menu: battle_menu is on ("Battle menu"): FIGHTSTG's main command menu (fightstg_command_menu_create)
  * becomes a menu with one pad button per action, drawn where the list was (docs/LAUNCHER.md "Battle menu"). The
  * buttons are chosen by the place on the player's pad, so the menu follows pad.map (dw3_pad_permute, below): the bit an
- * action listens to is the one the player's button delivers, and its icon is that bit's own glyph (dw3_button_glyph),
- * which is the player's letter.
+ * action listens to is the one the player's button delivers, and its chip is what is printed on that button
+ * (port_button_place_text, include/port_button.h).
  * port_battle_menu_bit: the PS1 pad bit (0..15) that triggers action `action` (0 Fight, 1 Tech, 2 Digivolve, 3 Tag,
  * 4 Item, 5 Run: the order of the original list and of its result).
  * port_battle_menu_place: where that bit sits on the player's pad: 12 north, 15 west, 13 east, 14 south for the face
@@ -179,11 +179,8 @@ extern int port_mod_battle_menu;
 int port_battle_menu_bit(int action);
 int port_battle_menu_place(int bit);
 int port_battle_menu_pressed(int action);
-char port_battle_menu_letter(int action);
-int port_battle_menu_symbol_bit(int action); /* the PS1 button pad.map puts at the action's place (its symbol) */
+int port_battle_menu_symbol_bit(int action); /* the PS1 bit of the action's physical place */
 int port_battle_menu_screen_place(int action); /* where the menu draws it: 0 south 1 west 2 north 3 east 4 l1 5 r1 6 l2 7 r2 */
-u8 port_face_symbol_code(int bit); /* the extra glyph of a face button's symbol; 0 for a shoulder or trigger */
-u8 port_face_text_code(int bit); /* the same, as a text the port writes has to spell it (message.c swaps circle and triangle) */
 void port_battle_menu_chosen(int action, int bit, int refused); /* logs a press on the menu (tests/port/mods.py) */
 /* battle_menu's remember_cursor and buffer_input (port/game/game_mods.c, "battle_menu's two helpers"):
  * port_mod_bm_remember: the technique and item menus open on the member's last choice (port_bm_recall/_remember: kind 0
@@ -218,8 +215,8 @@ void dw3_feats_arm(void);
  * DW3_PAD_REMAP is set - the handheld's SDL2 runtime maps the pad itself and ignores input.gamepad, the SDL3 builds
  * apply it there and must not be permuted twice. */
 u16 dw3_pad_permute(u16 buttons, int rotated);
-/* Face-button text code (1, then 0x1B/0x2F/0x32/0x34) as a main-font letter, or 0. */
-s16 dw3_button_glyph(u8 code);
+/* Every button hint (glyph, label, mini character) comes from include/port_button.h's actions. */
+#include "port_button.h"
 /* The Guardromon network (port/game/definitive_travel.c): talking to a Guardromon (the inn's event script leaving `map`
  * for its 0xC.. save screen `next`) offers SAVE or TELEPORT. dw3_travel_leave returns 1 when the screen takes that
  * transition over (the map is kept until the player picks); dw3_travel_frame runs the screen from FIELDSTG's idle step
@@ -495,9 +492,17 @@ void def_rush_ask_close(void);
  * notices (a new objective, an auction that opened): def_notice_frame once a frame from the camera's update,
  * def_notice_reset when a map's load took the field's heap. */
 int def_guide_frame(void);
+/* The gyms (port/game/definitive_gym_guide.c): def_gym_ask takes a trainer's 0x94xx flag (1: taken, the question
+ * opens; 0: the game's training as before), def_gym_frame runs the question and the guide from FIELDSTG's idle step. */
+int def_gym_ask(s32 trainer);
+int def_gym_frame(void);
 void def_notice_frame(void);
 void def_notice_reset(void);
 void def_rush_panel_reset(void);
+void def_map_banner_open(short map);
+void def_map_banner_frame(void);
+void def_map_banner_reset(void);
+void dw3_loading_fast_forward_set(int on);
 /* The regional hunt (port/game/definitive_hunt.c): a map loaded (a new region resets the chain); a random
  * encounter starting (returns the battle to fight: the region's Rare Target in place of `battle` once the chain allows);
  * after fieldstg_start_battle, the Rare Target's enemies raised to its level; 1 while a Rare Target is being fought (the
@@ -531,7 +536,7 @@ int def_dri_fighting(void);
 int def_dri_queued_enemies(void);
 void def_dri_stage_enters(int member);
 int def_dri_defeat(void);
-/* The Blast Gauge's phase 2, the purification (port/game/definitive_purify.c): the dark forms' enemy records (none on
+/* The Blast Gauge's purification (port/game/definitive_purify.c): the dark forms' enemy records (none on
  * the disc), the field's frame (the mentor's panel, the next wave), a wave's next member and a lost wave. */
 struct FightstgEnemyRecord *def_purify_record(s32 id);
 /* The DRI Gauntlet's stages that are player forms: their enemy records, made from a base species' (definitive_dri_screen.c). */
@@ -547,6 +552,7 @@ void def_form_anim_swap_end(struct FightstgSlots *slots);
 s32 def_form_anim_rows_exchanged(void);
 int def_purify_frame(void);
 int def_superhunt_frame(void);
+void def_superhunt_compass(void); /* the hunt's compass, drawn after every screen so it never covers one (#31) */
 int def_respec_frame(void);
 int def_midi_frame(void);
 int def_midi_battle_music(int music); /* the player's MIDI as the random battles' music, when one is chosen */
@@ -618,7 +624,8 @@ void def_enemy_override(struct FightstgEnemyRecord *rec);
  * before ours is the old "Enemy x2". */
 enum { DEF_TURN_PARTY, DEF_TURN_ENEMY };
 int def_turn_queue(unsigned char queue[3]);
-void def_turn_speeds(int side, int *own, int *other); /* the turn delay's speeds: a faster party's lead is square-rooted */
+void def_turn_speeds(int side, int *own, int *other); /* the turn delay's speeds: a faster party's lead gives no earlier turn */
+s32 def_party_turn_delay(s32 delay); /* the party's next turn delay as its command is spent: 0 when its Speed draw wins */
 s32 def_get_damage(u8 side, s32 id);
 s32 def_get_special_damage(u8 side, s32 id);
 int def_train_pity_guaranteed_tier(int tier);
@@ -628,6 +635,12 @@ const unsigned char *def_train_pity_label_tier(int tier, int *palette);
 int def_train_pity_guaranteed(void);
 void def_train_pity_record(int perfect);
 const unsigned char *def_train_pity_label(int *palette);
+/* The play time a save shows, in real time (port/game/definitive_playclock.c): gamestate_data's counter follows the
+ * vsyncs, so fast-forward and slow loads skew it. def_playclock_anchor starts the clock from gamestate_data's play time
+ * (call it after a slot is loaded and after a new game); def_playclock_stamp overwrites the slot copy's play time (its
+ * playtime_frames and playtime[4]) with the clock's, before the copy's checksum. gamestate_data is never touched. */
+void def_playclock_anchor(void);
+void def_playclock_stamp(s32 *playtime_frames, s16 *playtime);
 void def_gauges_slot_write(void *slot_save);
 void def_gauges_slot_read(const void *slot_save);
 int def_evo_form_seen(int form_id);

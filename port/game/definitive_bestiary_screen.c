@@ -219,7 +219,11 @@ static void bs_draw_mini_glyph(u32 *ot, s32 x, s32 y, char ch, u8 r, u8 g, u8 b)
         { 'G', { 0x7, 0x8, 0xB, 0x9, 0x7 } }, { 'M', { 0x9, 0xF, 0xF, 0x9, 0x9 } },
         { 'P', { 0xE, 0x9, 0xE, 0x8, 0x8 } }, { 'H', { 0x9, 0x9, 0xF, 0x9, 0x9 } },
         { 'Z', { 0xF, 0x2, 0x4, 0x8, 0xF } }, { '2', { 0xE, 0x1, 0x6, 0x8, 0xF } },
-        { '1', { 0x4, 0xC, 0x4, 0x4, 0xE } },
+        { '1', { 0x4, 0xC, 0x4, 0x4, 0xE } }, { 'X', { 0x9, 0x9, 0x6, 0x9, 0x9 } },
+        { 'Q', { 0x6, 0x9, 0x9, 0xA, 0x5 } }, { 'U', { 0x9, 0x9, 0x9, 0x9, 0x6 } },
+        { 'V', { 0x9, 0x9, 0x9, 0x6, 0x6 } }, { 'W', { 0x9, 0x9, 0xF, 0xF, 0x9 } },
+        { 'F', { 0xF, 0x8, 0xE, 0x8, 0x8 } }, { 'J', { 0x1, 0x1, 0x1, 0x9, 0x6 } },
+        { '3', { 0xE, 0x1, 0x6, 0x1, 0xE } },
     };
     s32 i, row, col;
 
@@ -356,7 +360,8 @@ static void bs_refresh_ui(BestiaryStage *obj) {
         obj->scroll = obj->sel - BS_LIST_ROWS + 1;
     }
 
-    snprintf(tmp, sizeof(tmp), "L1 %s R1", tab_names[obj->cat]);
+    snprintf(tmp, sizeof(tmp), "%s %s %s", port_button_label(PORT_BUTTON_L1), tab_names[obj->cat],
+             port_button_label(PORT_BUTTON_R1));
     bs_ascii_to_glyphs(tmp, buf, sizeof(buf));
     obj->win_tabs->set_palette(obj->win_tabs, 1);
     obj->win_tabs->set_text(obj->win_tabs, buf, -1);
@@ -707,15 +712,20 @@ static void bs_draw_chrome(BestiaryStage *obj) {
         bs_rect(ot_ui1, 312, thumb_y, 2, thumb_h, -1, 56, 224, 255);
     }
 
-    /* Bottom-right red [B] BACK sticker */
-    bs_draw_mini_glyph(ot_ui0, 260, 225, 'B', 255, 248, 248);
+    /* Bottom-right red BACK sticker, with the back button's character */
+    bs_draw_mini_glyph(ot_ui0, 260, 225, port_button_mini(PORT_BUTTON_BACK), 255, 248, 248);
     bs_draw_mini_str(ot_ui0, 272, 225, "BACK", 240, 248, 255);
     bs_slant(ot_ui1, 255, 221, 14, 13, -2, -1, 216, 40, 68);
     bs_slant(ot_ui1, 254, 220, 16, 15, -2, -1, 255, 240, 244);
     bs_slant(ot_ui1, 268, 222, 44, 12, -2, -1, 10, 24, 58);
 
-    /* Bottom-left controls hint */
-    bs_draw_mini_str(ot_ui0, 10, 225, "R ROT  L2R2 ZOOM", 140, 196, 240);
+    /* Bottom-left controls hint: R is the right stick (no PS1 button, so no action of port_button.h) */
+    {
+        char hint[48];
+
+        snprintf(hint, sizeof(hint), "R ROT  %s%s ZOOM", port_button_label(PORT_BUTTON_L2), port_button_label(PORT_BUTTON_R2));
+        bs_draw_mini_str(ot_ui0, 10, 225, hint, 140, 196, 240);
+    }
 
     /* Loading indicator in 3D viewport */
     if (obj->pending_entry_idx >= 0 &&
