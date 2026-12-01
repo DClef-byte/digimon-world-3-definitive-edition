@@ -2601,11 +2601,14 @@ static int self_test(const char *root) {
           "settings directory: the launcher's own folder with portable.txt");
 #ifdef __linux__
     {
-        char data[1200], cp[1300];
+        char data[1200], cp[1300], base[1100], cwd[600];
         const char *rl_saved = getenv("RECOMPLAUNCHER_DATA");
         char rl_keep[1200];
         snprintf(rl_keep, sizeof(rl_keep), "%s", rl_saved ? rl_saved : "");
-        snprintf(data, sizeof(data), "%s/recompdata", root);
+        /* RecompLauncher's {data} is absolute, and recomp_data_dir takes no other: CI's DIR is relative */
+        if (root[0] == '/') snprintf(base, sizeof(base), "%s", root);
+        else snprintf(base, sizeof(base), "%s/%s", getcwd(cwd, sizeof(cwd)) ? cwd : ".", root);
+        snprintf(data, sizeof(data), "%s/recompdata", base);
         setenv("RECOMPLAUNCHER_DATA", data, 1);
         check(settings_dir_for(exe, got, sizeof(got)) == 0 && !strcmp(got, data),
               "settings directory: RecompLauncher's data folder, over portable.txt");
@@ -2633,7 +2636,7 @@ static int self_test(const char *root) {
               "data folder: a later start copies nothing over it, and the old card stays");
         free(t);
         /* exFAT or NTFS shows every file 0777: the card still comes, programs (by content or name) do not */
-        snprintf(data, sizeof(data), "%s/recompdata-exfat", root);
+        snprintf(data, sizeof(data), "%s/recompdata-exfat", base);
         setenv("RECOMPLAUNCHER_DATA", data, 1);
         static const char *const fresh[] = {"card1.mcd", "a.elf", "dw2003-launcher"};
         for (size_t i = 0; i < sizeof(fresh) / sizeof(fresh[0]); i++) {
@@ -2660,7 +2663,7 @@ static int self_test(const char *root) {
         snprintf(cp, sizeof(cp), "%s/dw2003-launcher", exe);
         remove(cp);
         /* RecompLauncher's Play wrote {data}/settings.json before the first start: the old one replaces it */
-        snprintf(data, sizeof(data), "%s/recompdata-play", root);
+        snprintf(data, sizeof(data), "%s/recompdata-play", base);
         setenv("RECOMPLAUNCHER_DATA", data, 1);
         mkdir(data, 0755);
         static const char *const fresh2[] = {"card1.mcd", "settings.json.old"};
