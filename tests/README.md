@@ -142,6 +142,7 @@ A script is JSON: `name`, `max_frames`, `default_timeout` (frames a wait may tak
 | `reset` | | reboot the console (PCSX-Redux `hardResetEmulator`: RAM cleared, the memory cards kept); the frame count goes on |
 | `checkpoint` | `name` | dump `gamestate_data`, record frame, stage, map and `pad_random.index` |
 | `vram` | `name`, `frames` (default 1) | as `wait_frames`, appending the whole VRAM (1024x512 pixels, 1 MB) to `vram_<name>.bin` on each of its frames (the port: in `DW3_PORT_CHECKPOINT_DIR`); for `tests/port/vram.py`, not in the committed scripts |
+| `write_mem` | `addr` and either `value` with `size` (1, 2, 4; default 4) or `data` (bytes in memory order as hex, `"0038030000c40100"`) | write them at `addr` and go on in the same frame; the port only (`runtime/script.c`; `run.lua` has no such step), for `tests/port/field.py`'s cases, not in the committed scripts |
 
 Every field not listed (`comment`, ...) is ignored. Buttons are the controller's physical buttons, held through PCSX-Redux's pad override
 (`PCSX.SIO0.slots[1].pads[1].setOverride(bit)`, source `src/core/pad.cc` at `bf4c9ceb`: a pressed button is a cleared
