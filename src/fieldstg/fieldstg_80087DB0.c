@@ -1578,7 +1578,14 @@ static inline void fieldstg_manager_setup_screen(void) {
     GfxLayer *layer;
 
     gfx_module.reset();
+#ifdef PC_PORT
+    /* The port's own screens draw over the field on top of what it draws itself (the Velvet Room's 13 KB plus the
+     * hunts' board and dossier came to more than 25 KB): 0x6400 ran past the heap's top and over the host's globals
+     * (issue #30). The heap has megabytes free. */
+    gfx_module.alloc_packet_buffers(0x10000);
+#else
     gfx_module.alloc_packet_buffers(0x6400);
+#endif
     gfx_module.funcs.init_display(320, 240, 0, 0);
     rect.x = 0;
     rect.y = 0;
