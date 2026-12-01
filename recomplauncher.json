@@ -48,10 +48,9 @@
   },
   "saves": [
     "{install}/recomp",
+    "{install}/usr/bin/recomp",
     "{data}/recomp",
-    "{local}/dw2003/recomp",
-    "{config}/dw2003/recomp",
-    "{install}/usr/bin/recomp"
+    "{config}/dw2003/recomp"
   ],
   "exit_codes": {
     "1": "It stopped before the game could run. If it's the disc: the game plays only the Redump dump of the Europe release (SLES-03936), the one this page marks \"Matches the verified Europe disc\".",
