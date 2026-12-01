@@ -2457,10 +2457,12 @@ static int adopt_note(FILE *j, char kind, const char *rel) {
 }
 
 /* One file, through dst.copying, renamed over dst only once it is whole and as big as the source. It keeps the
- * source's read and write bits. 0, else -1 with the reason logged and no copy left. */
+ * source's read and write bits; cloud_sync.json (it holds a token) is 0600 whatever the drive shows. 0, else -1 with
+ * the reason logged and no copy left. */
 static int copy_file(const char *src, const struct stat *st, const char *dst, const char *rel, FILE *j) {
     char tmp[1600];
-    mode_t mode = (st->st_mode & 0666) | 0600;
+    const char *base = strrchr(dst, '/');
+    mode_t mode = !strcmp(base ? base + 1 : dst, "cloud_sync.json") ? 0600 : (st->st_mode & 0666) | 0600;
     snprintf(tmp, sizeof(tmp), "%s.copying", dst);
     if (adopt_note(j, '-', rel) != 0) return -1;
     unlink(tmp); /* a killed start's */
@@ -2771,6 +2773,9 @@ static int self_test(const char *root) {
         write_text(cp, "\x7f" "ELF not a save");
         snprintf(cp, sizeof(cp), "%s/dw2003-launcher", exe);
         write_text(cp, "#!/bin/sh\n");
+        snprintf(cp, sizeof(cp), "%s/cloud_sync.json", exe);
+        write_text(cp, "{\"token\": \"secret\"}");
+        chmod(cp, 0777);
         snprintf(cp, sizeof(cp), "%s/card2-elsewhere.mcd", base);
         write_text(cp, "linked card");
         snprintf(q, sizeof(q), "%s/card2.mcd", exe);
@@ -2784,12 +2789,15 @@ static int self_test(const char *root) {
         check(rc == 0 && t && !strcmp(t, "exfat card") && access(q, F_OK) != 0 && access(what, F_OK) != 0,
               "data folder: a card with the execute bit (exFAT/NTFS) is copied; an ELF file and the launcher are not");
         free(t);
+        snprintf(cp, sizeof(cp), "%s/cloud_sync.json", data);
+        check(stat(cp, &st) == 0 && (st.st_mode & 0777) == 0600,
+              "data folder: cloud_sync.json (it holds a token) is copied as 0600, from a drive that shows 0777 too");
         snprintf(cp, sizeof(cp), "%s/card2.mcd", data);
         t = read_text(cp);
         check(t && !strcmp(t, "linked card") && lstat(cp, &st) == 0 && S_ISREG(st.st_mode),
               "data folder: a card that is a link is copied as a file");
         free(t);
-        static const char *const gone[] = {"a.elf", "dw2003-launcher", "card2.mcd"};
+        static const char *const gone[] = {"a.elf", "dw2003-launcher", "cloud_sync.json", "card2.mcd"};
         for (size_t i = 0; i < sizeof(gone) / sizeof(gone[0]); i++) {
             snprintf(cp, sizeof(cp), "%s/%s", exe, gone[i]);
             remove(cp);
