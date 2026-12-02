@@ -1796,13 +1796,6 @@ static void start_game(void) {
 #ifdef _WIN32
         /* The status descriptor's number in the game: w32_spawn hands it over as the CRT does (lpReserved2). */
         setenv("DW3_STATUS_FD", "3", 1);
-#ifdef DW3_TARGET_PC
-        if (recomp_data_dir()) { /* the disc check's stamps (%LOCALAPPDATA%\dw2003-port): {data}\cache */
-            char cache[1100];
-            snprintf(cache, sizeof(cache), "%s\\cache", recomp_data_dir());
-            setenv("LOCALAPPDATA", cache, 1);
-        }
-#endif
         if (w32_spawn(&wproc, argv, game_dir, 3) != 0) {
             snprintf(msg, sizeof(msg), "THE GAME DID NOT START");
             snprintf(last_err, sizeof(last_err), "%.159s", bin_path);
@@ -1825,13 +1818,6 @@ static void start_game(void) {
             close(sp[0]);
             snprintf(fd_str, sizeof(fd_str), "%d", sp[1]);
             setenv("DW3_STATUS_FD", fd_str, 1);
-#if defined(DW3_TARGET_PC) && defined(__linux__)
-            if (recomp_data_dir()) { /* the disc check's stamps and any other cache: {data}/cache */
-                char cache[1100];
-                snprintf(cache, sizeof(cache), "%s/cache", recomp_data_dir());
-                setenv("XDG_CACHE_HOME", cache, 1);
-            }
-#endif
             if (chdir(game_dir) != 0) _exit(126);
             if (c.logs == 2 && access("./probe.sh", R_OK) == 0) {
                 (void)system("sh ./probe.sh >/dev/null 2>&1 || true");
