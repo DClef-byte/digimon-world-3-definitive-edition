@@ -8,11 +8,12 @@ one launcher, the C99 `launcher/`, with the same screens and options everywhere;
   `build/launcher/dw2003-launcher`). Windows is cross-built by `.ci-cd/windows/build_windows.sh --launcher`, with
   `launcher/win32.c` for the game's process, the file dialog and WinHTTP and `launcher/compat.h` for the POSIX calls
   UCRT spells differently. The game (`dw2003`, `dw2003.exe`) and its `mods/` sit beside the launcher.
-  The settings directory has one rule, the game's too (`psxstack/runtime/main.c`) and `recomplauncher.json`'s: a
+  The settings directory has one rule, the game's too (`psxstack/runtime/main.c`): a
   `portable.txt` beside the launcher keeps everything in the launcher's folder, else the per-user folder
-  (`~/.local/share/dw2003/`, `%APPDATA%\dw2003\`). On Linux, `RECOMPLAUNCHER_DATA` (RecompLauncher's `{data}`) wins
-  over both, since RecompLauncher's backups, cloud saves and Uninstall follow only the folders its manifest names.
-  Nothing is copied from the old folder: its files stay where they were. In it: `tui.state` (the launcher's settings), `pad.map` (its
+  (`~/.local/share/dw2003/`, `%APPDATA%\dw2003\`). On Linux and Windows, `RECOMPLAUNCHER_DATA` (RecompLauncher's
+  `{data}`, the only place `recomplauncher.json` names) wins over both, since RecompLauncher's backups, cloud saves and
+  Uninstall follow only the folders its manifest names; the game's crash reports, data mods and cache go there too
+  (`crashes/`, `mods/`, `cache/`). Nothing is copied from the old folder: its files stay where they were. In it: `tui.state` (the launcher's settings), `pad.map` (its
   controls), `keys.map` (its keyboard, "Keyboard" below), `settings.json` (the game's, written by the launcher; its VIDEO, GAME and DEBUG LOGS values are read
   back, so what RecompLauncher changed shows in the launcher), the memory cards, `logs/`. `--self-test DIR` checks the
   rule, the files' round trip, settings.json's read-back and every screen, headless; with `DW3_SELFTEST_GAME=beside`

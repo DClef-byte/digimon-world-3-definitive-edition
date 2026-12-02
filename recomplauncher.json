@@ -26,9 +26,7 @@
       "id": "main",
       "format": "json",
       "file": [
-        { "path": "{data}/settings.json", "if": "/etc/os-release" },
-        { "path": "{install}/settings.json", "if": "{install}/portable.txt" },
-        { "path": "{config}/dw2003/settings.json" }
+        { "path": "{data}/settings.json" }
       ],
       "game_path": "disc/path",
       "ensure": { "schema": "1" }
@@ -36,20 +34,14 @@
   ],
   "folders": {
     "saves": [
-      { "path": "{data}", "if": "/etc/os-release" },
-      { "path": "{install}", "if": "{install}/portable.txt" },
-      { "path": "{config}/dw2003" }
+      { "path": "{data}" }
     ],
     "logs": [
-      { "path": "{data}/logs", "if": "/etc/os-release" },
-      { "path": "{install}/logs", "if": "{install}/portable.txt" },
-      { "path": "{config}/dw2003/logs" }
+      { "path": "{data}/logs" }
     ]
   },
   "saves": [
-    "{install}/recomp",
-    "{data}/recomp",
-    "{config}/dw2003/recomp"
+    "{data}/recomp"
   ],
   "exit_codes": {
     "1": "It stopped before the game could run. If it's the disc: the game plays only the Redump dump of the Europe release (SLES-03936), the one this page marks \"Matches the verified Europe disc\".",
