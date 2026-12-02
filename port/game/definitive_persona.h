@@ -38,7 +38,8 @@ typedef struct DefPersona {
     unsigned char phases;     /* 1, or 2 with PHASES / ON_STAGGER */
     unsigned char turns;      /* the enemy's turns a phase lasts; 0 with two phases: until it is staggered */
     unsigned char speed_x;    /* its Speed as this many times the party's; 0 its own */
-    unsigned char def_pct;    /* its Defense at this percent of its own (1..100, lower only); 0 its own */
+    unsigned short def_pct;   /* its Defense at this percent of its own (1..100 lowers; 101..1000 raises, CAMPAIGN
+                               * rows only, at most 999); 0 its own */
     unsigned short hp_pct;    /* its HP at this percent of the encounter's (100..400, higher only); 0 its own */
     unsigned short pow_pct;   /* its Power at this percent of its own (100..450, higher only); 0 its own */
     unsigned short spi_pct;   /* its Spirit at this percent of its own (100..300, higher only); 0 its own */
@@ -88,6 +89,8 @@ enum { DEF_GUARD_NONE, DEF_GUARD_ORANGE, DEF_GUARD_RED };
 #define SPEED_X(n) .speed_x = (n)
 /* Its Defense at n% (the molds that are fought hard, Brutamontes going physical and Relampago
  * hit in one go, take a lower Defense instead of the guide's lower HP, which a row cannot set). */
+/* On a CAMPAIGN row it may also raise it (up to 1000%, the Defense capped at 999): Vemmon, the red guard's gatekeeper,
+ * a wall to the party that has only ever played physical. The INFO trait (a cracked block) shows only a lowered one. */
 #define DEF_PCT(n) .def_pct = (n)
 /* Its HP and Power raised to n% (Vemmon, the first red guard, the weakest Digimon of its levels,
  * brought up to the bosses around it as a gatekeeper). HP is set as the battle starts (def_persona_enemies_scale),

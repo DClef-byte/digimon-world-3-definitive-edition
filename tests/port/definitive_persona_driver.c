@@ -61,7 +61,7 @@ const DefPersona def_personas[] = {
     { DRI(3), KEEP(2), RESIST_ALL, SPEED_X(3), DEF_PCT(60) },                              /* 2 */
     { CAMPAIGN(31, 448), GUARD_ALWAYS },                                                   /* 3 */
     { SPECIES(80), ON_STAGGER, GUARD_A },                                                  /* 4 */
-    { CAMPAIGN(322, 465), HP_PCT(400), POW_PCT(433), SPI_PCT(200), RED_ALWAYS },                    /* 5 */
+    { CAMPAIGN(322, 465), HP_PCT(400), POW_PCT(433), SPI_PCT(200), DEF_PCT(1000), RED_ALWAYS },                    /* 5 */
 };
 const int def_persona_count = sizeof(def_personas) / sizeof(def_personas[0]);
 
@@ -171,10 +171,12 @@ int main(void) {
     p = def_persona_find(&w, 465);
     CHECK(def_persona_hp(p, 792) == 3168 && def_persona_pow(p, 231) == 999, "Vemmon's fight: HP x4, Power at the cap");
     CHECK(def_persona_spi(p, 100) == 200, "Vemmon's fight: Spirit x2");
+    CHECK(def_persona_def(p, 150) == 999 && def_persona_def(p, 50) == 500, "Vemmon's fight: Defense x10, capped at 999");
     CHECK(def_persona_guard(p, 0) == DEF_GUARD_RED && def_persona_guard(p, 1) == DEF_GUARD_RED, "Vemmon: red guard");
     w = at(-1, 0x1C, -1, 322);
     p = def_persona_find(&w, 465);
-    CHECK(def_persona_hp(p, 792) == 792 && def_persona_pow(p, 231) == 231 && def_persona_spi(p, 100) == 100,
+    CHECK(def_persona_hp(p, 792) == 792 && def_persona_pow(p, 231) == 231 && def_persona_spi(p, 100) == 100 &&
+              def_persona_def(p, 150) == 150,
           "the Rare Target Vemmon keeps its own");
     CHECK(def_persona_hp(NULL, 9000) == 9000, "no row: HP as it is");
 

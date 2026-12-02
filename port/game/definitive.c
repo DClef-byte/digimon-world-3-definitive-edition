@@ -509,7 +509,7 @@ void def_inspect_info(DefInspectInfo *out) {
     if (p != NULL && p->speed_x != 0) {
         out->kind[out->count++] = DEF_TRAIT_SPEED;
     }
-    if (p != NULL && p->def_pct != 0) {
+    if (p != NULL && p->def_pct != 0 && p->def_pct < 100) { /* the cracked block: a lowered Defense only */
         out->kind[out->count++] = DEF_TRAIT_DEF;
     }
 }
