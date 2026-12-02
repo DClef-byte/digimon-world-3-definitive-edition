@@ -48,7 +48,6 @@
   },
   "saves": [
     "{install}/recomp",
-    "{install}/usr/bin/recomp",
     "{data}/recomp",
     "{config}/dw2003/recomp"
   ],
