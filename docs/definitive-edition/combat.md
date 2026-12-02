@@ -220,7 +220,8 @@ draining MP with every blow, to teach you the rule.
   the enemy, blue disc you): two diamonds before the disc is an enemy that acts twice (the old "Enemy x2" label). The values of a phase not learnt yet stay `???`.
 - **Where the red guard is**: against a party that plays only physical, which no guard ever stops for long, and kept
   rare, since magic finds it easy. The first is its gatekeeper, the Vemmon of the Admin Center's story fight (Lv28):
-  the weakest Digimon of its levels raised to the Lv28 bosses (HP 1584, twice its own; Power x1.8) and acting twice per
+  the weakest Digimon of its levels raised to the Game Master's leader just after it (HP 3168, four times its own;
+  Power at the cap, 999; Spirit x2, its defence against magic) and acting twice per
   action of yours, each blow draining 6.25% of the target's max MP (its own technique, 431), its two weaknesses kept,
   so the fight teaches the guard. Campaign commons that always have it: Blossomon (34), Kurisarimon (40), Tuskmon (42),
   Shadramon (47), Machinedramon (51), Apokarimon (56); Creepymon (55) has the orange guard in one phase and the red one

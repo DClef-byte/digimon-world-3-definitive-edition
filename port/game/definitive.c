@@ -380,7 +380,7 @@ static const DefPersona *persona_map_of(int species) {
 }
 
 /* An enemy's stats block (fightstg_rules_get_stats): its persona's resistances for the phase it is in, before Resist
- * Down / Mega Break lower them, and its Defense (stats[1]) at DEF_PCT. */
+ * Down / Mega Break lower them, its Defense (stats[1]) at DEF_PCT, Power (stats[0]) at POW_PCT, Spirit (stats[2]) at SPI_PCT. */
 void def_persona_apply(int member, FightstgStats *out) {
     const DefPersona *p = persona_at(member);
 
@@ -392,6 +392,9 @@ void def_persona_apply(int member, FightstgStats *out) {
     }
     if (p != NULL && p->pow_pct != 0) {
         out->stats[0] = (s16)def_persona_pow(p, out->stats[0]);
+    }
+    if (p != NULL && p->spi_pct != 0) {
+        out->stats[2] = (s16)def_persona_spi(p, out->stats[2]);
     }
 }
 
