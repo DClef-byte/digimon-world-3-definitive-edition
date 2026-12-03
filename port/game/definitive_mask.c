@@ -173,6 +173,11 @@ int def_status_chance_calc(int value, int atk_prec, int tgt_prec, int resist_sum
     return chance < 1 ? 1 : chance > 0x7F ? 0x7F : chance;
 }
 
+int def_party_miss_calc(int speed) {
+    speed = speed < 1 ? 1 : speed > 999 ? 999 : speed;
+    return DEF_PARTY_MISS_MAX_Q - (DEF_PARTY_MISS_MAX_Q - DEF_PARTY_MISS_MIN_Q) * (speed - 1) / 998;
+}
+
 int def_poison_dot_calc(int base_power, int wind_affinity, int precision, int spirit) {
     int dot = base_power / 2 + wind_affinity / DEF_POISON_WIND_DIV + precision / DEF_POISON_PREC_DIV +
               spirit / DEF_POISON_SPIRIT_DIV;

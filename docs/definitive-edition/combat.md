@@ -66,7 +66,12 @@ lends a basic attack, never staggers.
   so the opening is never a free double. Its lead is instead a draw for an extra action each time a command is spent,
   (√(party / enemy) − 1) / 2, at most 25%: 300 Speed against 197 is 12%, against 240 6% (`def_turn_speeds`,
   `def_party_turn_delay`, `DEF_SPEED_EXTRA_MAX_PM`; owner, 2026-11-30). The party's sure extra actions are One
-  More's and Baton Pass's; Speed is already accuracy.
+  More's and Baton Pass's.
+- **Your blows almost never miss.** A party attack or technique misses only 5% of the time at Speed 1, falling in a
+  line to 1% at 999 (400 Speed: ~3.4%), whatever the enemy's Speed, evasion or level, bosses included
+  (`def_party_hit`, `def_party_miss_calc`, `DEF_PARTY_MISS_MAX_Q`/`_MIN_Q`; owner, 2026-12-02: the game is balanced
+  around taking two blows, so a slow build is not also punished with misses). The enemy's hit roll and every status
+  roll (poison, paralysis, sleep...) keep their rules.
 
 <p align="center"><img src="../images/definitive/stagger.svg" width="800" alt="Hit a weakness: WEAK!, the enemy staggers, ONE MORE! Then hit a weakness again, Baton Pass, or any other blow, which gets the bonus and ends the stagger."></p>
 

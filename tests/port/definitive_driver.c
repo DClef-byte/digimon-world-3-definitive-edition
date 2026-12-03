@@ -167,6 +167,11 @@ static void status_cases(void) {
     check("status: clamped to 1..127", def_status_chance_calc(0, 0, 999, 999, 1, 0) == 1 &&
                                          def_status_chance_calc(120, 999, 0, 0, 0, 1) == 0x7F &&
                                          def_status_chance_calc(120, 999, 0, 0, 1, 1) == DEF_BOSS_STATUS_CAP);
+    check("party hit: 5% miss at Speed 1, 1% at 999, clamped outside",
+          def_party_miss_calc(1) == DEF_PARTY_MISS_MAX_Q && def_party_miss_calc(999) == DEF_PARTY_MISS_MIN_Q &&
+              def_party_miss_calc(0) == DEF_PARTY_MISS_MAX_Q && def_party_miss_calc(5000) == DEF_PARTY_MISS_MIN_Q);
+    check("party hit: more Speed never misses more", def_party_miss_calc(400) <= def_party_miss_calc(200) &&
+                                                         def_party_miss_calc(400) > DEF_PARTY_MISS_MIN_Q);
     check("poison: wind, precision and spirit each add damage",
           def_poison_dot_calc(10, 300, 0, 0) > def_poison_dot_calc(10, 0, 0, 0) &&
               def_poison_dot_calc(10, 0, 200, 0) > def_poison_dot_calc(10, 0, 0, 0) &&

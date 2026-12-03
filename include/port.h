@@ -303,6 +303,7 @@ int def_status_blocked(int k);
 int def_revive_hp(int item, int max_hp);
 int def_status_chance(int k, int value, const struct FightstgStats *atk, const struct FightstgStats *tgt, int resist_sum);
 int def_poison_dot(const struct FightstgStats *atk, int base_power);
+int def_party_hit(void); /* the party's hit roll by its own Speed (1-5% miss), -1 for the disc's rule */
 int def_poison_tick(int amount, int max_hp, int enemy);
 /* Super Hard (definitive_super.c): while the Demon Bell is in the bag, enemies' HP and Speed (the stats[4] of the
  * battle) are scaled up, and a battle's Bits and Hunt Materials pay more; def_super_toggle gives or takes the Bell. */

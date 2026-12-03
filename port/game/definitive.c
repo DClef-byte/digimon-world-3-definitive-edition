@@ -785,8 +785,8 @@ extern const unsigned char def_str_Fire[], def_str_Water[], def_str_Ice[], def_s
 
 /* Turn order by Speed, asymmetric: a faster party's lead gives it no earlier turns (its Speed counts as the enemy's,
  * so the turns alternate); its lead is a draw instead, made as each of its turns is spent (def_party_turn_delay).
- * The party's sure extra actions are One More's and Baton Pass's (owner, 2026-11-30: Speed is already accuracy, and
- * acting twice on a timer made the opening turn a free double). A faster enemy keeps the disc's rule, its answer to
+ * The party's sure extra actions are One More's and Baton Pass's (owner, 2026-11-30: acting twice on a timer made the
+ * opening turn a free double; the party's accuracy no longer reads Speed against the enemy's, def_party_hit). A faster enemy keeps the disc's rule, its answer to
  * having no One More. Both delays of a pair read the same speeds, so def_turn_queue stays right. side is the acting
  * one's (0 the party, 0x10 the enemy). */
 void def_turn_speeds(int side, int *own, int *other) {
@@ -2751,6 +2751,18 @@ int def_status_blocked(int k) {
 int def_status_chance(int k, int value, const FightstgStats *atk, const FightstgStats *tgt, int resist_sum) {
     return def_status_chance_calc(value, atk->stats[3], tgt->stats[3], resist_sum, records_state.blocked[k] != 0,
                                   def_target_staggered());
+}
+
+/* The party's hit roll (roll_hit and roll_special_hit, side 0), or -1 for the disc's: a blow of the party misses only
+ * def_party_miss_calc of 4096 by its own Speed, the enemy's Speed, evasion and level aside, boss included (owner,
+ * 2026-12-02: the game is balanced around taking two blows, so Speed no longer buys the party's accuracy). One draw,
+ * as the disc's roll; the table is a permutation of 0..4095, so the 4096-cycle gives the chance exactly. Expects
+ * fightstg_rules.stats[0] read for the acting member. The enemy's hit and every status roll keep their rules. */
+int def_party_hit(void) {
+    if (!def_on()) {
+        return -1;
+    }
+    return (pad_random.next() & 0xFFF) >= def_party_miss_calc(fightstg_rules.stats[0].stats[4]);
 }
 
 int def_poison_dot(const FightstgStats *atk, int base_power) {

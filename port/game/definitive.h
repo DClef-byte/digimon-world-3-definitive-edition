@@ -49,6 +49,8 @@
 #define DEF_SUPER_ITEM 26         /* Super Hard: the Demon Bell, a key item (a Japanese tag slot the US disc never gives) */
 #define DEF_SUPER_HP_PCT 100      /* percent of an enemy's HP while the player holds the Bell (100: the halved
                                   * player damage already doubles it, and HP has a cap) */
+#define DEF_PARTY_MISS_MAX_Q 205  /* out of 4096 (5%): a party blow's miss chance at Speed 1 (def_party_miss_calc) */
+#define DEF_PARTY_MISS_MIN_Q 41   /* out of 4096 (1%): ... at Speed 999; linear between, whatever the enemy's Speed */
 #define DEF_SPEED_EXTRA_MAX_PM 250 /* per mille: most a faster party's Speed draw gives an extra action (def_party_turn_delay) */
 #define DEF_SUPER_SPEED_PCT 150   /* ... and of its Speed (may pass 999: the enemy then acts twice) */
 #define DEF_SUPER_REWARD_PCT 200  /* ... and of the Bits, XP and hunt bonuses a won battle pays */
@@ -100,6 +102,8 @@ int def_affinity(int element, const short resists[7]);
 long long def_affinity_fine(int element, const short resists[7]);
 int def_status_chance_calc(int value, int atk_prec, int tgt_prec, int resist_sum, int boss, int staggered);
 int def_poison_dot_calc(int base_power, int wind_affinity, int precision, int spirit);
+/* A party blow's miss chance out of 4096 by its own Speed: DEF_PARTY_MISS_MAX_Q at 1 down to DEF_PARTY_MISS_MIN_Q at 999. */
+int def_party_miss_calc(int speed);
 int def_poison_cap(int amount, int max_hp);
 int def_revive_tier(int item, int *chance, int *hp_pct, int *rated);
 int def_revive_chance(int chance, int rated, int max_hp);

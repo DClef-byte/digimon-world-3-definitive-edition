@@ -13755,12 +13755,15 @@ s32 fightstg_rules_roll_hit(u8 side, s32 id) {
     target = &fightstg_rules.stats[1];
     rec = &records_techniques[id - 1];
     if (side == 0) {
-        if (fightstg_battle.state.type == 6) {
 #ifdef PC_PORT
-            if (def_finale_golden_mode()) {
-                return 1;
-            }
+        if (fightstg_battle.state.type == 6 && def_finale_golden_mode()) {
+            return 1;
+        }
+        if ((chance = def_party_hit()) >= 0) {
+            return chance;
+        }
 #endif
+        if (fightstg_battle.state.type == 6) {
             return (pad_random.next() & 0x7F) >= 0x2B;
         }
         diff = stats->stats[4] + stats->accuracy - target->stats[4];
@@ -13799,12 +13802,15 @@ s32 fightstg_rules_roll_special_hit(u8 side, s32 id) {
     stats = &fightstg_rules.stats[0];
     target = &fightstg_rules.stats[1];
     rec = &records_techniques[id - 1];
-    if (side == 0 && fightstg_battle.state.type == 6) {
 #ifdef PC_PORT
-        if (def_finale_golden_mode()) {
-            return 1;
-        }
+    if (side == 0 && fightstg_battle.state.type == 6 && def_finale_golden_mode()) {
+        return 1;
+    }
+    if (side == 0 && (chance = def_party_hit()) >= 0) {
+        return chance;
+    }
 #endif
+    if (side == 0 && fightstg_battle.state.type == 6) {
         return (pad_random.next() & 0x7F) >= 0x2B;
     }
     diff = stats->stats[3] - target->stats[3];
