@@ -5073,7 +5073,7 @@ $GymT3: Afinidade
 $GymT3P0: Cada Digimon tem uma AFINIDADE com<1>cada elemento (☆ ★ ● ◆ ■ ▲ ▼).<1>Quanto maior, mais forte a sua<1>magia daquele elemento.<1>Ela ajuda na fraqueza ou com o<1>inimigo em WEAK!. Os dois juntos:<1>ajuda em dobro.
 $GymT3P1: Os últimos pontos valem muito.<1>Num mundo antigo, isso só servia<1>para resistir a um elemento. Aqui,<1>é o que leva a sua magia além do<1>seu poder máximo naquele elemento.<1>Dica: treine aqui e foque um ou<1>dois elementos.
 $GymT4: Velocidade
-$GymT4P0: {29} Velocidade é PRECISÃO.<1>Mais rápido que o inimigo: você<1>erra menos e ele erra mais.<1>Mais lento: o contrário.<1>Nível alto também ajuda a acertar.
+$GymT4P0: {29} Velocidade é ESQUIVA.<1>Seus golpes quase nunca erram.<1>Mais rápido que o inimigo: ele<1>erra mais em você. Lento: menos.<1>Golpes múltiplos: os seguintes<1>erram mais; Velocidade ajuda.
 $GymT4P1: Num mundo antigo, o mais rápido<1>atacava duas vezes. Aqui não: ser<1>rápido só dá uma chance pequena<1>de agir de novo.<1>Mas um inimigo MUITO mais rápido<1>age duas vezes seguidas.<1>Dica: não fique para trás.
 $GymT5: Sabedoria
 $GymT5P0: Alguns golpes causam EFEITOS:<1>Envenenado!, Sono!, Confuso! e<1>Congelado!.<1>¢ Sabedoria decide se o efeito<1>pega: mais ¢ que o inimigo, pega<1>mais. Em WEAK!, pega muito mais.

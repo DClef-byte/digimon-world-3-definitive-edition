@@ -1161,7 +1161,7 @@ $GymT3: Affinity
 $GymT3P0: Each Digimon has an AFFINITY with<1>each element (☆ ★ ● ◆ ■ ▲ ▼).<1>The higher it is, the stronger your<1>magic of that element.<1>It helps on a weakness or with the<1>enemy in WEAK!. Both at once:<1>it helps twice.
 $GymT3P1: The last points are worth a lot.<1>In an old world, this only helped<1>you resist an element. Here, it is<1>what takes your magic past its<1>full power in that element.<1>Tip: train it here, and focus on<1>one or two elements.
 $GymT4: Speed
-$GymT4P0: {29} Speed is ACCURACY.<1>Faster than the enemy: you miss<1>less and it misses more.<1>Slower: the other way round.<1>A higher level helps you hit too.
+$GymT4P0: {29} Speed is DODGING.<1>Your blows almost never miss.<1>Faster than the enemy: it<1>misses you more. Slower: less.<1>Multi-hits: later strikes miss<1>more; Speed helps there too.
 $GymT4P1: In an old world, the faster one<1>attacked twice. Not here: being<1>fast only gives a small chance<1>to act again.<1>But a MUCH faster enemy acts twice<1>in a row.<1>Tip: don't fall behind.
 $GymT5: Wisdom
 $GymT5P0: Some blows cause EFFECTS:<1>Poisoned!, Sleep!, Confused! and<1>Frozen!.<1>¢ Wisdom decides whether one lands:<1>more ¢ than the enemy, it lands<1>more. In WEAK!, much more.
