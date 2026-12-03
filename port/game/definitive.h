@@ -542,9 +542,11 @@ void def_super_savestate(struct PortState *s);
 /* Sepikmon's board, the compass and Seiryu City's call to the Velvet Room (definitive_superhunt_screen.c). */
 void def_superhunt_board_offer(void);       /* his line is over: the board opens on the next idle frame */
 /* Bits the Velvet Room\'s pig asks to move stat points: the price climbs with each swap of the save,
- * ten steps, the last one for good (definitive_respec_screen.c, definitive_respec_save.c). */
-#define DEF_RESPEC_STEPS 10
-#define DEF_RESPEC_PRICES { 1000, 5000, 10000, 20000, 30000, 45000, 60000, 75000, 90000, 100000 }
+ * three steps, the last one for good (definitive_respec_screen.c, definitive_respec_save.c). Owner, 2026-12-03: two
+ * cheap swaps are a taste; a handful of cheap ones remade a build in the first half of the story, so every swap after
+ * them costs 100,000 and the late game has a reason to farm Bits. */
+#define DEF_RESPEC_STEPS 3
+#define DEF_RESPEC_PRICES { 1000, 10000, 100000 }
 int def_respec_price(void);
 int def_respec_swaps(void);
 void def_respec_swaps_add(void);

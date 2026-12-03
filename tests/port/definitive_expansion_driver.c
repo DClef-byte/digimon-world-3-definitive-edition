@@ -154,7 +154,7 @@ int main(int argc, char **argv) {
     def_bestiary_reset();
     check("a new game: nothing known", def_persona_record_known(3, 0) == 0 && !def_persona_record_solved(7));
     check("load: taken", load(0) == 1);
-    check("load: the pig's swaps back, the price with them", def_respec_swaps() == 3 && def_respec_price() == 20000);
+    check("load: the pig's swaps back, the price with them", def_respec_swaps() == 3 && def_respec_price() == 100000);
     check("load: the personas back", def_persona_record_known(3, 0) == 5 && def_persona_record_known(3, 1) == 8 &&
                                           def_persona_record_solved(7) && !def_persona_record_solved(3));
 
