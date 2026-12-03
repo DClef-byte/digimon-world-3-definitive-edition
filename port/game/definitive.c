@@ -380,7 +380,7 @@ static const DefPersona *persona_map_of(int species) {
 }
 
 /* An enemy's stats block (fightstg_rules_get_stats): its persona's resistances for the phase it is in, before Resist
- * Down / Mega Break lower them, and its Defense (stats[1]) at DEF_PCT. */
+ * Down / Mega Break lower them, its Defense (stats[1]) at DEF_PCT, Power (stats[0]) at POW_PCT, Spirit (stats[2]) at SPI_PCT. */
 void def_persona_apply(int member, FightstgStats *out) {
     const DefPersona *p = persona_at(member);
 
@@ -392,6 +392,9 @@ void def_persona_apply(int member, FightstgStats *out) {
     }
     if (p != NULL && p->pow_pct != 0) {
         out->stats[0] = (s16)def_persona_pow(p, out->stats[0]);
+    }
+    if (p != NULL && p->spi_pct != 0) {
+        out->stats[2] = (s16)def_persona_spi(p, out->stats[2]);
     }
 }
 
@@ -506,7 +509,7 @@ void def_inspect_info(DefInspectInfo *out) {
     if (p != NULL && p->speed_x != 0) {
         out->kind[out->count++] = DEF_TRAIT_SPEED;
     }
-    if (p != NULL && p->def_pct != 0) {
+    if (p != NULL && p->def_pct != 0 && p->def_pct < 100) { /* the cracked block: a lowered Defense only */
         out->kind[out->count++] = DEF_TRAIT_DEF;
     }
 }
@@ -782,8 +785,8 @@ extern const unsigned char def_str_Fire[], def_str_Water[], def_str_Ice[], def_s
 
 /* Turn order by Speed, asymmetric: a faster party's lead gives it no earlier turns (its Speed counts as the enemy's,
  * so the turns alternate); its lead is a draw instead, made as each of its turns is spent (def_party_turn_delay).
- * The party's sure extra actions are One More's and Baton Pass's (owner, 2026-11-30: Speed is already accuracy, and
- * acting twice on a timer made the opening turn a free double). A faster enemy keeps the disc's rule, its answer to
+ * The party's sure extra actions are One More's and Baton Pass's (owner, 2026-11-30: acting twice on a timer made the
+ * opening turn a free double; the party's accuracy no longer reads Speed against the enemy's, def_party_hit). A faster enemy keeps the disc's rule, its answer to
  * having no One More. Both delays of a pair read the same speeds, so def_turn_queue stays right. side is the acting
  * one's (0 the party, 0x10 the enemy). */
 void def_turn_speeds(int side, int *own, int *other) {
@@ -2101,6 +2104,7 @@ static void patch_techniques(void) {
 
     /* The remade techniques: Libra, Relay */
     records_techniques[202 - 1].target = 2;            /* Libra reads the enemy */
+    records_techniques[202 - 1].mp_cost = DEF_LIBRA_MP;
     records_techniques[203 - 1].mp_cost = DEF_RELAY_MP;
 
     /* The technique rework: damaging attacks with secondary debuffs (E=0) */
@@ -2748,6 +2752,47 @@ int def_status_blocked(int k) {
 int def_status_chance(int k, int value, const FightstgStats *atk, const FightstgStats *tgt, int resist_sum) {
     return def_status_chance_calc(value, atk->stats[3], tgt->stats[3], resist_sum, records_state.blocked[k] != 0,
                                   def_target_staggered());
+}
+
+/* The strike of a multi-hit being rolled (0 the first, or any single blow): set by fightstg_action_hit_again and
+ * fightstg_action_double_strike around their extra rolls and back to 0 after them, all within one frame (not saved). */
+static int party_strike;
+
+void def_party_strike(int strike) {
+    party_strike = strike;
+}
+
+/* Multi-hit techniques that do not follow the default steps (DEF_MULTI_STEP_*): their own step at Speed 1 and 999 and
+ * how many extra strikes add one. Empty for now; a 20-strike technique, say, would get its row here. Ends at tech 0. */
+static const struct {
+    short tech, step_max_q, step_min_q, cap;
+} multi_hit_rules[] = {
+    { 0, 0, 0, 0 },
+};
+
+/* The party's hit roll (roll_hit and roll_special_hit, side 0), or -1 for the disc's: a blow of the party misses only
+ * def_party_miss_calc of 4096 by its own Speed, the enemy's Speed, evasion and level aside, boss included (owner,
+ * 2026-12-02: the game is balanced around taking two blows, so Speed no longer buys the party's accuracy). A
+ * multi-hit's extra strikes miss a step more each, up to the 4th, the step shrinking with Speed (12% at 1, 6% at
+ * 999: the 4th strike misses 41% to 19%; multi_hit_rules for a technique of its own). One draw, as the disc's roll;
+ * the table is a permutation of 0..4095, so the 4096-cycle gives the chance exactly. Expects fightstg_rules.stats[0]
+ * read for the acting member. The enemy's hit and every status roll keep their rules. */
+int def_party_hit(s32 id) {
+    int i, step_max = DEF_MULTI_STEP_MAX_Q, step_min = DEF_MULTI_STEP_MIN_Q, cap = DEF_MULTI_STEP_CAP;
+
+    if (!def_on()) {
+        return -1;
+    }
+    for (i = 0; multi_hit_rules[i].tech != 0; i++) {
+        if (multi_hit_rules[i].tech == id) {
+            step_max = multi_hit_rules[i].step_max_q;
+            step_min = multi_hit_rules[i].step_min_q;
+            cap = multi_hit_rules[i].cap;
+            break;
+        }
+    }
+    return (pad_random.next() & 0xFFF) >=
+           def_party_miss_strike_calc(fightstg_rules.stats[0].stats[4], party_strike, step_max, step_min, cap);
 }
 
 int def_poison_dot(const FightstgStats *atk, int base_power) {

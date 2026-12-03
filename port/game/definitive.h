@@ -28,6 +28,8 @@
 #define DEF_AFF_DARK_MAX 800    /* of Dark (999) */
 #define DEF_PLAYER_REF_RESIST 100 /* the resist the player counts as when an enemy's element hits it: the old formulas' scale */
 #define DEF_RELAY_MP 50         /* MP the Relay technique (Mega Boost, remade) costs */
+#define DEF_LIBRA_MP 1000       /* MP Libra costs (owner, 2026-12-02: the strongest technique, a once-a-fight call, not
+                                 * a habit; its description says the cost is high, so no one takes it for a bug) */
 #define DEF_BREAK_SLOW_DELTA 80 /* how far Slow Down (remade) lowers the enemy's resist of the user's best element */
 #define DEF_BREAK_MEGA_DELTA 100 /* how far Mega Break lowers each of the user's two best elements */
 #define DEF_BREAK_TURNS 3       /* the enemy's turns a lowered resist lasts */
@@ -49,6 +51,11 @@
 #define DEF_SUPER_ITEM 26         /* Super Hard: the Demon Bell, a key item (a Japanese tag slot the US disc never gives) */
 #define DEF_SUPER_HP_PCT 100      /* percent of an enemy's HP while the player holds the Bell (100: the halved
                                   * player damage already doubles it, and HP has a cap) */
+#define DEF_PARTY_MISS_MAX_Q 205  /* out of 4096 (5%): a party blow's miss chance at Speed 1 (def_party_miss_calc) */
+#define DEF_PARTY_MISS_MIN_Q 41   /* out of 4096 (1%): ... at Speed 999; linear between, whatever the enemy's Speed */
+#define DEF_MULTI_STEP_MAX_Q 492  /* out of 4096 (12%): each extra strike of a multi-hit adds this to the miss at Speed 1 */
+#define DEF_MULTI_STEP_MIN_Q 246  /* out of 4096 (6%): ... at Speed 999; the 4th strike misses 41% at Speed 1, 19% at 999 */
+#define DEF_MULTI_STEP_CAP 3      /* extra strikes that add a step: the 5th strike on misses as the 4th */
 #define DEF_SPEED_EXTRA_MAX_PM 250 /* per mille: most a faster party's Speed draw gives an extra action (def_party_turn_delay) */
 #define DEF_SUPER_SPEED_PCT 150   /* ... and of its Speed (may pass 999: the enemy then acts twice) */
 #define DEF_SUPER_REWARD_PCT 200  /* ... and of the Bits, XP and hunt bonuses a won battle pays */
@@ -100,6 +107,11 @@ int def_affinity(int element, const short resists[7]);
 long long def_affinity_fine(int element, const short resists[7]);
 int def_status_chance_calc(int value, int atk_prec, int tgt_prec, int resist_sum, int boss, int staggered);
 int def_poison_dot_calc(int base_power, int wind_affinity, int precision, int spirit);
+/* A party blow's miss chance out of 4096 by its own Speed: DEF_PARTY_MISS_MAX_Q at 1 down to DEF_PARTY_MISS_MIN_Q at 999. */
+int def_party_miss_calc(int speed);
+/* The same for strike `strike` of a multi-hit (0 the first): def_party_miss_calc plus one step per extra strike, up to
+ * `cap` steps; a step is step_max at Speed 1 down to step_min at 999. Never above 4095 (a strike can always land). */
+int def_party_miss_strike_calc(int speed, int strike, int step_max, int step_min, int cap);
 int def_poison_cap(int amount, int max_hp);
 int def_revive_tier(int item, int *chance, int *hp_pct, int *rated);
 int def_revive_chance(int chance, int rated, int max_hp);
@@ -530,9 +542,11 @@ void def_super_savestate(struct PortState *s);
 /* Sepikmon's board, the compass and Seiryu City's call to the Velvet Room (definitive_superhunt_screen.c). */
 void def_superhunt_board_offer(void);       /* his line is over: the board opens on the next idle frame */
 /* Bits the Velvet Room\'s pig asks to move stat points: the price climbs with each swap of the save,
- * ten steps, the last one for good (definitive_respec_screen.c, definitive_respec_save.c). */
-#define DEF_RESPEC_STEPS 10
-#define DEF_RESPEC_PRICES { 1000, 5000, 10000, 20000, 30000, 45000, 60000, 75000, 90000, 100000 }
+ * three steps, the last one for good (definitive_respec_screen.c, definitive_respec_save.c). Owner, 2026-12-03: two
+ * cheap swaps are a taste; a handful of cheap ones remade a build in the first half of the story, so every swap after
+ * them costs 100,000 and the late game has a reason to farm Bits. */
+#define DEF_RESPEC_STEPS 3
+#define DEF_RESPEC_PRICES { 1000, 10000, 100000 }
 int def_respec_price(void);
 int def_respec_swaps(void);
 void def_respec_swaps_add(void);

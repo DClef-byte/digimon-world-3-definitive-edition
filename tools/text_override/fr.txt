@@ -285,7 +285,7 @@ SKLINF 198: Atq+2 (phys/mag), 4 tours.
 SKLINF 199: Alliés Atq+3 (phys/mag), 3 tours.
 SKLINF 200: Déf+2 contre tous dégâts, 4 tours.
 SKLINF 201: Alliés Déf+3 contre tous, 3 tours.
-SKLINF 202: Révèle les faiblesses ennemies.
+SKLINF 202: Révèle faiblesses. Très cher en MP.
 SKLINF 203: Relay : prochain échange gratuit.
 SKLINF 205: Ennemi Déf-2 tous dégâts, 3 tours.
 SKLINF 206: Ennemi Déf-3 tous dégâts, 3 tours.
@@ -1014,7 +1014,7 @@ $GymT3: Affinité
 $GymT3P0: Chaque Digimon a une AFFINITÉ avec<1>chaque élément (☆ ★ ● ◆ ■ ▲ ▼).<1>Plus elle est haute, plus ta magie<1>de cet élément est forte.<1>Elle aide sur une faiblesse ou si<1>l'ennemi est en WEAK!. Les deux à<1>la fois : elle aide deux fois.
 $GymT3P1: Les derniers points valent cher.<1>Dans un monde ancien, cela servait<1>seulement à résister à un élément.<1>Ici, c'est ce qui pousse ta magie<1>au-delà de sa pleine puissance<1>dans cet élément.<1>Astuce : entraîne-la ici et vise<1>un ou deux éléments.
 $GymT4: Vitesse
-$GymT4P0: {29} La Vitesse, c'est la PRÉCISION.<1>Plus rapide que l'ennemi : tu rates<1>moins et il rate plus.<1>Plus lent : c'est l'inverse.<1>Un haut niveau aide aussi à toucher.
+$GymT4P0: {29} La Vitesse, c'est l'ESQUIVE.<1>Tes coups ne ratent presque jamais.<1>Plus rapide que l'ennemi : il<1>te rate plus. Plus lent : moins.<1>Coups multiples : les suivants<1>ratent plus ; la Vitesse aide.
 $GymT4P1: Dans un monde ancien, le plus<1>rapide frappait deux fois. Ici non :<1>être rapide donne juste une petite<1>chance de rejouer.<1>Mais un ennemi BEAUCOUP plus rapide<1>agit deux fois de suite.<1>Astuce : ne reste pas à la traîne.
 $GymT5: Sagesse
 $GymT5P0: Certains coups causent des EFFETS :<1>Empoisonné !, Endormi !, Troublé !<1>et Gelé !.<1>La ¢ Sagesse décide s'il prend :<1>plus de ¢ que l'ennemi, il prend<1>plus.<1>En WEAK!, bien plus.

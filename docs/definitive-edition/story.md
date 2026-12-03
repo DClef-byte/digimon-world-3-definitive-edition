@@ -129,7 +129,9 @@ figures (`def_story_stage_setup`): actor 42 with the Black Market trader's hand-
 map's third figure, actor 78, is left out while he waits), at (1778,502) dir 7, two steps up-left. He calls the player
 over once per visit (the player turns to him) and, after his line (`TALK06` 0xEF entry 5, or 6 after a lost try),
 fights: **Arukenimon Lv28, Mummymon Lv30, VenomMyotismon Lv32** (`def_oikawa_fight`, boss battle template 7, Bulbmon's
-scenery and music: stage 10, `0x60880000`; no escape). A defeat is no game over (`def_story_defeat` from WFIGHTMN: the
+scenery and music: stage 10, `0x60880000`; no escape). Since 0.9.5 his VenomMyotismon is the story's first
+chameleon: an orange guard and a weakness map that changes every 3 turns (`CAMPAIGN(7, 236)` in
+`definitive_persona_table.c`), taught where a defeat costs nothing. A defeat is no game over (`def_story_defeat` from WFIGHTMN: the
 party back as it went in, he calls again); beaten, he says `TALK06` 7 (his name is Oikawa) and is gone, the room
 reaches level 5, and the Guide sends the player to the Velvet Room (`DEF_STORY_COND_MARKET`) until he first opens the
 market behind the counter (`TALK05` 99, `def_story_market_opened`, `DEF_STORY_MARKET_OPEN`). The Velvet Room's Black
@@ -155,6 +157,10 @@ front of him:
 | 1 | Asuka Bridge, mid-span (0x202, WSTAG205) | Oikawa (42, 440,392) | Mummymon Lv56, Arukenimon Lv58, VenomMyotismon Lv60 (301) |
 | 2 | Genbu City's west square (0x26F, WSTAG760) | the Sepikmon (61, 300,480) | Gryphonmon Lv60, SkullMammothmon Lv62, Kimeramon Lv64 (303) |
 | 3 | the middle of the Mobius Desert (0x258, WSTAG635) | the old man (57 = 0x39, 570,470) | Gennai: Valkyrimon Lv63, Knightmon Lv65, Zanbamon Lv67; Myotismon (quest DECEIVED): Puppetmon Lv63, Machinedramon Lv65, Piedmon Lv67 (303) |
+
+Since 0.9.5 each trial's leader (VenomMyotismon, Kimeramon, Zanbamon or Piedmon) is also a chameleon: its weaknesses
+change every 2 turns (`CAMPAIGN(301, 236)`, `CAMPAIGN(303, 237 / 337 / 228)`), on top of the Time Room's orange guard
+(`def_time_guarded`), so the gate asks back what the Oikawa taught.
 
 A trial is one battle of the three brought in one after the other (a boss battle's own entrance, as the DRI Gauntlet's),
 Megadeath's scenery and music (stage 17, `0x608C0000`), no escape; his line before it is `TALK05` 58..61 and after a win

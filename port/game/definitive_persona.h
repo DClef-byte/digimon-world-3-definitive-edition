@@ -38,9 +38,11 @@ typedef struct DefPersona {
     unsigned char phases;     /* 1, or 2 with PHASES / ON_STAGGER */
     unsigned char turns;      /* the enemy's turns a phase lasts; 0 with two phases: until it is staggered */
     unsigned char speed_x;    /* its Speed as this many times the party's; 0 its own */
-    unsigned char def_pct;    /* its Defense at this percent of its own (1..100, lower only); 0 its own */
+    unsigned short def_pct;   /* its Defense at this percent of its own (1..100 lowers; 101..1000 raises, CAMPAIGN
+                               * rows only, at most 999); 0 its own */
     unsigned short hp_pct;    /* its HP at this percent of the encounter's (100..400, higher only); 0 its own */
-    unsigned short pow_pct;   /* its Power at this percent of its own (100..300, higher only); 0 its own */
+    unsigned short pow_pct;   /* its Power at this percent of its own (100..450, higher only); 0 its own */
+    unsigned short spi_pct;   /* its Spirit at this percent of its own (100..300, higher only); 0 its own */
     DefPersonaPhase phase[2]; /* A, B */
 } DefPersona;
 
@@ -87,12 +89,18 @@ enum { DEF_GUARD_NONE, DEF_GUARD_ORANGE, DEF_GUARD_RED };
 #define SPEED_X(n) .speed_x = (n)
 /* Its Defense at n% (the molds that are fought hard, Brutamontes going physical and Relampago
  * hit in one go, take a lower Defense instead of the guide's lower HP, which a row cannot set). */
+/* On a CAMPAIGN row it may also raise it (up to 1000%, the Defense capped at 999): Vemmon, the red guard's gatekeeper,
+ * a wall to the party that has only ever played physical. The INFO trait (a cracked block) shows only a lowered one. */
 #define DEF_PCT(n) .def_pct = (n)
 /* Its HP and Power raised to n% (Vemmon, the first red guard, the weakest Digimon of its levels,
  * brought up to the bosses around it as a gatekeeper). HP is set as the battle starts (def_persona_enemies_scale),
  * so it is meant for CAMPAIGN rows: a SPECIES row would raise every encounter of the species. */
 #define HP_PCT(n) .hp_pct = (n)
 #define POW_PCT(n) .pow_pct = (n)
+/* Its Spirit raised to n%: in the definitive rules the enemy's Spirit is its defence against magic (def_magic_defense),
+ * so this is what makes a boss with weaknesses stand up to the party's elemental magic. Its own magic rises with it.
+ * CAMPAIGN rows only, like HP_PCT / POW_PCT. */
+#define SPI_PCT(n) .spi_pct = (n)
 
 extern const DefPersona def_personas[];
 extern const int def_persona_count;
@@ -113,6 +121,7 @@ const DefPersona *def_persona_species(int species);  /* a common species' row, N
 int def_persona_def(const DefPersona *p, int defense); /* its Defense after DEF_PCT (at least 1) */
 int def_persona_hp(const DefPersona *p, int hp);       /* its HP after HP_PCT (at most 9999) */
 int def_persona_pow(const DefPersona *p, int power);   /* its Power after POW_PCT (at most 999) */
+int def_persona_spi(const DefPersona *p, int spirit);  /* its Spirit after SPI_PCT (at most 999) */
 int def_persona_weak(const DefPersona *p, int phase); /* the phase's weak families */
 int def_persona_guard(const DefPersona *p, int phase); /* the phase's DEF_GUARD_* */
 int def_persona_shifts_map(const DefPersona *p); /* 1: phase B has a map of its own (SHIFT changes the weaknesses) */

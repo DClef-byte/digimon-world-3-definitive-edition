@@ -66,7 +66,16 @@ lends a basic attack, never staggers.
   so the opening is never a free double. Its lead is instead a draw for an extra action each time a command is spent,
   (√(party / enemy) − 1) / 2, at most 25%: 300 Speed against 197 is 12%, against 240 6% (`def_turn_speeds`,
   `def_party_turn_delay`, `DEF_SPEED_EXTRA_MAX_PM`; owner, 2026-11-30). The party's sure extra actions are One
-  More's and Baton Pass's; Speed is already accuracy.
+  More's and Baton Pass's.
+- **Your blows almost never miss.** A party attack or technique misses only 5% of the time at Speed 1, falling in a
+  line to 1% at 999 (400 Speed: ~3.4%), whatever the enemy's Speed, evasion or level, bosses included
+  (`def_party_hit`, `def_party_miss_calc`, `DEF_PARTY_MISS_MAX_Q`/`_MIN_Q`; owner, 2026-12-02: the game is balanced
+  around taking two blows, so a slow build is not also punished with misses). The enemy's hit roll and every status
+  roll (poison, paralysis, sleep...) keep their rules.
+- **A multi-hit's extra strikes miss more.** Each strike after the first adds a step to the miss, up to the 4th; the
+  5th strike on misses as the 4th. The step shrinks with Speed: 12% at Speed 1, 6% at 999, so the 4th strike misses
+  41% at Speed 1, ~32% at 400 and 19% at 999 (`def_party_strike`, `def_party_miss_strike_calc`, `DEF_MULTI_STEP_*`).
+  A technique with rules of its own (a 20-strike one, say) gets a row in `multi_hit_rules` (definitive.c).
 
 <p align="center"><img src="../images/definitive/stagger.svg" width="800" alt="Hit a weakness: WEAK!, the enemy staggers, ONE MORE! Then hit a weakness again, Baton Pass, or any other blow, which gets the bonus and ends the stagger."></p>
 
@@ -220,13 +229,17 @@ draining MP with every blow, to teach you the rule.
   the enemy, blue disc you): two diamonds before the disc is an enemy that acts twice (the old "Enemy x2" label). The values of a phase not learnt yet stay `???`.
 - **Where the red guard is**: against a party that plays only physical, which no guard ever stops for long, and kept
   rare, since magic finds it easy. The first is its gatekeeper, the Vemmon of the Admin Center's story fight (Lv28):
-  the weakest Digimon of its levels raised to the Lv28 bosses (HP 1584, twice its own; Power x1.8) and acting twice per
+  the weakest Digimon of its levels raised to the Game Master's leader just after it (HP 3168, four times its own;
+  Power x3, 699; Spirit x2, its defence against magic; Defense at the cap too, a wall to the party that has
+  only played physical) and acting twice per
   action of yours, each blow draining 6.25% of the target's max MP (its own technique, 431), its two weaknesses kept,
   so the fight teaches the guard. Campaign commons that always have it: Blossomon (34), Kurisarimon (40), Tuskmon (42),
   Shadramon (47), Machinedramon (51), Apokarimon (56); Creepymon (55) has the orange guard in one phase and the red one
   in the other. The story's BK WarGreymon (Lv53) is weak to Dark alone, resists every other family and has the red
   guard, its HP untouched.
-- **Libra** reveals all of an enemy's elements at once.
+- **Libra** reveals all of an enemy's elements at once. It costs **1000 MP** (`DEF_LIBRA_MP`; owner, 2026-12-02): it
+  is the strongest technique of the game, so it is a call to make once in a fight, not a habit. Its description says
+  the cost is high in every language.
 - The **Bestiary** (field menu) keeps what you learnt of every species, saved with your game, and lists its Hunt
   Materials: the common one with how many you hold, and its rare items as a collection (see [The hunt](hunt-and-economy.md#the-hunt)).
 - Every list of a Digimon's techniques shows each technique's element picture after its name: the battle's technique menu, the battle's Tag and digivolve status pages, the field status screen's digivolve page and the Digi-Lab's three technique screens (`def_tech_icon`). A technique with no element (a physical blow, a support) shows none. It and the status screens keep the seven element pictures.

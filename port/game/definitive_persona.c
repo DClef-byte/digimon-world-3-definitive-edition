@@ -91,6 +91,9 @@ int def_persona_def(const DefPersona *p, int defense) {
         return defense;
     }
     defense = defense * p->def_pct / 100;
+    if (defense > 999) {
+        defense = 999;
+    }
     return defense < 1 ? 1 : defense; /* the damage formulas divide by it */
 }
 
@@ -108,6 +111,14 @@ int def_persona_pow(const DefPersona *p, int power) {
     }
     power = power * p->pow_pct / 100;
     return power > 999 ? 999 : power;
+}
+
+int def_persona_spi(const DefPersona *p, int spirit) {
+    if (p == NULL || p->spi_pct == 0) {
+        return spirit;
+    }
+    spirit = spirit * p->spi_pct / 100;
+    return spirit > 999 ? 999 : spirit;
 }
 
 int def_persona_own_map(const DefPersona *p) {
@@ -250,15 +261,16 @@ int def_persona_check_rows(const DefPersona *rows, int count, void (*report)(con
         if (p->speed_x > 5) {
             bad += report_one(report, "SPEED_X past 5", i);
         }
-        if (p->def_pct > 100) {
-            bad += report_one(report, "DEF_PCT past 100 (it only lowers)", i);
+        if (p->def_pct > 1000 || (p->def_pct > 100 && p->kind != DEF_PERSONA_CAMPAIGN)) {
+            bad += report_one(report, "DEF_PCT past 100 (it only lowers), or past 1000 on a CAMPAIGN row", i);
         }
         if ((p->hp_pct != 0 && (p->hp_pct < 100 || p->hp_pct > 400)) ||
-            (p->pow_pct != 0 && (p->pow_pct < 100 || p->pow_pct > 300))) {
-            bad += report_one(report, "HP_PCT 100..400, POW_PCT 100..300 (they only raise)", i);
+            (p->pow_pct != 0 && (p->pow_pct < 100 || p->pow_pct > 450)) ||
+            (p->spi_pct != 0 && (p->spi_pct < 100 || p->spi_pct > 300))) {
+            bad += report_one(report, "HP_PCT 100..400, POW_PCT 100..450, SPI_PCT 100..300 (they only raise)", i);
         }
-        if ((p->hp_pct != 0 || p->pow_pct != 0) && p->kind != DEF_PERSONA_CAMPAIGN) {
-            bad += report_one(report, "HP_PCT / POW_PCT on a CAMPAIGN row only (one fight, not a species)", i);
+        if ((p->hp_pct != 0 || p->pow_pct != 0 || p->spi_pct != 0) && p->kind != DEF_PERSONA_CAMPAIGN) {
+            bad += report_one(report, "HP_PCT / POW_PCT / SPI_PCT on a CAMPAIGN row only (one fight, not a species)", i);
         }
         if (p->kind == DEF_PERSONA_SUPER) { /* no two Super Rares the same puzzle */
             for (j = 0; j < i; j++) {
