@@ -51,6 +51,9 @@
                                   * player damage already doubles it, and HP has a cap) */
 #define DEF_PARTY_MISS_MAX_Q 205  /* out of 4096 (5%): a party blow's miss chance at Speed 1 (def_party_miss_calc) */
 #define DEF_PARTY_MISS_MIN_Q 41   /* out of 4096 (1%): ... at Speed 999; linear between, whatever the enemy's Speed */
+#define DEF_MULTI_STEP_MAX_Q 492  /* out of 4096 (12%): each extra strike of a multi-hit adds this to the miss at Speed 1 */
+#define DEF_MULTI_STEP_MIN_Q 246  /* out of 4096 (6%): ... at Speed 999; the 4th strike misses 41% at Speed 1, 19% at 999 */
+#define DEF_MULTI_STEP_CAP 3      /* extra strikes that add a step: the 5th strike on misses as the 4th */
 #define DEF_SPEED_EXTRA_MAX_PM 250 /* per mille: most a faster party's Speed draw gives an extra action (def_party_turn_delay) */
 #define DEF_SUPER_SPEED_PCT 150   /* ... and of its Speed (may pass 999: the enemy then acts twice) */
 #define DEF_SUPER_REWARD_PCT 200  /* ... and of the Bits, XP and hunt bonuses a won battle pays */
@@ -104,6 +107,9 @@ int def_status_chance_calc(int value, int atk_prec, int tgt_prec, int resist_sum
 int def_poison_dot_calc(int base_power, int wind_affinity, int precision, int spirit);
 /* A party blow's miss chance out of 4096 by its own Speed: DEF_PARTY_MISS_MAX_Q at 1 down to DEF_PARTY_MISS_MIN_Q at 999. */
 int def_party_miss_calc(int speed);
+/* The same for strike `strike` of a multi-hit (0 the first): def_party_miss_calc plus one step per extra strike, up to
+ * `cap` steps; a step is step_max at Speed 1 down to step_min at 999. Never above 4095 (a strike can always land). */
+int def_party_miss_strike_calc(int speed, int strike, int step_max, int step_min, int cap);
 int def_poison_cap(int amount, int max_hp);
 int def_revive_tier(int item, int *chance, int *hp_pct, int *rated);
 int def_revive_chance(int chance, int rated, int max_hp);

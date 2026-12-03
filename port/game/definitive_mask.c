@@ -178,6 +178,14 @@ int def_party_miss_calc(int speed) {
     return DEF_PARTY_MISS_MAX_Q - (DEF_PARTY_MISS_MAX_Q - DEF_PARTY_MISS_MIN_Q) * (speed - 1) / 998;
 }
 
+int def_party_miss_strike_calc(int speed, int strike, int step_max, int step_min, int cap) {
+    int miss = def_party_miss_calc(speed), steps = strike < 0 ? 0 : strike > cap ? cap : strike;
+
+    speed = speed < 1 ? 1 : speed > 999 ? 999 : speed;
+    miss += steps * (step_max - (step_max - step_min) * (speed - 1) / 998);
+    return miss < 0 ? 0 : miss > 4095 ? 4095 : miss;
+}
+
 int def_poison_dot_calc(int base_power, int wind_affinity, int precision, int spirit) {
     int dot = base_power / 2 + wind_affinity / DEF_POISON_WIND_DIV + precision / DEF_POISON_PREC_DIV +
               spirit / DEF_POISON_SPIRIT_DIV;

@@ -2753,16 +2753,45 @@ int def_status_chance(int k, int value, const FightstgStats *atk, const Fightstg
                                   def_target_staggered());
 }
 
+/* The strike of a multi-hit being rolled (0 the first, or any single blow): set by fightstg_action_hit_again and
+ * fightstg_action_double_strike around their extra rolls and back to 0 after them, all within one frame (not saved). */
+static int party_strike;
+
+void def_party_strike(int strike) {
+    party_strike = strike;
+}
+
+/* Multi-hit techniques that do not follow the default steps (DEF_MULTI_STEP_*): their own step at Speed 1 and 999 and
+ * how many extra strikes add one. Empty for now; a 20-strike technique, say, would get its row here. Ends at tech 0. */
+static const struct {
+    short tech, step_max_q, step_min_q, cap;
+} multi_hit_rules[] = {
+    { 0, 0, 0, 0 },
+};
+
 /* The party's hit roll (roll_hit and roll_special_hit, side 0), or -1 for the disc's: a blow of the party misses only
  * def_party_miss_calc of 4096 by its own Speed, the enemy's Speed, evasion and level aside, boss included (owner,
- * 2026-12-02: the game is balanced around taking two blows, so Speed no longer buys the party's accuracy). One draw,
- * as the disc's roll; the table is a permutation of 0..4095, so the 4096-cycle gives the chance exactly. Expects
- * fightstg_rules.stats[0] read for the acting member. The enemy's hit and every status roll keep their rules. */
-int def_party_hit(void) {
+ * 2026-12-02: the game is balanced around taking two blows, so Speed no longer buys the party's accuracy). A
+ * multi-hit's extra strikes miss a step more each, up to the 4th, the step shrinking with Speed (12% at 1, 6% at
+ * 999: the 4th strike misses 41% to 19%; multi_hit_rules for a technique of its own). One draw, as the disc's roll;
+ * the table is a permutation of 0..4095, so the 4096-cycle gives the chance exactly. Expects fightstg_rules.stats[0]
+ * read for the acting member. The enemy's hit and every status roll keep their rules. */
+int def_party_hit(s32 id) {
+    int i, step_max = DEF_MULTI_STEP_MAX_Q, step_min = DEF_MULTI_STEP_MIN_Q, cap = DEF_MULTI_STEP_CAP;
+
     if (!def_on()) {
         return -1;
     }
-    return (pad_random.next() & 0xFFF) >= def_party_miss_calc(fightstg_rules.stats[0].stats[4]);
+    for (i = 0; multi_hit_rules[i].tech != 0; i++) {
+        if (multi_hit_rules[i].tech == id) {
+            step_max = multi_hit_rules[i].step_max_q;
+            step_min = multi_hit_rules[i].step_min_q;
+            cap = multi_hit_rules[i].cap;
+            break;
+        }
+    }
+    return (pad_random.next() & 0xFFF) >=
+           def_party_miss_strike_calc(fightstg_rules.stats[0].stats[4], party_strike, step_max, step_min, cap);
 }
 
 int def_poison_dot(const FightstgStats *atk, int base_power) {

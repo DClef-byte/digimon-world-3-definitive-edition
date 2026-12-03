@@ -72,6 +72,10 @@ lends a basic attack, never staggers.
   (`def_party_hit`, `def_party_miss_calc`, `DEF_PARTY_MISS_MAX_Q`/`_MIN_Q`; owner, 2026-12-02: the game is balanced
   around taking two blows, so a slow build is not also punished with misses). The enemy's hit roll and every status
   roll (poison, paralysis, sleep...) keep their rules.
+- **A multi-hit's extra strikes miss more.** Each strike after the first adds a step to the miss, up to the 4th; the
+  5th strike on misses as the 4th. The step shrinks with Speed: 12% at Speed 1, 6% at 999, so the 4th strike misses
+  41% at Speed 1, ~32% at 400 and 19% at 999 (`def_party_strike`, `def_party_miss_strike_calc`, `DEF_MULTI_STEP_*`).
+  A technique with rules of its own (a 20-strike one, say) gets a row in `multi_hit_rules` (definitive.c).
 
 <p align="center"><img src="../images/definitive/stagger.svg" width="800" alt="Hit a weakness: WEAK!, the enemy staggers, ONE MORE! Then hit a weakness again, Baton Pass, or any other blow, which gets the bonus and ends the stagger."></p>
 

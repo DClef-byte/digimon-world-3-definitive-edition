@@ -172,6 +172,21 @@ static void status_cases(void) {
               def_party_miss_calc(0) == DEF_PARTY_MISS_MAX_Q && def_party_miss_calc(5000) == DEF_PARTY_MISS_MIN_Q);
     check("party hit: more Speed never misses more", def_party_miss_calc(400) <= def_party_miss_calc(200) &&
                                                          def_party_miss_calc(400) > DEF_PARTY_MISS_MIN_Q);
+    check("multi-hit: the first strike is a single blow's", def_party_miss_strike_calc(400, 0, DEF_MULTI_STEP_MAX_Q,
+                                                                    DEF_MULTI_STEP_MIN_Q, DEF_MULTI_STEP_CAP) ==
+                                                         def_party_miss_calc(400));
+    check("multi-hit: the 4th strike misses 41% at Speed 1, 19% at 999",
+          def_party_miss_strike_calc(1, 3, DEF_MULTI_STEP_MAX_Q, DEF_MULTI_STEP_MIN_Q, DEF_MULTI_STEP_CAP) ==
+                  DEF_PARTY_MISS_MAX_Q + 3 * DEF_MULTI_STEP_MAX_Q &&
+              def_party_miss_strike_calc(999, 3, DEF_MULTI_STEP_MAX_Q, DEF_MULTI_STEP_MIN_Q, DEF_MULTI_STEP_CAP) ==
+                  DEF_PARTY_MISS_MIN_Q + 3 * DEF_MULTI_STEP_MIN_Q);
+    check("multi-hit: past the cap a strike misses as the 4th",
+          def_party_miss_strike_calc(400, 19, DEF_MULTI_STEP_MAX_Q, DEF_MULTI_STEP_MIN_Q, DEF_MULTI_STEP_CAP) ==
+              def_party_miss_strike_calc(400, 3, DEF_MULTI_STEP_MAX_Q, DEF_MULTI_STEP_MIN_Q, DEF_MULTI_STEP_CAP));
+    check("multi-hit: each strike misses more, more Speed less",
+          def_party_miss_strike_calc(400, 2, 492, 246, 3) > def_party_miss_strike_calc(400, 1, 492, 246, 3) &&
+              def_party_miss_strike_calc(800, 2, 492, 246, 3) < def_party_miss_strike_calc(400, 2, 492, 246, 3));
+    check("multi-hit: never sure to miss", def_party_miss_strike_calc(1, 20, 4000, 4000, 20) == 4095);
     check("poison: wind, precision and spirit each add damage",
           def_poison_dot_calc(10, 300, 0, 0) > def_poison_dot_calc(10, 0, 0, 0) &&
               def_poison_dot_calc(10, 0, 200, 0) > def_poison_dot_calc(10, 0, 0, 0) &&
