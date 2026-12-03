@@ -41,6 +41,9 @@
     ]
   },
   "saves": [
+    "{data}/recomp",
+    "{data}/recomp",
+    "{data}/recomp",
     "{data}/recomp"
   ],
   "exit_codes": {

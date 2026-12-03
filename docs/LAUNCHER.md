@@ -13,7 +13,10 @@ one launcher, the C99 `launcher/`, with the same screens and options everywhere;
   (`~/.local/share/dw2003/`, `%APPDATA%\dw2003\`). On Linux and Windows, `RECOMPLAUNCHER_DATA` (RecompLauncher's
   `{data}`, the only place `recomplauncher.json` names) wins over both, since RecompLauncher's backups, cloud saves and
   Uninstall follow only the folders its manifest names; the game's crash reports and data mods go there too
-  (`crashes/`, `mods/`). The disc check's stamps, only a speed-up, stay in the per-user cache. Nothing is copied from the old folder: its files stay where they were. In it: `tui.state` (the launcher's settings), `pad.map` (its
+  (`crashes/`, `mods/`). The disc check's stamps, only a speed-up, stay in the per-user cache. Nothing is copied from the old folder: its files stay where they were. `recomplauncher.json`'s `saves` lists `{data}/recomp` four times on purpose: RecompLauncher puts a
+  backup back by position, and the four stand for the four places it had before (`{install}/recomp`,
+  `{install}/usr/bin/recomp`, `{local}/dw2003/recomp`, `{config}/dw2003/recomp`), so a backup or cloud save made before
+  lands in `{data}/recomp`; the launcher then offers it at PLAY (USE RECOMPLAUNCHER SAVE). In it: `tui.state` (the launcher's settings), `pad.map` (its
   controls), `keys.map` (its keyboard, "Keyboard" below), `settings.json` (the game's, written by the launcher; its VIDEO, GAME and DEBUG LOGS values are read
   back, so what RecompLauncher changed shows in the launcher), the memory cards, `logs/`. `--self-test DIR` checks the
   rule, the files' round trip, settings.json's read-back and every screen, headless; with `DW3_SELFTEST_GAME=beside`
