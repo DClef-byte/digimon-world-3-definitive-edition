@@ -1173,3 +1173,6 @@ $GymT6P0: In INFO, a ! before the name says<1>the enemy has a rule of its own,<1
 $GymT6P1: - SHIFT!: its weakness changes.<1>  Look at INFO again.<1>In INFO, a queue shows who acts:<1>the red diamond is the enemy, the<1>blue disc is you. Two diamonds<1>before the disc: it acts twice.<1>Tip: heal or defend first.
 $GymT7: Buffs and debuffs
 $GymT7P0: A BUFF raises a stat (attack,<1>defense, speed); a DEBUFF lowers it.<1>An arrow up or down beside the<1>Digimon shows each one.<1>The same kind does not stack: the<1>strongest wins. Resist Down (a<1>technique) opens a new weakness.<1>Tip: bosses take debuffs in full.
+$GymT8: Tempered by fire
+$GymT8P0: Against stronger foes, their<1>elemental hits (☆ ★ ● ◆ ■ ▲ ▼)<1>strike much harder when your main<1>stats are still low for that area.
+$GymT8P1: Your ☆ Fire affinity tempers that<1>blow: the more ☆ Fire you train,<1>the less extra damage ANY enemy<1>element deals, down to none at all.<1>Tip: train ☆ Fire when enemy magic<1>starts hitting too hard.

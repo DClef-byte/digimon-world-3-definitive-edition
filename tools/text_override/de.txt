@@ -1026,3 +1026,6 @@ $GymT6P0: In INFO heißt ein ! vor dem Namen:<1>der Gegner hat eine eigene Regel
 $GymT6P1: - SHIFT!: seine Schwäche wechselt.<1>  Schau wieder in INFO.<1>In INFO zeigt eine Reihe, wer dran<1>ist: die rote Raute ist der Gegner,<1>die blaue Scheibe bist du. Zwei<1>Rauten vor der Scheibe: er handelt<1>zweimal. Tipp: erst heilen.
 $GymT7: Buffs und Debuffs
 $GymT7P0: Ein BUFF hebt einen Wert (Angriff,<1>Verteidigung, Tempo); ein DEBUFF<1>senkt ihn. Ein Pfeil nach oben oder<1>unten am Digimon zeigt jeden an.<1>Gleiche addieren sich nicht: der<1>stärkste zählt. Resist Down (eine<1>Technik) öffnet eine neue Schwäche.<1>Tipp: Bosse nehmen Debuffs voll.
+$GymT8: Im Feuer geschmiedet
+$GymT8P0: Bei stärkeren Gegnern treffen ihre<1>Elementarangriffe (☆ ★ ● ◆ ■ ▲ ▼)<1>viel härter, wenn deine Hauptwerte<1>für das Gebiet noch niedrig sind.
+$GymT8P1: Deine ☆ Feuer-Affinität dämpft das:<1>Je mehr ☆ Feuer du trainierst,<1>desto weniger Extraschaden macht<1>JEDES Gegnerelement, bis gar nichts.<1>Tipp: Trainiere ☆ Feuer, wenn<1>Gegnermagie zu hart trifft.

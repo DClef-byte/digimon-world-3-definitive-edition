@@ -1026,3 +1026,6 @@ $GymT6P0: Dans INFO, un ! avant le nom dit<1>que l'ennemi a sa propre règle,<1>
 $GymT6P1: - SHIFT! : sa faiblesse change.<1>  Regarde INFO à nouveau.<1>Dans INFO, une file dit qui joue :<1>le losange rouge est l'ennemi, le<1>disque bleu c'est toi. Deux losanges<1>avant le disque : il joue deux fois.<1>Astuce : soigne ou défends avant.
 $GymT7: Buffs et debuffs
 $GymT7P0: Un BUFF monte une stat (attaque,<1>défense, vitesse) ; un DEBUFF la<1>baisse. Une flèche vers le haut ou<1>le bas à côté du Digimon montre<1>chacun. Le même type ne s'ajoute<1>pas : le plus fort gagne. Resist<1>Down (une technique) ouvre une<1>nouvelle faiblesse.<1>Astuce : les boss subissent tout.
+$GymT8: Forgé par les flammes
+$GymT8P0: Face aux ennemis plus forts, leurs<1>coups élémentaires (☆ ★ ● ◆ ■ ▲ ▼)<1>frappent bien plus dur si vos stats<1>principales restent faibles là-bas.
+$GymT8P1: Votre affinité ☆ Feu tempère ce<1>coup : plus vous entraînez ☆ Feu,<1>moins TOUT élément ennemi ajoute<1>de dégâts, jusqu'à les annuler.<1>Astuce : entraînez ☆ Feu si la<1>magie ennemie frappe trop fort.

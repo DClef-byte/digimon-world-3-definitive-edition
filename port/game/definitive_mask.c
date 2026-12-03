@@ -158,6 +158,53 @@ int def_multiplier(int weak, int open, int resisted, int affinity) {
     return m;
 }
 
+int def_enemy_elem_mult(int enemy_lv, int player_stat_sum, int player_fire, int mp_cost, int power) {
+    int ramp, ramp_den, lo, hi, cap, bonus, fire_cap;
+
+    if (enemy_lv < DEF_ENEMY_ELEM_LV_START) {
+        return DEF_MULT_ONE;
+    }
+    ramp_den = DEF_ENEMY_ELEM_LV_FULL - DEF_ENEMY_ELEM_LV_START + 1;
+    ramp = enemy_lv >= DEF_ENEMY_ELEM_LV_FULL ? ramp_den : enemy_lv - DEF_ENEMY_ELEM_LV_START + 1;
+    lo = enemy_lv * DEF_ENEMY_ELEM_STAT_LO;
+    hi = enemy_lv * DEF_ENEMY_ELEM_STAT_HI;
+    if (hi > DEF_ENEMY_ELEM_STAT_CAP) {
+        hi = DEF_ENEMY_ELEM_STAT_CAP;
+    }
+    if (player_stat_sum >= hi || hi <= lo) {
+        return DEF_MULT_ONE;
+    }
+    fire_cap = enemy_lv * DEF_ENEMY_ELEM_FIRE_PER_LV;
+    if (fire_cap > DEF_ENEMY_ELEM_FIRE_CAP) {
+        fire_cap = DEF_ENEMY_ELEM_FIRE_CAP;
+    }
+    if (player_fire >= fire_cap) {
+        return DEF_MULT_ONE;
+    }
+    cap = (mp_cost >= DEF_ENEMY_ELEM_STRONG_MP || power >= DEF_ENEMY_ELEM_STRONG_POW)
+              ? DEF_ENEMY_ELEM_STRONG_MAX
+              : DEF_ENEMY_ELEM_MAX;
+    bonus = cap - DEF_MULT_ONE;
+    if (player_stat_sum > lo) {
+        bonus = (int)((long long)bonus * (hi - player_stat_sum) / (hi - lo));
+    }
+    bonus = bonus * ramp / ramp_den;
+    if (player_fire > 0 && fire_cap > 0) {
+        bonus = (int)((long long)bonus * (fire_cap - player_fire) / fire_cap);
+    }
+    return DEF_MULT_ONE + bonus;
+}
+
+int def_enemy_elem_resist(int mult) {
+    int r;
+
+    if (mult <= DEF_MULT_ONE) {
+        return DEF_PLAYER_REF_RESIST;
+    }
+    r = (4000 - mult) / 30;
+    return r < 30 ? 30 : r > DEF_PLAYER_REF_RESIST ? DEF_PLAYER_REF_RESIST : r;
+}
+
 int def_status_chance_calc(int value, int atk_prec, int tgt_prec, int resist_sum, int boss, int staggered) {
     int chance = value + (atk_prec - tgt_prec) / 8 - resist_sum / 8;
 

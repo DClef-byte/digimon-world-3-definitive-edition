@@ -378,8 +378,8 @@ const unsigned char *def_baton_label(void);
 /* The damage multiplier (definitive.c), called by the rules when def_on: the damage of an elemental technique
  * (physical: with the old formula's own power term against the player; magic), and the open-target bonus of a blow
  * with no element. */
-int def_scale_physical(u8 side, int element, int value, int power);
-int def_scale_magic(u8 side, int element, int value);
+int def_scale_physical(u8 side, int id, int element, int value, int power);
+int def_scale_magic(u8 side, int id, int element, int value);
 int def_open_bonus(u8 side, int defense_stat, int value);
 struct PortState;
 /* Bestiary (definitive_bestiary.c): what the player has learnt of each enemy species, a byte each (bit = element index,

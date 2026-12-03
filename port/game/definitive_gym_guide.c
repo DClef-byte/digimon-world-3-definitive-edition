@@ -45,6 +45,7 @@ extern const unsigned char def_str_GymT4[], def_str_GymT4P0[], def_str_GymT4P1[]
 extern const unsigned char def_str_GymT5[], def_str_GymT5P0[], def_str_GymT5P1[], def_str_GymT5P2[], def_str_GymT5P3[];
 extern const unsigned char def_str_GymT6[], def_str_GymT6P0[], def_str_GymT6P1[];
 extern const unsigned char def_str_GymT7[], def_str_GymT7P0[];
+extern const unsigned char def_str_GymT8[], def_str_GymT8P0[], def_str_GymT8P1[];
 
 #define GG_PAGES 4
 typedef struct GymTopic {
@@ -64,6 +65,7 @@ static const GymTopic gg_topics[] = {
     { def_str_GymT5, { def_str_GymT5P0, def_str_GymT5P1, def_str_GymT5P2, def_str_GymT5P3 } }, /* Wisdom, status */
     { def_str_GymT6, { def_str_GymT6P0, def_str_GymT6P1, NULL, NULL } },                         /* special enemies */
     { def_str_GymT7, { def_str_GymT7P0, NULL, NULL, NULL } },                                    /* buffs, debuffs */
+    { def_str_GymT8, { def_str_GymT8P0, def_str_GymT8P1, NULL, NULL } },                         /* tempered by fire */
 };
 #define GG_TOPICS ((s32)(sizeof(gg_topics) / sizeof(gg_topics[0])))
 
@@ -77,9 +79,9 @@ static const GymTopic gg_topics[] = {
 #define GG_W 316        /* the panels' width, at x 2 */
 #define GG_RIGHT_X 306  /* a right-aligned text's right end */
 #define GG_LIST_Y 25
-#define GG_LIST_H 122
-#define GG_INFO_Y 149
-#define GG_INFO_H 57
+#define GG_LIST_H 136
+#define GG_INFO_Y 163
+#define GG_INFO_H 43
 #define GG_TOPIC_Y 25
 #define GG_TOPIC_H 22
 #define GG_PAGE_Y 49

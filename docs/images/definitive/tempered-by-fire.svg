@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460" role="img" aria-labelledby="title desc">
+<title id="title">Tempered by Fire — Moldado pelas Chamas</title>
+<desc id="desc">A figure wrapped in rising flames holding a forged shield deflects incoming elemental strikes. From enemy level 28 to 34, enemy elemental attacks scale up to 2.5x (standard) or 3.1x (strong) against low-stat parties; training Fire tempers the bonus linearly down to 1.0x at enemy level times 16 (544 at Lv34, 608 at Lv38, 720 at Lv45, 999 at Lv63+).</desc>
+<defs>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans","Liberation Sans",sans-serif}</style>
+<radialGradient id="fire-glow" cx="50%" cy="55%" r="52%">
+  <stop offset="0%" stop-color="#ff9233" stop-opacity="0.45"/>
+  <stop offset="55%" stop-color="#e0521f" stop-opacity="0.22"/>
+  <stop offset="100%" stop-color="#171a21" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="flame-outer" x1="0" y1="1" x2="0" y2="0">
+  <stop offset="0%" stop-color="#c93514"/>
+  <stop offset="55%" stop-color="#eb6a24"/>
+  <stop offset="100%" stop-color="#ffbd4a"/>
+</linearGradient>
+<linearGradient id="flame-inner" x1="0" y1="1" x2="0" y2="0">
+  <stop offset="0%" stop-color="#f28529"/>
+  <stop offset="60%" stop-color="#ffcf5c"/>
+  <stop offset="100%" stop-color="#fff3c4"/>
+</linearGradient>
+<linearGradient id="shield-body" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0%" stop-color="#3c4659"/>
+  <stop offset="50%" stop-color="#252c3a"/>
+  <stop offset="100%" stop-color="#181d27"/>
+</linearGradient>
+<linearGradient id="shield-rim" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#ffcb66"/>
+  <stop offset="50%" stop-color="#e0662f"/>
+  <stop offset="100%" stop-color="#8c2d12"/>
+</linearGradient>
+<linearGradient id="bar-strong" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0%" stop-color="#e0462f"/>
+  <stop offset="55%" stop-color="#e0862f"/>
+  <stop offset="100%" stop-color="#199e70"/>
+</linearGradient>
+<linearGradient id="bar-norm" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0%" stop-color="#e07a2f"/>
+  <stop offset="60%" stop-color="#c9a538"/>
+  <stop offset="100%" stop-color="#199e70"/>
+</linearGradient>
+<symbol id="i-fire" viewBox="-16 -16 32 32"><path fill="currentColor" d="M0,-15 C5,-8 11,-3 10,5 C9.5,11 5,15 0,15 C-5,15 -10,11 -10,5 C-10,-1 -6,-4 -4,-9 C-2,-4 0,-2 2,-1 C4,-6 3,-10 0,-15 Z"/></symbol>
+</defs>
+
+<rect width="900" height="460" rx="16" fill="#171a21"/>
+
+<!-- Header -->
+<text x="30" y="44" font-size="25" fill="#f0efec" font-weight="800">Moldado pelas Chamas · Tempered by Fire</text>
+<text x="30" y="70" font-size="14.5" fill="#c3c2b7">From Lv28→34, enemy elemental hits scale up to 2.5× (standard) or 3.1× (strong). Training Fire tempers all enemy elements back to 1.0×.</text>
+
+<!-- Left panel: Flame-wrapped figure + forged shield -->
+<rect x="28" y="92" width="330" height="340" rx="14" fill="#1d222d" stroke="#2d3446" stroke-width="1.5"/>
+<circle cx="193" cy="264" r="145" fill="url(#fire-glow)"/>
+
+<!-- Outer flame aura around figure & shield -->
+<path d="M193,118 C222,152 272,188 274,248 C276,306 242,356 193,366 C144,356 110,306 112,248 C114,196 144,166 158,136 C168,162 178,176 188,180 C200,158 202,138 193,118 Z" fill="url(#flame-outer)" opacity="0.88"/>
+<path d="M193,148 C214,176 250,206 252,252 C253,298 228,338 193,348 C158,338 133,298 134,252 C136,214 156,192 168,168 C176,188 184,198 190,202 C198,184 200,166 193,148 Z" fill="url(#flame-inner)" opacity="0.72"/>
+
+<!-- Stylized figure silhouette behind the shield -->
+<circle cx="193" cy="186" r="22" fill="#171a21" stroke="#ffbd4a" stroke-width="2"/>
+<path d="M150,256 C152,224 168,212 193,212 C218,212 234,224 236,256 L240,336 L146,336 Z" fill="#171a21" stroke="#e0662f" stroke-width="1.8"/>
+
+<!-- Forged Shield in front -->
+<path d="M193,210 L248,228 L244,284 C241,316 218,340 193,354 C168,340 145,316 142,284 L138,228 Z" fill="url(#shield-body)" stroke="url(#shield-rim)" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M193,221 L237,236 L234,282 C231,308 213,328 193,340 C173,328 155,308 152,282 L149,236 Z" fill="none" stroke="#ffbd4a" stroke-opacity="0.35" stroke-width="1.5"/>
+
+<!-- Fire crest inside shield -->
+<use href="#i-fire" x="169" y="250" width="48" height="48" color="#ff9233"/>
+<use href="#i-fire" x="177" y="262" width="32" height="32" color="#fff0b3"/>
+
+<!-- Incoming enemy elemental streaks deflected off shield -->
+<g stroke-linecap="round" fill="none">
+  <path d="M52,188 L128,236" stroke="#3987e5" stroke-width="3" stroke-dasharray="6 4"/>
+  <path d="M128,236 L108,216 M128,236 L104,244" stroke="#6db3ff" stroke-width="2"/>
+  <path d="M56,288 L130,276" stroke="#9085e9" stroke-width="3" stroke-dasharray="6 4"/>
+  <path d="M130,276 L110,264 M130,276 L112,292" stroke="#bcb4ff" stroke-width="2"/>
+  <path d="M334,202 L258,242" stroke="#e5c639" stroke-width="3" stroke-dasharray="6 4"/>
+  <path d="M258,242 L278,224 M258,242 L282,250" stroke="#ffe57f" stroke-width="2"/>
+</g>
+
+<!-- Floating embers -->
+<g fill="#ffd166">
+  <circle cx="118" cy="166" r="3" opacity="0.85"/>
+  <circle cx="268" cy="160" r="2.6" opacity="0.8"/>
+  <circle cx="96" cy="236" r="2.2" opacity="0.7"/>
+  <circle cx="290" cy="286" r="2.8" opacity="0.75"/>
+  <circle cx="144" cy="126" r="2" opacity="0.65"/>
+  <circle cx="238" cy="132" r="2.4" opacity="0.75"/>
+  <circle cx="262" cy="340" r="2.2" opacity="0.6"/>
+  <circle cx="122" cy="344" r="2.2" opacity="0.6"/>
+</g>
+
+<text x="193" y="408" font-size="13.5" fill="#ffbd4a" font-weight="700" text-anchor="middle">FIRE TEMPERS ALL ENEMY ELEMENTS</text>
+
+<!-- Right panel: Curve & Level Thresholds -->
+<rect x="376" y="92" width="496" height="340" rx="14" fill="#1d222d" stroke="#2d3446" stroke-width="1.5"/>
+
+<text x="398" y="124" font-size="16" fill="#f0efec" font-weight="700">How Fire reduces the enemy elemental multiplier</text>
+<text x="398" y="146" font-size="13.5" fill="#c3c2b7">Cap scales with enemy level: fire_cap = min(enemy_lv × 16, 999)</text>
+
+<!-- Visual reduction bars -->
+<text x="398" y="182" font-size="13.5" fill="#f0efec" font-weight="700">Strong elemental (MP ≥ 60 or power ≥ 350)</text>
+<rect x="398" y="192" width="450" height="22" rx="6" fill="url(#bar-strong)"/>
+<text x="406" y="208" font-size="12.5" fill="#171a21" font-weight="800">3.1× (0 Fire)</text>
+<text x="623" y="208" font-size="12.5" fill="#171a21" font-weight="800" text-anchor="middle">2.05× (50% cap)</text>
+<text x="840" y="208" font-size="12.5" fill="#171a21" font-weight="800" text-anchor="end">1.0× (cap)</text>
+
+<text x="398" y="242" font-size="13.5" fill="#f0efec" font-weight="700">Standard elemental</text>
+<rect x="398" y="252" width="450" height="22" rx="6" fill="url(#bar-norm)"/>
+<text x="406" y="268" font-size="12.5" fill="#171a21" font-weight="800">2.5× (0 Fire)</text>
+<text x="623" y="268" font-size="12.5" fill="#171a21" font-weight="800" text-anchor="middle">1.75× (50% cap)</text>
+<text x="840" y="268" font-size="12.5" fill="#171a21" font-weight="800" text-anchor="end">1.0× (cap)</text>
+
+<!-- Level table -->
+<line x1="398" y1="296" x2="848" y2="296" stroke="#2d3446" stroke-width="1"/>
+<text x="398" y="318" font-size="13" fill="#9a9a94" font-weight="700">ENEMY LEVEL</text>
+<text x="598" y="318" font-size="13" fill="#9a9a94" font-weight="700">RAMP</text>
+<text x="848" y="318" font-size="13" fill="#9a9a94" font-weight="700" text-anchor="end">FIRE FOR 1.0×</text>
+
+<text x="398" y="344" font-size="13.5" fill="#c3c2b7">Lv28 (Asuka invasion starts)</text>
+<text x="598" y="344" font-size="13.5" fill="#c3c2b7">14% (1/7)</text>
+<text x="848" y="344" font-size="13.5" fill="#ffbd4a" font-weight="700" text-anchor="end">448 Fire</text>
+
+<text x="398" y="368" font-size="13.5" fill="#c3c2b7">Lv34–38 (Amaterasu arrival)</text>
+<text x="598" y="368" font-size="13.5" fill="#199e70" font-weight="700">100%</text>
+<text x="848" y="368" font-size="13.5" fill="#ffbd4a" font-weight="700" text-anchor="end">544 – 608 Fire</text>
+
+<text x="398" y="392" font-size="13.5" fill="#c3c2b7">Lv45 (Amaterasu chiefs)</text>
+<text x="598" y="392" font-size="13.5" fill="#199e70" font-weight="700">100%</text>
+<text x="848" y="392" font-size="13.5" fill="#ffbd4a" font-weight="700" text-anchor="end">720 Fire</text>
+
+<text x="398" y="416" font-size="13.5" fill="#c3c2b7">Lv63+ (Endgame / Super bosses)</text>
+<text x="598" y="416" font-size="13.5" fill="#199e70" font-weight="700">100%</text>
+<text x="848" y="416" font-size="13.5" fill="#ffbd4a" font-weight="700" text-anchor="end">999 Fire</text>
+</svg>

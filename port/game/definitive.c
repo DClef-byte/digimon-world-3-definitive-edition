@@ -2216,21 +2216,31 @@ void def_mp_hook(void) {
 /* The player's element on an enemy: the multiplier. An enemy's element on the player: the player counts as
  * DEF_PLAYER_REF_RESIST, the scale the old formulas had. Returns the damage for the physical formula's step; `power` is
  * the technique's element_power (the old formula's own term, still used against the player). */
-int def_scale_physical(u8 side, int element, int value, int power) {
-    if (side != 0) {
-        return value + value * power * 2 / DEF_PLAYER_REF_RESIST;
-    }
-    return def_scale_magic(side, element, value);
+static int enemy_elem_mult(int tech_id) {
+    const FightstgStats *atk = &fightstg_rules.stats[0];
+    const FightstgStats *tgt = &fightstg_rules.stats[1];
+    const RecordsTechnique *rec = &records_techniques[tech_id - 1];
+    int sum = tgt->stats[0] + tgt->stats[1] + tgt->stats[2] + tgt->stats[3] + tgt->stats[4];
+
+    return def_enemy_elem_mult(atk->level, sum, tgt->resists[0], rec->mp_cost, rec->power);
 }
 
-int def_scale_magic(u8 side, int element, int value) {
+int def_scale_physical(u8 side, int id, int element, int value, int power) {
+    if (side != 0) {
+        int resist = def_enemy_elem_resist(enemy_elem_mult(id));
+        return value + value * power * 2 / resist;
+    }
+    return def_scale_magic(side, id, element, value);
+}
+
+int def_scale_magic(u8 side, int id, int element, int value) {
     const short *own = fightstg_rules.stats[0].resists;
     const short *foe = fightstg_rules.stats[1].resists;
     int species = fightstg_battle.state.members[1][fightstg_battle.state.current[1]].digimon;
     int cls;
 
     if (side != 0) {
-        return value; /* the old bands at the reference resist: 125 - 100 / 4 = 100 percent */
+        return value * enemy_elem_mult(id) / DEF_MULT_ONE;
     }
     cls = target_class(element, foe, species);
     terms.weak = cls == 1;

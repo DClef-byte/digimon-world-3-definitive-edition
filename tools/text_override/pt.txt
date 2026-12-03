@@ -5085,3 +5085,6 @@ $GymT6P0: No INFO, um ! antes do nome diz<1>que o inimigo tem regra própria,<1>
 $GymT6P1: - SHIFT!: a fraqueza dele muda.<1>  Olhe o INFO de novo.<1>No INFO, a fila mostra quem age:<1>losango vermelho é o inimigo,<1>círculo azul é você. Dois losangos<1>antes do círculo: ele age 2 vezes.<1>Dica: cure ou defenda antes.
 $GymT7: Buffs e debuffs
 $GymT7P0: BUFF sobe um atributo (ataque,<1>defesa, velocidade); DEBUFF baixa.<1>Uma seta para cima ou para baixo<1>ao lado do Digimon mostra cada um.<1>Iguais não somam: vale o maior.<1>Resist Down (uma técnica) cria<1>uma fraqueza nova no inimigo.<1>Dica: chefe recebe debuff inteiro.
+$GymT8: Moldado pelas chamas
+$GymT8P0: Contra inimigos mais fortes, golpes<1>elementais deles (☆ ★ ● ◆ ■ ▲ ▼)<1>podem bater muito mais pesado se<1>os seus atributos principais ainda<1>estiverem baixos para aquela área.
+$GymT8P1: A afinidade com ☆ Fogo tempera<1>esse impacto: quanto mais ☆ Fogo<1>você treina, menor o dano extra de<1>QUALQUER elemento inimigo, até<1>sumir por completo.<1>Dica: treine ☆ Fogo se a magia<1>inimiga começar a doer demais.

@@ -1026,3 +1026,6 @@ $GymT6P0: En INFO, un ! antes del nombre<1>dice que el enemigo tiene su regla,<1
 $GymT6P1: - SHIFT!: su debilidad cambia.<1>  Mira INFO de nuevo.<1>En INFO, una fila muestra quién<1>actúa: el rombo rojo es el enemigo,<1>el disco azul eres tú. Dos rombos<1>antes del disco: actúa dos veces.<1>Consejo: cura o defiende antes.
 $GymT7: Buffs y debuffs
 $GymT7P0: Un BUFF sube un atributo (ataque,<1>defensa, velocidad); un DEBUFF lo<1>baja. Una flecha arriba o abajo<1>junto al Digimon muestra cada uno.<1>Iguales no se suman: vale el más<1>fuerte. Resist Down (una técnica)<1>abre una debilidad nueva.<1>Consejo: los jefes reciben todo.
+$GymT8: Forjado en llamas
+$GymT8P0: Ante enemigos más fuertes, sus<1>golpes elementales (☆ ★ ● ◆ ■ ▲ ▼)<1>pegan mucho más duro si tus stats<1>principales aún son bajos allí.
+$GymT8P1: Tu afinidad con ☆ Fuego templa<1>ese golpe: cuanto más ☆ Fuego<1>entrenas, menos daño extra hace<1>CUALQUIER elemento enemigo, hasta<1>anularlo por completo.<1>Consejo: entrena ☆ Fuego si la<1>magia enemiga pega demasiado.

@@ -1026,3 +1026,6 @@ $GymT6P0: In INFO, un ! prima del nome dice<1>che il nemico ha una regola sua,<1
 $GymT6P1: - SHIFT!: la sua debolezza cambia.<1>  Guarda di nuovo INFO.<1>In INFO una fila mostra chi agisce:<1>il rombo rosso è il nemico, il disco<1>blu sei tu. Due rombi prima del<1>disco: agisce due volte.<1>Consiglio: curati o difenditi prima.
 $GymT7: Buff e debuff
 $GymT7P0: Un BUFF alza una stat (attacco,<1>difesa, velocità); un DEBUFF la<1>abbassa. Una freccia su o giù<1>accanto al Digimon mostra ognuno.<1>Uguali non si sommano: vale il più<1>forte. Resist Down (una tecnica)<1>apre una nuova debolezza.<1>Consiglio: i boss subiscono tutto.
+$GymT8: Temprato dal fuoco
+$GymT8P0: Contro nemici più forti, i loro<1>colpi elementali (☆ ★ ● ◆ ■ ▲ ▼)<1>colpiscono molto più duro se le tue<1>stat principali sono ancora basse.
+$GymT8P1: L'affinità ☆ Fuoco tempra il colpo:<1>più ☆ Fuoco alleni, meno danni<1>extra infligge OGNI elemento<1>nemico, fino ad azzerarli.<1>Consiglio: allena ☆ Fuoco se la<1>magia nemica fa troppo male.

@@ -151,6 +151,24 @@ static void multiplier_cases(void) {
           def_affinity(0, (const short[7]){ 30, 0, 0, 0, 0, 0, 20 }) == 0 &&
               def_affinity_fine(0, (const short[7]){ 30, 0, 0, 0, 0, 0, 20 }) > 0 &&
               def_affinity_fine(6, (const short[7]){ 30, 0, 0, 0, 0, 0, 20 }) > 0);
+
+    mult_case("enemy elem: below Lv28 stays 1.0", def_enemy_elem_mult(27, 1000, 0, 180, 700), 1000);
+    mult_case("enemy elem: Lv28 ramps 1/7 on strong tech", def_enemy_elem_mult(28, 1000, 0, 180, 700), 1300);
+    mult_case("enemy elem: Lv34 full ceiling normal (2.5x)", def_enemy_elem_mult(34, 1500, 0, 30, 200), 2500);
+    mult_case("enemy elem: Lv34 full ceiling strong by MP (3.1x)", def_enemy_elem_mult(34, 1500, 0, 60, 200), 3100);
+    mult_case("enemy elem: Lv34 full ceiling strong by power (3.1x)", def_enemy_elem_mult(34, 1500, 0, 0, 350), 3100);
+    check("enemy elem: Lv34 rushed player (sum 2000) takes ~2.15x normal, ~2.62x strong",
+          def_enemy_elem_mult(34, 2000, 0, 30, 200) == 2154 && def_enemy_elem_mult(34, 2000, 0, 120, 600) == 2616);
+    mult_case("enemy elem: Lv34 grinded player (sum 3570+) drops to 1.0", def_enemy_elem_mult(34, 3570, 0, 180, 700), 1000);
+    mult_case("enemy elem: Lv60 maxed player (sum 4995) reaches 1.0", def_enemy_elem_mult(60, 4995, 0, 180, 700), 1000);
+    mult_case("enemy elem fire: Lv38 half cap (304 Fire) cuts strong bonus in half (2.05x)",
+              def_enemy_elem_mult(38, 1500, 304, 180, 700), 2050);
+    mult_case("enemy elem fire: Lv38 full cap (608 Fire) tempers to 1.0",
+              def_enemy_elem_mult(38, 1500, 608, 180, 700), 1000);
+    mult_case("enemy elem fire: Lv65 capped at 999 Fire tempers to 1.0",
+              def_enemy_elem_mult(65, 1500, 999, 180, 700), 1000);
+    check("enemy elem resist: 1.0->100, 2.5->50, 3.1->30",
+          def_enemy_elem_resist(1000) == 100 && def_enemy_elem_resist(2500) == 50 && def_enemy_elem_resist(3100) == 30);
 }
 
 static void status_cases(void) {

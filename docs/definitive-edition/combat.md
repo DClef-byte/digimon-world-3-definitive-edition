@@ -140,8 +140,15 @@ In the order the game runs it, all integer maths (every original step in full is
    attacker's power boost (`× power_up ÷ 64`).
 3. **Element: the Definitive step.**
    - Your elemental technique on an enemy: `× the multiplier` above.
-   - An enemy's elemental technique on you: physical `+ damage × element power × 2 ÷ 100`, magic unchanged. Both are
-     the original formulas with your resistance fixed at the neutral 100, so your elemental stats no longer count.
+   - An enemy's elemental technique on you: below enemy Lv28 it uses the neutral reference resistance 100 (physical
+     `+ damage × element power × 2 ÷ 100`, magic `× 1.0`). From enemy Lv28 to Lv34 it ramps linearly to full strength,
+     scaling against your 5-stat sum (Strength + Defense + Spirit + Wisdom + Speed) relative to the enemy's level
+     (`45 × lv` .. `min(105 × lv, 4995)`): up to **2.5×** on standard elemental attacks and **3.1×** on strong ones
+     (`MP ≥ 60` or `power ≥ 350`), falling back to `1.0×` as you out-stat the area (`def_enemy_elem_mult`; physical
+     elementals map that multiplier to the equivalent resistance `30..100` via `def_enemy_elem_resist`).
+   - **Tempered by Fire (Moldado pelas Chamas):** your **Fire** stat (`resists[0]`) tempers that bonus linearly down to
+     `1.0×` at `min(enemy_lv × 16, 999)` — e.g. `544` Fire at Lv34, `608` at Lv38, `720` at Lv45, `999` at Lv63+ —
+     reducing the extra damage of **all** enemy elements, giving Fire its own secondary role alongside Wind's poison scaling.
    - A crest's element on your basic attack keeps the original bonus, read against the enemy's resistance.
 4. **No element, staggered**: a blow with no element on a staggered enemy, `× 1.2`.
 5. **Critical and crests**: a multi-hit crest `× 0.4` (physical), a critical hit adds about 50% to 150%, a Guard crest
@@ -149,6 +156,8 @@ In the order the game runs it, all integer maths (every original step in full is
 6. **Caps**: never more than 5 × the base, never more than 9999.
 
 <p align="center"><img src="../images/definitive/damage-pipeline.svg" width="800" alt="The damage pipeline: 1 base, 2 field, type and boosts, 3 the element step (the Definitive multiplier), 4 times 1.2 for a blow with no element on a staggered enemy, 5 critical and crests, 6 caps."></p>
+
+<p align="center"><img src="../images/definitive/tempered-by-fire.svg" width="800" alt="Tempered by Fire: from Lv28 to Lv34 enemy elemental hits scale up to 2.5x or 3.1x, and Fire tempers the bonus linearly down to 1.0x at enemy level times 16 (544 at Lv34, 608 at Lv38, 720 at Lv45, 999 at Lv63+)."></p>
 
 **A worked example**, checked against the port's code. Your Digimon has Spirit 180 and a Fire stat of 333. It casts a
 Fire technique of power 100 at an enemy that fights with Spirit 120 and is weak to Fire; no field, no type match, no
@@ -288,8 +297,7 @@ is free (`DEF_BATON_PASS_MP` 0) and offered only while the enemy is staggered. *
 
 Their names: multipliers and affinities are fixed point in thousandths (`DEF_MULT_ONE` 1000): `DEF_MULT_WEAK` 500,
 `DEF_MULT_STAGGER` 200, `DEF_MULT_RESISTED` 500, `DEF_AFF_SINGLE_MAX` 400 (Fire, Wind; resist 999), `DEF_AFF_PAIR_MAX`
-800 (Water+Ice, Thunder+Machine; both 999), `DEF_AFF_DARK_MAX` 800. `DEF_PLAYER_REF_RESIST` 100 is what an
-enemy's element is measured against when it hits the player. Resist Down / Mega Break: `DEF_BREAK_SLOW_DELTA` 80,
+800 (Water+Ice, Thunder+Machine; both 999), `DEF_AFF_DARK_MAX` 800. `DEF_PLAYER_REF_RESIST` 100 is the baseline resistance when an enemy's element hits the player; from `DEF_ENEMY_ELEM_LV_START` (28) to `DEF_ENEMY_ELEM_LV_FULL` (34) enemy elemental attacks scale up to `DEF_ENEMY_ELEM_MAX` (2500, 2.5×) or `DEF_ENEMY_ELEM_STRONG_MAX` (3100, 3.1×, when `MP ≥ 60` or `power ≥ 350`) against the player's 5-stat sum (`DEF_ENEMY_ELEM_STAT_LO` 45 .. `DEF_ENEMY_ELEM_STAT_HI` 105 per enemy level, capped at `DEF_ENEMY_ELEM_STAT_CAP` 4995), tempered linearly to `1.0×` by the player's Fire stat at `min(enemy_lv × DEF_ENEMY_ELEM_FIRE_PER_LV, DEF_ENEMY_ELEM_FIRE_CAP)` (16 per level, cap 999). Resist Down / Mega Break: `DEF_BREAK_SLOW_DELTA` 80,
 `DEF_BREAK_MEGA_DELTA` 100, `DEF_BREAK_TURNS` 3; on a boss the original made immune, a stat debuff is scaled by
 `DEF_BOSS_DEBUFF_PCT` (100). `DEF_RELAY_MP` 50. TP: `DEF_TP_GAIN_LV_2_20` 7, `DEF_TP_GAIN_LV_21_40` 9,
 `DEF_TP_GAIN_LV_41_50` 30, `DEF_TP_GAIN_LV_51_UP` 0, `DEF_TP_CAP` 99. Short digivolution: hold Circle or Cross

@@ -27,6 +27,17 @@
 #define DEF_AFF_PAIR_MAX 800    /* of Water+Ice and of Thunder+Machine (both resists 999) */
 #define DEF_AFF_DARK_MAX 800    /* of Dark (999) */
 #define DEF_PLAYER_REF_RESIST 100 /* the resist the player counts as when an enemy's element hits it: the old formulas' scale */
+#define DEF_ENEMY_ELEM_LV_START 28     /* first enemy level where enemy elemental scaling begins (Admin Center Vemmon / invasion) */
+#define DEF_ENEMY_ELEM_LV_FULL 34      /* enemy level where enemy elemental scaling reaches 100% (Datamon / Game Master / Amaterasu) */
+#define DEF_ENEMY_ELEM_MAX 2500        /* max enemy elemental multiplier (thousandths, 2.5x) for standard elemental techniques */
+#define DEF_ENEMY_ELEM_STRONG_MAX 3100 /* max enemy elemental multiplier (thousandths, 3.1x) for strong elemental techniques */
+#define DEF_ENEMY_ELEM_STRONG_MP 60    /* MP cost threshold that classifies an enemy elemental technique as strong */
+#define DEF_ENEMY_ELEM_STRONG_POW 350  /* base power threshold that classifies an enemy elemental technique as strong */
+#define DEF_ENEMY_ELEM_STAT_LO 45      /* player 5-stat sum per enemy level at or below which the full ceiling applies */
+#define DEF_ENEMY_ELEM_STAT_HI 105     /* player 5-stat sum per enemy level at or above which the multiplier returns to 1.0x */
+#define DEF_ENEMY_ELEM_STAT_CAP 4995   /* cap on the high reference (5 * 999) so a maxed Digimon always reaches 1.0x */
+#define DEF_ENEMY_ELEM_FIRE_PER_LV 16  /* player Fire stat per enemy level needed to temper enemy elemental scaling down to 1.0x */
+#define DEF_ENEMY_ELEM_FIRE_CAP 999    /* cap on the Fire threshold (999 Fire always tempers to 1.0x) */
 #define DEF_RELAY_MP 50         /* MP the Relay technique (Mega Boost, remade) costs */
 #define DEF_LIBRA_MP 1000       /* MP Libra costs (owner, 2026-12-02: the strongest technique, a once-a-fight call, not
                                  * a habit; its description says the cost is high, so no one takes it for a bug) */
@@ -116,6 +127,8 @@ int def_poison_cap(int amount, int max_hp);
 int def_revive_tier(int item, int *chance, int *hp_pct, int *rated);
 int def_revive_chance(int chance, int rated, int max_hp);
 int def_multiplier(int weak, int open, int resisted, int affinity);
+int def_enemy_elem_mult(int enemy_lv, int player_stat_sum, int player_fire, int mp_cost, int power);
+int def_enemy_elem_resist(int mult);
 int def_mod_pct(int level);
 void def_mod_tech_spec(int tech, int kind, int amount, int *out_level, int *out_turns);
 int def_mod_level(int side, int slot, int kind);

@@ -13383,7 +13383,7 @@ s32 fightstg_rules_scale_damage(side, id, base)
     if (rec->defense_stat >= 2) {
 #ifdef PC_PORT
         if (def_on()) { /* definitive combat: weakness, stagger and affinity replace the resist term */
-            value = def_scale_physical(side, rec->defense_stat - 2, value, rec->element_power);
+            value = def_scale_physical(side, id, rec->defense_stat - 2, value, rec->element_power);
         } else
 #endif
         value += value * rec->element_power * 2 / target->resists[rec->defense_stat - 2];
@@ -13486,7 +13486,7 @@ s32 fightstg_rules_get_special_damage(u8 side, s32 id) {
     if (rec->defense_stat >= 2) {
 #ifdef PC_PORT
         if (def_on()) { /* definitive combat: the damage multiplier replaces the bands */
-            value = def_scale_magic(side, rec->defense_stat - 2, value);
+            value = def_scale_magic(side, id, rec->defense_stat - 2, value);
         } else {
             defense = target->resists[rec->defense_stat - 2];
             if (defense < 100) {
