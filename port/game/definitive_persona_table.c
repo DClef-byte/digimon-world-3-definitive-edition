@@ -195,5 +195,20 @@ const DefPersona def_personas[] = {
     { SPECIES(251), RED_ALWAYS }, /* Apokarimon, Lv56: fechadura vermelha */
     { SPECIES(396), SPEED_X(2), DEF_PCT(60) }, /* Yanmamon, Lv58: relampago */
     { SPECIES(428), RESIST_ALL, DEF_PCT(60) }, /* Ebidramon, Lv60: brutamontes */
+    /*  the story's chameleons (0.9.5), the Definitive's own set fights, where a defeat is no game over: the Oikawa's
+     * leader teaches a weakness that changes (with its guard, every 3 turns), and the Time Room's three leaders ask it
+     * back before the point of no return (every 2 turns; their guard is the Time Room's, def_time_guarded). Phase A is
+     * the species' own map; phase B keeps two weak and two resisted families, one of A's weaknesses resisted so a party
+     * on autopilot is caught. Last in the table: the Bestiary keys a CAMPAIGN row by its index, so rows above keep theirs. */
+    { CAMPAIGN(7, 236), KEEP(112), WEAK(WIND | THUNDER), RESIST(FIRE | DARK), GUARD_ALWAYS, PHASES(3),
+      B_WEAK(FIRE | WATER), B_RESIST(WIND | DARK), HUES(280, 30) }, /* VenomMyotismon, Lv32 (Oikawa): fechadura+camaleao */
+    { CAMPAIGN(301, 236), KEEP(113), WEAK(WIND | THUNDER), RESIST(FIRE | DARK), PHASES(2),
+      B_WEAK(FIRE | WATER), B_RESIST(WIND | DARK), HUES(280, 30) }, /* VenomMyotismon, Lv60 (Time Room, Oikawa): camaleao */
+    { CAMPAIGN(303, 237), KEEP(114), WEAK(WATER | WIND), RESIST(FIRE | THUNDER), PHASES(2),
+      B_WEAK(THUNDER | DARK), B_RESIST(WATER | FIRE), HUES(200, 50) }, /* Kimeramon, Lv64 (Time Room, Sepikmon): camaleao */
+    { CAMPAIGN(303, 337), KEEP(115), WEAK(WATER | THUNDER), RESIST(FIRE | WIND), PHASES(2),
+      B_WEAK(WIND | DARK), B_RESIST(THUNDER | FIRE), HUES(190, 100) }, /* Zanbamon, Lv67 (Time Room, Gennai): camaleao */
+    { CAMPAIGN(303, 228), KEEP(116), WEAK(WATER | THUNDER), RESIST(FIRE | WIND), PHASES(2),
+      B_WEAK(FIRE | WIND), B_RESIST(WATER | DARK), HUES(190, 320) }, /* Piedmon, Lv67 (Time Room, Myotismon): camaleao */
 };
 const int def_persona_count = sizeof(def_personas) / sizeof(def_personas[0]);
