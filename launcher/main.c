@@ -1390,6 +1390,25 @@ static void draw(void) {
 /* ---- launching ---- */
 static const char *game_extra[8]; /* more arguments for the game: the self-test's --max-frames */
 
+#if defined(DW3_TARGET_PC) && (defined(__linux__) || defined(_WIN32))
+/* An absolute path: "/x", and on Windows "C:\x", "C:/x" or "\\server\x". */
+static int path_is_absolute(const char *d) {
+#ifdef _WIN32
+    if (((d[0] >= 'A' && d[0] <= 'Z') || (d[0] >= 'a' && d[0] <= 'z')) && d[1] == ':' && (d[2] == '\\' || d[2] == '/'))
+        return 1;
+    if (d[0] == '\\') return 1;
+#endif
+    return d[0] == '/';
+}
+
+/* RecompLauncher's {data} (RECOMPLAUNCHER_DATA, an absolute path): its backups, cloud saves and Uninstall follow only
+ * the folders its manifest names ({data}). Set, it is the settings directory, over portable.txt. */
+static const char *recomp_data_dir(void) {
+    const char *d = getenv("RECOMPLAUNCHER_DATA");
+    return d && path_is_absolute(d) ? d : NULL;
+}
+#endif
+
 static void find_game_bin(char *out, size_t n) {
     const char *env_bin = getenv("DW3_GAME_BIN");
     if (env_bin && env_bin[0] && exe_ok(env_bin)) {
@@ -1449,6 +1468,14 @@ static void game_argv(const char *bin, const char **argv, int max) {
         argv[ac++] = "--renderer";
         argv[ac++] = fr;
     }
+#if defined(DW3_TARGET_PC) && (defined(__linux__) || defined(_WIN32))
+    if (recomp_data_dir()) { /* the game's own RecompLauncher lookup would take the program's folder or the per-user one */
+        argv[ac++] = "--crash-dir";
+        argv[ac++] = "./crashes";
+        argv[ac++] = "--mods-dir";
+        argv[ac++] = "./mods";
+    }
+#endif
     for (int i = 0; game_extra[i] && ac < max - 1; i++) argv[ac++] = game_extra[i];
     argv[ac] = NULL;
 }
@@ -2533,6 +2560,14 @@ static void on_press(int code) {
  * the current directory nor the program's (an AppImage is read-only). */
 static int settings_dir_for(const char *exe, char *out, size_t n) {
     char p[1200];
+#if defined(__linux__) || defined(_WIN32)
+    const char *data = recomp_data_dir();
+    if (data) {
+        mkdir(data, 0755); /* RecompLauncher makes it; a hand-made start may not have */
+        snprintf(out, n, "%s", data);
+        return 0;
+    }
+#endif
     snprintf(p, sizeof(p), "%s/portable.txt", exe);
     if (access(p, F_OK) == 0) {
         snprintf(out, n, "%s", exe);
@@ -2624,6 +2659,36 @@ static int self_test(const char *root) {
     write_text(p, "");
     check(settings_dir_for(exe, got, sizeof(got)) == 0 && !strcmp(got, exe),
           "settings directory: the launcher's own folder with portable.txt");
+#if defined(__linux__) || defined(_WIN32)
+    {
+        char data[1200], cp[1300], base[1100], cwd[600];
+        const char *rl_saved = getenv("RECOMPLAUNCHER_DATA");
+        char rl_keep[1200];
+        snprintf(rl_keep, sizeof(rl_keep), "%s", rl_saved ? rl_saved : "");
+        /* RecompLauncher's {data} is absolute, and recomp_data_dir takes no other: CI's DIR is relative */
+        if (path_is_absolute(root)) snprintf(base, sizeof(base), "%s", root);
+        else snprintf(base, sizeof(base), "%s/%s", getcwd(cwd, sizeof(cwd)) ? cwd : ".", root);
+        snprintf(data, sizeof(data), "%s/recompdata", base);
+        snprintf(q, sizeof(q), "%s/card1.mcd", data);
+        remove(q); /* an earlier run's */
+        snprintf(cp, sizeof(cp), "%s/card1.mcd", exe);
+        write_text(cp, "old card");
+        setenv("RECOMPLAUNCHER_DATA", data, 1);
+        check(settings_dir_for(exe, got, sizeof(got)) == 0 && !strcmp(got, data),
+              "settings directory: RecompLauncher's data folder, over portable.txt");
+        char *t = read_text(cp);
+        check(access(q, F_OK) != 0 && t && !strcmp(t, "old card"),
+              "data folder: the old folder's card is left where it was, and nothing is copied in");
+        free(t);
+        remove(cp);
+        if (rl_saved) setenv("RECOMPLAUNCHER_DATA", rl_keep, 1);
+#ifdef _WIN32
+        else setenv("RECOMPLAUNCHER_DATA", "", 1); /* _putenv_s with "" takes it away */
+#else
+        else unsetenv("RECOMPLAUNCHER_DATA");
+#endif
+    }
+#endif
     check(update_is_newer("v0.8.2", "0.8.1") && !update_is_newer("v0.8.1", "0.8.1") && !update_is_newer("v0.8.0", "0.8.1") &&
               !update_is_newer("v0.8.2", "0.8.1-3-gabcdef1") && !update_is_newer("v0.8.2", "dev"),
           "update notice: a newer release is told; an equal, older or non-release build is not");
