@@ -237,7 +237,9 @@ draining MP with every blow, to teach you the rule.
   Shadramon (47), Machinedramon (51), Apokarimon (56); Creepymon (55) has the orange guard in one phase and the red one
   in the other. The story's BK WarGreymon (Lv53) is weak to Dark alone, resists every other family and has the red
   guard, its HP untouched.
-- **Libra** reveals all of an enemy's elements at once.
+- **Libra** reveals all of an enemy's elements at once. It costs **1000 MP** (`DEF_LIBRA_MP`; owner, 2026-12-02): it
+  is the strongest technique of the game, so it is a call to make once in a fight, not a habit. Its description says
+  the cost is high in every language.
 - The **Bestiary** (field menu) keeps what you learnt of every species, saved with your game, and lists its Hunt
   Materials: the common one with how many you hold, and its rare items as a collection (see [The hunt](hunt-and-economy.md#the-hunt)).
 - Every list of a Digimon's techniques shows each technique's element picture after its name: the battle's technique menu, the battle's Tag and digivolve status pages, the field status screen's digivolve page and the Digi-Lab's three technique screens (`def_tech_icon`). A technique with no element (a physical blow, a support) shows none. It and the status screens keep the seven element pictures.

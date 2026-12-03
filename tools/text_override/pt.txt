@@ -4938,7 +4938,7 @@ SKLINF 198: Usuário Atq+2 (fís/mág), 4 turnos.
 SKLINF 199: Aliados Atq+3 (fís/mág), 3 turnos.
 SKLINF 200: Usu. Def+2 vs todo dano, 4 turnos.
 SKLINF 201: Time Def+3 vs todo dano, 3 turnos.
-SKLINF 202: Revela fraquezas do inimigo.
+SKLINF 202: Revela fraquezas. Custa muito MP.
 SKLINF 203: Relay: a próxima troca é grátis.
 SKLINF 205: Alvo Def-2 vs todo dano, 3 turnos.
 SKLINF 206: Alvo Def-3 vs todo dano, 3 turnos.

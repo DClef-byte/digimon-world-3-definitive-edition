@@ -285,7 +285,7 @@ SKLINF 198: Anwender Ang.+2 (phys/mag), 4 R.
 SKLINF 199: Partner Ang.+3 (phys/mag), 3 R.
 SKLINF 200: Anwender Abw.+2 (alle), 4 Runden.
 SKLINF 201: Partner Abw.+3 (alle), 3 Runden.
-SKLINF 202: Zeigt die WEAK-Werte des Feindes.
+SKLINF 202: Zeigt Schwächen. Enorme MP-Kosten.
 SKLINF 203: Relay: nächster Tausch gratis.
 SKLINF 205: Feind Abw.-2 (alle), 3 Runden.
 SKLINF 206: Feind Abw.-3 (alle), 3 Runden.

@@ -2104,6 +2104,7 @@ static void patch_techniques(void) {
 
     /* The remade techniques: Libra, Relay */
     records_techniques[202 - 1].target = 2;            /* Libra reads the enemy */
+    records_techniques[202 - 1].mp_cost = DEF_LIBRA_MP;
     records_techniques[203 - 1].mp_cost = DEF_RELAY_MP;
 
     /* The technique rework: damaging attacks with secondary debuffs (E=0) */

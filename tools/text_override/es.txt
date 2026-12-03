@@ -285,7 +285,7 @@ SKLINF 198: Atq. usuario+2 (fís/mág), 4 t.
 SKLINF 199: Atq. aliados+3 (fís/mág), 3 t.
 SKLINF 200: Def. usuario+2 vs todo daño, 4 t.
 SKLINF 201: Def. aliados+3 vs todo daño, 3 t.
-SKLINF 202: Revela las debilidades enemigas.
+SKLINF 202: Revela debilidades. Gran coste PM.
 SKLINF 203: Relay: próximo cambio gratis.
 SKLINF 205: Def. enemigo-2 vs todo daño, 3 t.
 SKLINF 206: Def. enemigo-3 vs todo daño, 3 t.

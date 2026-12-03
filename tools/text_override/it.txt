@@ -285,7 +285,7 @@ SKLINF 198: Utente Att+2 (fis/mag), 4 turni.
 SKLINF 199: Alleati Att+3 (fis/mag), 3 turni.
 SKLINF 200: Utente Dif+2 ogni danno, 4 turni.
 SKLINF 201: Alleati Dif+3 ogni danno, 3 turni.
-SKLINF 202: Rivela le debolezze del nemico.
+SKLINF 202: Rivela debolezze. Costo MP enorme.
 SKLINF 203: Relay: prossimo cambio gratis.
 SKLINF 205: Nemico Dif-2 ogni danno, 3 turni.
 SKLINF 206: Nemico Dif-3 ogni danno, 3 turni.

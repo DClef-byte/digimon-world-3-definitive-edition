@@ -307,7 +307,7 @@ SKLINF 198: User Atk+2 (phys/mag), 4 turns.
 SKLINF 199: Allies Atk+3 (phys/mag), 3 turns.
 SKLINF 200: User Def+2 vs all dmg, 4 turns.
 SKLINF 201: Allies Def+3 vs all dmg, 3 turns.
-SKLINF 202: Reveals the enemy's weaknesses.
+SKLINF 202: Reveals weaknesses. Huge MP cost.
 SKLINF 203: Relay: the next swap is free.
 SKLINF 205: Enemy Def-2 vs all dmg, 3 turns.
 SKLINF 206: Enemy Def-3 vs all dmg, 3 turns.

@@ -285,7 +285,7 @@ SKLINF 198: Atq+2 (phys/mag), 4 tours.
 SKLINF 199: Alliés Atq+3 (phys/mag), 3 tours.
 SKLINF 200: Déf+2 contre tous dégâts, 4 tours.
 SKLINF 201: Alliés Déf+3 contre tous, 3 tours.
-SKLINF 202: Révèle les faiblesses ennemies.
+SKLINF 202: Révèle faiblesses. Très cher en MP.
 SKLINF 203: Relay : prochain échange gratuit.
 SKLINF 205: Ennemi Déf-2 tous dégâts, 3 tours.
 SKLINF 206: Ennemi Déf-3 tous dégâts, 3 tours.

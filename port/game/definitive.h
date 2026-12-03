@@ -28,6 +28,8 @@
 #define DEF_AFF_DARK_MAX 800    /* of Dark (999) */
 #define DEF_PLAYER_REF_RESIST 100 /* the resist the player counts as when an enemy's element hits it: the old formulas' scale */
 #define DEF_RELAY_MP 50         /* MP the Relay technique (Mega Boost, remade) costs */
+#define DEF_LIBRA_MP 1000       /* MP Libra costs (owner, 2026-12-02: the strongest technique, a once-a-fight call, not
+                                 * a habit; its description says the cost is high, so no one takes it for a bug) */
 #define DEF_BREAK_SLOW_DELTA 80 /* how far Slow Down (remade) lowers the enemy's resist of the user's best element */
 #define DEF_BREAK_MEGA_DELTA 100 /* how far Mega Break lowers each of the user's two best elements */
 #define DEF_BREAK_TURNS 3       /* the enemy's turns a lowered resist lasts */
