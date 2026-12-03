@@ -657,7 +657,7 @@ $Q6hT: Tiens bon face au Digimon tombé sur la<1>voie de la télécabine. Bats-l
 $Q7: La Tombe de la Jungle
 $Q7T: Depuis la gare Sud, traverse le Marais<1>Bulk et le Pont Bulk. Repose-toi à<1>l'auberge du marais, puis va au sud,<1>dans la Tombe de la Jungle.
 $Q8: Masque de Sepikmon
-$Q8T: Zanbamon est imbattable. Sepikmon, dans la<1>Maison du Chaman, aide qui retrouve son<1>masque. Suis la piste : Kail dans le Marais<1>Bulk, Seiryu City, Baronmon aux Ruines<1>Protocol, Asuka City, son pont, puis le<1>Lac du Divermon.
+$Q8T: Zanbamon est imbattable. Parle à Gatomon<1>à l'auberge du marais, puis à Sepikmon,<1>dans la Maison du Chaman : trouve son<1>masque. Piste : Kail au Marais Bulk,<1>Seiryu, Baronmon aux Ruines Protocol,<1>Asuka, son pont, puis le Lac du Divermon.
 $Q9: Voleur de masque
 $Q9T: Etemon a le masque. Il attend près de<1>l'arbre à l'étage inférieur d'Asuka City<1>: poursuis-le par le Passage souterrain<1>jusqu'aux égouts d'Asuka.
 $Q9b: Rendre le masque

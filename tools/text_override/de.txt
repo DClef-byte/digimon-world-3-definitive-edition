@@ -657,7 +657,7 @@ $Q6hT: Halte stand gegen das Digimon, das auf<1>die Gondelschiene gefallen ist. 
 $Q7: Das Dschungelgrab
 $Q7T: Von der Südstation über den Bulksumpf<1>und die Bulkbrücke. Rast im Swamp Inn,<1>dann geh nach Süden ins Dschungelgrab.
 $Q8: Sepikmons Maske
-$Q8T: Zanbamon ist unbesiegbar. Sepikmon im<1>Schamanenhaus hilft dem Finder seiner<1>Maske. Folge der Spur: Kail im<1>Bulksumpf, Seiryu City, Baronmon in den<1>Protocol-Ruinen, Asuka City, ihre Brücke<1>und dann der Divermonsee.
+$Q8T: Zanbamon ist unbesiegbar. Sprich mit<1>Gatomon im Swamp Inn, dann mit Sepikmon<1>im Schamanenhaus: Finde seine Maske.<1>Spur: Kail im Bulksumpf, Seiryu City,<1>Baronmon in den Protocol-Ruinen, Asuka<1>City, ihre Brücke und der Divermonsee.
 $Q9: Der Maskendieb
 $Q9T: Etemon hat die Maske. Er wartet beim<1>Baum auf der unteren Ebene von Asuka<1>City: Jag ihn durch den Untergrundweg in<1>die Asuka-Kanalisation.
 $Q9b: Maske zurückbringen

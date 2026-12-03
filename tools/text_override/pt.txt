@@ -4507,7 +4507,7 @@ $Q6hT: Resista ao Digimon que caiu nos trilhos<1>da gôndola. Vença e a gôndol
 $Q7: A Tumba da Selva
 $Q7T: Da Estação Sul, cruze o Pântano Bulk e<1>a Ponte Bulk. Descanse na Pousada do<1>Pântano e vá ao sul até a Tumba da Selva.
 $Q8: Máscara de Sepikmon
-$Q8T: Zanbamon é invencível. Sepikmon, na Casa<1>do Xamã, ajuda quem achar sua máscara.<1>Siga a pista: Kail no Pântano Bulk,<1>Cidade Seiryu, Baronmon nas Ruínas<1>Protocol, Cidade Asuka, a ponte e o<1>Lago dos Divermon.
+$Q8T: Zanbamon é invencível. Fale com a Gatomon<1>na Pousada do Pântano e depois com o<1>Sepikmon, na Casa do Xamã: ache a máscara<1>dele. Pista: Kail no Pântano Bulk,<1>Seiryu, Baronmon nas Ruínas Protocol,<1>Asuka, a ponte e o Lago dos Divermon.
 $Q9: Ladrão da máscara
 $Q9T: Etemon está com a máscara perto da<1>árvore no nível inferior de Asuka:<1>persiga-o pela Passagem Subterrânea<1>até os Esgotos de Asuka.
 $Q9b: Devolva a máscara

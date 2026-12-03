@@ -657,7 +657,7 @@ $Q6hT: Resisti al Digimon caduto sul binario<1>della gondola. Battilo e la gondo
 $Q7: La Tomba della Giungla
 $Q7T: Dalla Stazione Sud attraversa la Palude Bulk<1>e il Ponte Bulk. Riposa alla Locanda della<1>Palude, poi scendi a sud<1>nella Tomba della Giungla.
 $Q8: Maschera Sepik
-$Q8T: Zanbamon non si può battere. Sepikmon, nella<1>Casa dello Sciamano, aiuta chi trova la sua<1>maschera. Segui la traccia: Kail nella<1>Palude Bulk, Seiryu City, Baronmon nelle<1>Rovine del Protocollo, Asuka City, il suo<1>ponte e poi il Lago di Divermon.
+$Q8T: Zanbamon è imbattibile. Parla con Gatomon<1>alla Locanda della Palude, poi con<1>Sepikmon (Casa dello Sciamano): trova la<1>sua maschera. Traccia: Kail nella Palude<1>Bulk, Seiryu, Baronmon (Rovine Protocollo),<1>Asuka, il suo ponte e il Lago di Divermon.
 $Q9: Ladro maschera
 $Q9T: Etemon ha la maschera. Aspetta vicino<1>all'albero al piano inferiore di Asuka City:<1>inseguilo nel Passaggio Sotterraneo<1>fino alle Fogne di Asuka.
 $Q9b: Riporta la maschera

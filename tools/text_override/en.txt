@@ -745,7 +745,7 @@ $Q6hT: Hold out against the Digimon that fell<1>on the gondola's track. Beat it 
 $Q7: The Jungle Grave
 $Q7T: From South Station cross Bulk Swamp<1>and Bulk Bridge. Rest at the Swamp Inn,<1>then go south into the Jungle Grave.
 $Q8: Sepikmon's mask
-$Q8T: Zanbamon cannot be beaten. Sepikmon, in<1>the Shaman House, helps whoever finds<1>his mask. Follow the trail: Kail in Bulk<1>Swamp, Seiryu City, Baronmon in the<1>Protocol Ruins, Asuka City, its bridge,<1>and then Divermon's Lake.
+$Q8T: Zanbamon can't be beaten. Talk to Gatomon<1>at the Swamp Inn, then to Sepikmon in the<1>Shaman House: find his mask. Trail: Kail<1>in Bulk Swamp, Seiryu City, Baronmon in<1>the Protocol Ruins, Asuka City, its<1>bridge, and then Divermon's Lake.
 $Q9: The mask thief
 $Q9T: Etemon has the mask. He waits by the<1>tree on the lower level of Asuka City:<1>chase him through the Underground Path<1>into the Asuka Sewers.
 $Q9b: Return the mask
