@@ -683,6 +683,12 @@ int def_recolor_of(const void *model);
 void def_recolor_texture_loaded(const void *model, int x, int y);
 void def_recolor_mesh_clut(int x, int y, int cx, int cy, int tp);
 const unsigned short *def_recolor_clut(const unsigned short *src, int n, int kind);
+/* Lighter battle scenery (port/game/definitive_stage_lite.c): fightstg_stage_update, before it creates the model of
+ * stage record `stage`, lets a listed stage's semi-transparent parts become opaque or hidden (the hardware renderer's
+ * cost: a render pass per blended triangle). */
+extern int port_mod_cyber_arenas;
+void def_stage_lite(int stage, s32 model_file);
+void def_stage_lite_model(int stage, const void *model);
 
 #endif /* PC_PORT */
 
