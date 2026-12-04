@@ -47,9 +47,9 @@ const int def_map_node_count = 6;
 /* Hunt 0: battle 5's second enemy, level 40, 10000 HP, sector 0 of the first server; hunt 1 sector 1; hunt 2 (a
  * tutorial's shape) only area 1 of sector 0. */
 const DefSuperRare def_super_rares[DEF_SUPER_COUNT] = {
-    { 5, 1, 40, 10000, 0, 0, -1, 301, 9000 },
-    { 6, 0, 50, 20000, 1, 0, -1, 400, 12000 },
-    { 7, 0, 3, 480, 0, 0, 1, 34, 1500 },
+    { 5, 1, 40, 10000, 0, 0, -1, 301, 9000, 20 },
+    { 6, 0, 50, 20000, 1, 0, -1, 400, 12000, 25 },
+    { 7, 0, 3, 480, 0, 0, 1, 34, 1500, 8 },
 };
 
 static int failures;

@@ -473,6 +473,7 @@ typedef struct DefSuperRare {
     signed char area;      /* -1: the whole sector; else only this world map area of it (the tutorial's) */
     short species;         /* the target's species (its name on the Sepikmon's list) */
     unsigned short price;  /* its crystal's price at the Black Market, in Bits */
+    short stat_scale;      /* base stat_scale (/ 16), 0 keeps the source battle's */
 } DefSuperRare;
 extern const DefSuperRare def_super_rares[DEF_SUPER_COUNT];
 extern const signed char def_hunt_sector_of[DEF_HUNT_AREAS];
@@ -771,11 +772,13 @@ extern const int def_replica_count;
 /* What an exchange or a purchase did, or why it was refused. */
 enum { DEF_BM_OK, DEF_BM_OFF, DEF_BM_NO_RARE, DEF_BM_NO_ROOM, DEF_BM_NO_CORES, DEF_BM_NO_BITS, DEF_BM_BAG_FULL, DEF_BM_OWNED };
 /* The Hunter's Mark: a key item (27, a Japanese tag slot the US disc never gives, as the Demon Bell is
- * 26) the Black Market sells for DEF_HUNT_MARK_BITS and DEF_HUNT_MARK_RARES different rare items: holding it, a Rare
+ * 26) the Black Market sells for DEF_HUNT_MARK_BITS and two specific Amaterasu Cores (DEF_HUNT_MARK_CORE_A/B): holding it, a Rare
  * Target leaves 2x its item and a Super Rare 2x its crystals. It is the replicas' list's last row: index def_replica_count
  * stands for it in the replica calls below. */
 #define DEF_HUNT_MARK_ITEM 27
-#define DEF_HUNT_MARK_BITS 50000
+#define DEF_HUNT_MARK_BITS 300000
+#define DEF_HUNT_MARK_CORE_A 47 /* BK Imperialdramon Core (Amaterasu City, Lv39) */
+#define DEF_HUNT_MARK_CORE_B 51 /* Vikemon Core (Amaterasu Wind Prairie, Lv43) */
 #define DEF_HUNT_MARK_RARES DEF_BM_REPLICA_RARES
 int def_hunt_mark_on(void);
 int def_hunt_mark_mult(int n); /* n, doubled while the Mark is held */

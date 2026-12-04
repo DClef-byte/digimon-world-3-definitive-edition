@@ -12,7 +12,7 @@ const DefDriChallenge def_dri_challenges[] = {
     /* 2 Patamon line (rank 4), Wind Power: Patamon (as Airdramon) Lv37, Angemon (as Airdramon) Lv40, MagnaAngemon Lv43, Seraphimon (as BK Seraphimon) Lv46 */
     { { { 31, 37, 1008, 9999, 61, 7 }, { 20, 40, 1080, 9999, 65, 7 }, { 452, 43, 2304, 9999, 24, 0 }, { 214, 46, 2453, 9999, 16, 447 } }, 15, { 348, 349, 350 }, 8, 20, { 24, 60 }, { 1, 1 } },
     /* 3 Agumon line (rank 6), Fire Power: Agumon (as Tyrannomon) Lv45, Greymon (as Tyrannomon) Lv48, MetalGreymon Lv51, WarGreymon (as BK WarGreymon) Lv54 */
-    { { { 3, 45, 1200, 9999, 73, 8 }, { 5, 48, 1272, 9999, 77, 8 }, { 449, 51, 2688, 9999, 41, 0 }, { 213, 54, 2832, 9999, 16, 448 } }, 26, { 339, 340, 341 }, 13, 25, { 40, 62 }, { 1, 1 } },
+    { { { 3, 45, 1200, 9999, 73, 8 }, { 5, 48, 1272, 9999, 55, 8 }, { 449, 51, 2688, 9999, 28, 0 }, { 213, 54, 2832, 9999, 16, 448 } }, 26, { 339, 340, 341 }, 13, 25, { 40, 62 }, { 1, 1 } },
     /* 4 Guilmon line (rank 7), Dark Power: Guilmon (as Flarerizamon) Lv49, Growlmon (as Flarerizamon) Lv52, WarGrowlmon Lv55, Gallantmon (as BK WarGrowlmon) Lv58 */
     { { { 366, 49, 1273, 9999, 18, 69 }, { 367, 52, 1335, 9999, 19, 69 }, { 451, 55, 2880, 9999, 31, 0 }, { 369, 58, 3024, 9999, 17, 445 } }, 29, { 357, 358, 359 }, 14, 25, { 5, 20 }, { 1, 1 } },
     /* 5 Devimon line (rank 12), Dark Power: DemiDevimon Lv69, Devimon (as Gargoylemon) Lv72, Myotismon (as LadyDevimon) Lv75, MaloMyotismon (as VenomMyotismon) Lv78 */
@@ -28,7 +28,7 @@ const DefDriChallenge def_dri_challenges[] = {
     /* 10 Impmon line (rank 15), Dark Power: Goburimon Lv81, Flarerizamon Lv84, Megadramon Lv87, Beelzemon (as Ghoulmon) Lv90 */
     { { { 80, 81, 2042, 9999, 170, 0 }, { 69, 84, 1960, 9999, 28, 0 }, { 54, 87, 2038, 9999, 27, 0 }, { 377, 90, 2094, 9999, 26, 312 } }, 305, { 357, 358, 359 }, 15, 40, { 68, 36 }, { 1, 1 } },
     /* 11 Kotemon line (rank 0), Wind Power: Kotemon (as Divermon) Lv21, Dinohumon (as Divermon) Lv24, Kyukimon Lv27, Marsmon (as Zanbamon) Lv30 */
-    { { { 383, 21, 625, 9999, 14, 241 }, { 386, 24, 696, 9999, 16, 241 }, { 454, 27, 1539, 9999, 16, 0 }, { 394, 30, 1716, 9999, 13, 337 } }, 6, { 348, 349, 350 }, 3, 15, { 58, -1 }, { 1, 0 } },
+    { { { 383, 21, 625, 9999, 14, 241 }, { 386, 24, 696, 9999, 16, 241 }, { 454, 27, 1539, 9999, 12, 0 }, { 394, 30, 1716, 9999, 13, 337 } }, 6, { 348, 349, 350 }, 3, 15, { 58, -1 }, { 1, 0 } },
     /* 12 Musyamon line (rank 8), Ice Power: Kotemon (as Divermon) Lv53, Musyamon Lv56, Knightmon Lv59, MetalGarurumon (as HiAndromon) Lv62 */
     { { { 383, 53, 1335, 9999, 31, 241 }, { 173, 56, 1387, 9999, 26, 0 }, { 178, 59, 3725, 9999, 18, 0 }, { 196, 62, 3876, 9999, 29, 356 } }, 32, { 345, 346, 347 }, 15, 30, { 58, 36 }, { 1, 1 } },
     /* 13 Kumamon line (rank 2), Metal Power: Kumamon (as Monzaemon) Lv29, Grizzmon (as Monzaemon) Lv32, GrapLeomon Lv35, Cannondramon (as Machinedramon) Lv38 */

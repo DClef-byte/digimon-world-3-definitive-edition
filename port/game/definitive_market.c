@@ -122,33 +122,13 @@ int def_bm_replica_owned(int r) {
     return is_mark(r) ? gamestate_data.items[DEF_HUNT_MARK_ITEM] > 0 : def_record_replica(r);
 }
 
-/* The Mark takes the rare items the player holds the most of (the ones he can best spare), each a different one. */
-static int mark_pick(int picks[DEF_BM_REPLICA_RARES]) {
-    int k, t, best, all = 1;
-
-    for (k = 0; k < DEF_BM_REPLICA_RARES; k++) {
-        best = -1;
-        for (t = 0; t < def_hunt_target_count && t < DEF_HUNT_RARES; t++) {
-            int again = 0, j;
-
-            for (j = 0; j < k; j++) {
-                again |= picks[j] == t;
-            }
-            if (!again && def_record_rare(t) > 0 && (best < 0 || def_record_rare(t) > def_record_rare(best))) {
-                best = t;
-            }
-        }
-        picks[k] = best;
-        all &= best >= 0;
-    }
-    return all;
-}
-
 int def_bm_replica_pick(int r, int picks[DEF_BM_REPLICA_RARES]) {
     int k, all = 1;
 
     if (is_mark(r)) {
-        return mark_pick(picks);
+        picks[0] = DEF_HUNT_MARK_CORE_A;
+        picks[1] = DEF_HUNT_MARK_CORE_B;
+        return def_record_rare(picks[0]) >= 1 && def_record_rare(picks[1]) >= 1;
     }
 
     for (k = 0; k < DEF_BM_REPLICA_RARES; k++) {

@@ -486,6 +486,9 @@ void def_super_scale(void) {
     }
     e.level = t->level;
     e.hp = t->hp; /* its full HP: the battle's HP bar; the HP left is the battle side's (def_super_hp_left) */
+    if (t->stat_scale > 0) {
+        e.stat_scale = t->stat_scale;
+    }
     e.stat_scale = (short)(e.stat_scale * (100 + DEF_SUPER_BUFF_PCT * st.meets) / 100);
     records_state.enemies[0] = e;
     run.hp_max = t->hp;

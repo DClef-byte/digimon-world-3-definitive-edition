@@ -39,7 +39,7 @@
 
 extern const unsigned char def_str_BMTitle[], def_str_BMTabTrade[], def_str_BMTabReplica[], def_str_BMGive[],
     def_str_BMGet[], def_str_BMHeld[], def_str_BMBits[], def_str_BMNone[], def_str_BMNoneWhere[], def_str_BMTraded[],
-    def_str_BMBought[], def_str_BMArmed[], def_str_BMNoRoom[], def_str_BMNoBits[],
+    def_str_BMBought[], def_str_BMArmed[], def_str_BMMarkHint[], def_str_BMNoRoom[], def_str_BMNoBits[],
     def_str_BMBagFull[], def_str_BMOwned[], def_str_BMKeysTrade[], def_str_BMKeysPick[], def_str_BMKeysReplica[], def_str_BMKeysArmed[],
     def_str_BMHeadCores[], def_str_BMHeadMats[], def_str_BMHeadReplicas[], def_str_BMCoreTrade[], def_str_BMCoreForge[],
     def_str_BMCoreKeep[], def_str_BMKindWeapon[], def_str_BMKindTwo[], def_str_BMKindArmor[], def_str_BMKindAcc[],
@@ -524,7 +524,9 @@ static void bm_fill_replica(void) {
     bm_check_width(0);
     wear = bm_wear_line(bm_line_text[2], size, item);
     if (bm_ui.mode == BM_ARMED) {
-        if (wear == BM_PAL_HOT) {
+        if (item == DEF_HUNT_MARK_ITEM) {
+            bm_line(1, def_str_BMMarkHint, BM_PAL_DIM);
+        } else if (wear == BM_PAL_HOT) {
             bm_line(1, bm_line_text[2], wear);
         } else {
             bm_stats_line(bm_line_text[1], size, item);
@@ -532,6 +534,12 @@ static void bm_fill_replica(void) {
         }
         bm_line(2, bm_line_text[3], bm_cost_line(r, bm_line_text[3], size));
         bm_line(3, def_str_BMArmed, BM_PAL_HOT);
+        return;
+    }
+    if (item == DEF_HUNT_MARK_ITEM) {
+        bm_line(1, def_str_BMMarkHint, BM_PAL_DIM);
+        bm_line(2, NULL, BM_PAL_TEXT);
+        bm_line(3, bm_line_text[3], bm_cost_line(r, bm_line_text[3], size));
         return;
     }
     bm_stats_line(bm_line_text[1], size, item);

@@ -452,6 +452,7 @@ $BMWearsNone: None of your Digimon can wear it.
 $BMTraded: Traded.
 $BMBought: Bought. A replica resells for 0 Bits.
 $BMArmed: A replica resells for 0 Bits. Buy it?
+$BMMarkHint: Amaterasu: Amaterasu City, Wind Prairie
 $BMNoRoom: No room: a material holds 99 at most.
 $BMNoBits: Not enough Bits.
 $BMBagFull: You can't carry any more of it.

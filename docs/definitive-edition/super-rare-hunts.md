@@ -61,7 +61,8 @@
   **The blessed Blast** (the tutorial's battle, or the first Blast of the game: story bit `DEF_STORY_BLAST_FIRST`): the Plug
   costs no TP, the form carries `DEF_SUPER_TUTORIAL_BOOST_PCT` 50% more and a Super Rare target no longer flees from that battle.
 - **The Hunter's Mark** (key item 27, a Japanese tag slot the disc never gives; `ITMNAM/ITMINF 27`): the Black Market's replicas
-  list ends with it, `DEF_HUNT_MARK_BITS` 50000 and `DEF_HUNT_MARK_RARES` 2 different rare items (the two held most). Holding
+  list ends with it, `DEF_HUNT_MARK_BITS` 300000 and two specific Amaterasu Cores (`BK Imperialdramon Core` from Amaterasu City
+  and `Vikemon Core` from Wind Prairie). Holding
   it a Rare Target leaves 2x its item (`rare_won`) and a Super Rare 2x its crystals (`def_hunt_mark_mult`). Tests:
   `tests/port/definitive_market.py`.
 
