@@ -96,6 +96,9 @@ int main(void) {
             port_audio_resync();
 #endif
         }
+#ifdef PC_PORT
+        heap_check();
+#endif
         main_object = heap_objects.try_run(main_object);
         gfx_module.funcs.end_frame(PTR_TO_S32(main_object));
         pad_state.update();

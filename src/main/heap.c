@@ -377,7 +377,7 @@ void heap_log_summary(const char *tag) {
              (unsigned)cdload_reader.id);
 }
 
-static void heap_check(void) {
+void heap_check(void) {
     static int reported;
     HeapBlock *block = heap_funcs.first;
     HeapBlock *prev = NULL;
@@ -413,9 +413,6 @@ static void heap_check(void) {
 #endif
 
 Object *heap_try_run_object(Object *obj) {
-#ifdef PC_PORT
-    heap_check();
-#endif
     if (obj != NULL) {
         return heap_run_object(obj);
     }

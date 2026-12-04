@@ -34,6 +34,9 @@ void gfx_vsync_callback(void) {
         gfx_module.ticks_fixed += 0x133;
         gamestate_data.playtime_frames += 0x133;
     }
+#ifdef PC_PORT
+    def_playclock_tick(); /* every vsync, movies and loads too; none while the runtime holds the game paused */
+#endif
     if (gfx_module.vsync_callback != NULL) {
         gfx_module.vsync_callback(gfx_module.vsync_arg);
     }

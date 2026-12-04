@@ -642,6 +642,7 @@ const unsigned char *def_train_pity_label(int *palette);
  * (call it after a slot is loaded and after a new game); def_playclock_stamp overwrites the slot copy's play time (its
  * playtime_frames and playtime[4]) with the clock's, before the copy's checksum. gamestate_data is never touched. */
 void def_playclock_anchor(void);
+void def_playclock_tick(void); /* every vsync (gfx_vsync_callback): the clock moves only while the game runs */
 void def_playclock_stamp(s32 *playtime_frames, s16 *playtime);
 void def_gauges_slot_write(void *slot_save);
 void def_gauges_slot_read(const void *slot_save);

@@ -34,6 +34,7 @@ typedef struct HeapFuncs {
 extern HeapFuncs heap_funcs;
 #ifdef PC_PORT
 void heap_log_summary(const char *tag); /* PC_PORT: one log line of the heap and the file cache (heap.c) */
+void heap_check(void); /* PC_PORT: once a frame from main's loop, not per try_run: screens run dozens of windows a frame */
 #endif
 
 /* heap_objects: a list of up to 100 objects (those object_create gives a kind), the filter (Object.kind, key1,
