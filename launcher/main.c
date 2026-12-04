@@ -52,6 +52,7 @@ static long launch_t0, splash_t0 = -1;
 static FILE *game_log;
 static long game_log_start; /* where this run begins in logs/game.log */
 static char launch_stage[64] = "CHECKING THE DISC";
+static char script_video[16]; /* DW3_VIDEO as the PortMaster script exported it ("" = unset) */
 
 /* The game refused the disc (its "port: fatal: disc:" line, psxstack runtime/disc.c): the check doing its job, not a
  * crash, so S_DISC says what it wants instead of the red COULD NOT START. DISC_BAD_IMAGE: another dump or a patched
@@ -549,7 +550,7 @@ static void draw_hud(void) {
     };
     rrect(50, 70, W - 100, 102, 12, C_PANEL, 220);
     for (int p = 0; p < 8; p++) {
-        char g[8], names[64] = "";
+        char g[16], names[64] = "";
         glyph(pos[p].code, g);
         int n = 0, x = cx + pos[p].dx, y = cy + pos[p].dy;
         for (int a = 0; a < H_COUNT; a++)
@@ -1785,8 +1786,15 @@ static void start_game(void) {
      * is the DEBUG screen's choice (the game gets "off" unless it was asked for more). */
     if (is_portmaster) setenv("DW3_PAD_REMAP", "1", 1);
     plat_close_pad(); /* the game opens the same pad in its own process */
-    /* A handheld's VIDEO PATH: the game's own, the menu keeps the one it opened with. AUTO leaves the script's choice. */
-    if (is_portmaster && c.hh_video) setenv("DW3_VIDEO", c.hh_video == 1 ? "fbdev" : "sdl2", 1);
+    /* A handheld's VIDEO PATH: the game's own, the menu keeps the one it opened with. AUTO restores the script's choice:
+     * the setenv lives on in this process, so a forced path that failed would otherwise stick to every later launch. */
+    if (is_portmaster) {
+        if (c.hh_video) setenv("DW3_VIDEO", c.hh_video == 1 ? "fbdev" : "sdl2", 1);
+        else if (script_video[0]) setenv("DW3_VIDEO", script_video, 1);
+#ifndef _WIN32
+        else unsetenv("DW3_VIDEO");
+#endif
+    }
     setenv("DW3_LOG", c.logs == 2 ? "heavy" : c.logs == 1 ? "soft" : "off", 1);
     if (getenv("DW3_NOEXEC")) { /* test hook: the loading screen without a game */
         launch_pid = -2;
@@ -1802,13 +1810,14 @@ static void start_game(void) {
             snprintf(msg, sizeof(msg), "THE GAME DID NOT START");
             snprintf(last_err, sizeof(last_err), "%.159s", bin_path);
             screen = S_ERROR;
+            plat_open_pad();
             return;
         }
         launch_pid = 1;
 #else
         int p[2], sp[2];
-        if (pipe(p) != 0) return;
-        if (pipe(sp) != 0) { close(p[0]); close(p[1]); return; }
+        if (pipe(p) != 0) { plat_open_pad(); return; }
+        if (pipe(sp) != 0) { close(p[0]); close(p[1]); plat_open_pad(); return; }
         argv[0] = "dw2003";
         launch_pid = fork();
         if (launch_pid == 0) {
@@ -1930,6 +1939,7 @@ static void pump_game(void) {
         }
         snprintf(msg, sizeof(msg), "%s", why);
         screen = disc_bad != DISC_OK ? S_DISC : S_ERROR;
+        plat_open_pad();
     }
 }
 
@@ -3581,6 +3591,10 @@ int main(int argc, char **argv) {
     if (getenv("DW3_PORTMASTER") || getenv("CFW_NAME")) is_portmaster = 1;
     if (getenv("DW3_PC")) { is_pc = 1; is_portmaster = 0; }
 #endif
+    {
+        const char *sv = getenv("DW3_VIDEO"); /* the script's choice, before start_game can overwrite it */
+        snprintf(script_video, sizeof(script_video), "%s", sv ? sv : "");
+    }
     if (kind == PLAT_FB) {
         const char *dv = getenv("DW3_VIDEO");
         if (dv && !strcmp(dv, "sdl2")) kind = PLAT_SDL;
@@ -3652,9 +3666,12 @@ int main(int argc, char **argv) {
         if (r > 0 && ev.code) {
             if (ev.down) on_press(ev.code);
             else if (capture && screen == S_CONTROLS && sel == A_COUNT + 1 && cap_n == 1 && ev.code == cap_btns[0]) {
-                /* let go with only one button down: TURBO is that one button */
-                c.ff_n = 1;
-                c.ff_btns[0] = cap_btns[0];
+                /* let go with only one button down: TURBO is that one button, unless the game already uses it (the
+                 * turbo would fire with every press of that action): then the old TURBO stays */
+                if (!cfg_ff_lone_clash(&c, cap_btns[0])) {
+                    c.ff_n = 1;
+                    c.ff_btns[0] = cap_btns[0];
+                }
                 capture = 0;
                 if (ev.code == btn_select()) held_select = 0;
                 if (ev.code == btn_start()) held_start = 0;

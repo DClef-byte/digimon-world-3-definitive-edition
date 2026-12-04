@@ -78,6 +78,7 @@ int cfg_layout(const Cfg *c);
 char layout_letter(int layout, int code);
 int cfg_fmt_ff(const Cfg *c, char *out, size_t n); /* "SELECT+R1", "R3", "OFF": the turbo buttons as printed; 1 when set */
 void cfg_ff_cycle(Cfg *c, int dir);  /* the preset buttons: SELECT+R1, L3, R3, L2, R2, OFF */
+int cfg_ff_lone_clash(const Cfg *c, int place); /* 1: a one-button TURBO there would also press a game action (pad or battle HUD) */
 const char *place_display(int code);  /* "SOUTH", "EAST", ... as the handheld's pad is printed */
 /* The "Fight button" row: Fight and Tag on the face buttons, Fight at the bottom (the default) or on
  * the right (the layout before). cfg_fight_place: 0 bottom (Fight south, Tag east), 1 right (Fight east, Tag south),

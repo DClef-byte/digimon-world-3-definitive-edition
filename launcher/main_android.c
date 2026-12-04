@@ -736,7 +736,7 @@ static void draw_hud(void) {
     };
     rrect(40, 70, W - 80, 96, 12, C_PANEL, 220);
     for (int p = 0; p < 8; p++) {
-        char g[8], names[64] = "";
+        char g[16], names[64] = "";
         glyph(pos[p].code, g);
         int n = 0, x = cx + pos[p].dx, y = cy + pos[p].dy;
         for (int a = 0; a < H_COUNT; a++) {

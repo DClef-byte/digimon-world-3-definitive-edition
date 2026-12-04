@@ -1051,3 +1051,22 @@ void plat_close_pad(void) {
     if (kind_open == PLAT_SDL && pad) { SDL_CloseGamepad(pad); pad = NULL; }
 #endif
 }
+
+/* SDL sends no new ADDED event for a pad that stayed plugged in, so the launcher must open it again itself when the game
+ * gives control back (a failed spawn, a bad disc, an early crash): else a pad-only player is stuck on the error screen. */
+void plat_open_pad(void) {
+#ifdef HAVE_SDL2
+    if (kind_open != PLAT_SDL || pad) return;
+    for (int i = 0; i < SDL_NumJoysticks(); i++) {
+        if (SDL_IsGameController(i) && (pad = SDL_GameControllerOpen(i))) break;
+    }
+#elif defined(HAVE_SDL3)
+    if (kind_open != PLAT_SDL || pad) return;
+    int njoys = 0;
+    SDL_JoystickID *joys = SDL_GetGamepads(&njoys);
+    if (joys) {
+        if (njoys > 0) pad = SDL_OpenGamepad(joys[0]);
+        SDL_free(joys);
+    }
+#endif
+}

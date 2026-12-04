@@ -633,6 +633,18 @@ void cfg_load(Cfg *c) {
                 c->lang = !strcmp(lstr, "usa") ? 0 : idx_of(lang_names, 7, lstr, 0);
         }
         if (is_pc || is_android) cfg_read_settings(c, j);
+        else if (c->renderer_pc == 0) {
+            /* A handheld on AUTO: a renderer set by hand in settings.json (what the docs said before VIDEO had the
+             * choice) becomes the VIDEO choice, so write_settings does not put AUTO's back over it. The file holding
+             * AUTO's own value leaves AUTO alone, as the PC's window scale does. */
+            char r[16] = "";
+            const char *d = getenv("DW3_DEFAULT_RENDERER");
+            const char *autor = d && !strcmp(d, "gles") ? "gles" : "software";
+            if (json_str(j, "\"video\"", "renderer", r, sizeof(r)) && strcmp(r, autor) != 0) {
+                if (!strcmp(r, "software")) c->renderer_pc = 1;
+                else if (!strcmp(r, "gles")) c->renderer_pc = 2;
+            }
+        }
         free(j);
     }
 }
@@ -751,6 +763,14 @@ int cfg_fmt_ff(const Cfg *c, char *out, size_t n) {
     return c->ff_n > 0;
 }
 
+int cfg_ff_lone_clash(const Cfg *c, int place) {
+    for (int a = 0; a < A_COUNT; a++)
+        if (c->pad[a].code == place) return 1;
+    for (int i = 0; i < H_COUNT; i++)
+        if (c->hud[i] == place) return 1;
+    return 0;
+}
+
 void cfg_ff_cycle(Cfg *c, int dir) {
     static const int presets[][3] = {
         {2, K_SELECT, K_R1}, {1, K_L3, 0}, {1, K_R3, 0}, {1, K_L2, 0}, {1, K_R2, 0}, {0, 0, 0},
@@ -760,7 +780,12 @@ void cfg_ff_cycle(Cfg *c, int dir) {
     for (int i = 0; i < NP; i++)
         if (presets[i][0] == c->ff_n && (c->ff_n == 0 || (presets[i][1] == c->ff_btns[0] && (c->ff_n == 1 || presets[i][2] == c->ff_btns[1]))))
             cur = i;
-    const int *p = presets[(cur + (dir < 0 ? -1 : 1) + NP) % NP];
+    /* A lone L2/R2 is Inspect/Blast on the default battle HUD: skip a one-button preset the game already uses. The
+     * chord and OFF never clash, so the walk always ends. */
+    int next = cur;
+    do next = (next + (dir < 0 ? -1 : 1) + NP) % NP;
+    while (presets[next][0] == 1 && cfg_ff_lone_clash(c, presets[next][1]));
+    const int *p = presets[next];
     c->ff_n = p[0];
     c->ff_btns[0] = p[1] ? p[1] : c->ff_btns[0];
     c->ff_btns[1] = p[2] ? p[2] : c->ff_btns[1];
