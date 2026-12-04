@@ -47,7 +47,7 @@ test.before(async () => {
   tmpPersist = mkdtempSync(join(tmpdir(), "dw3-sync-test-"));
   writeFileSync(
     join(WORKER_DIR, ".dev.vars"),
-    `IP_SALT=test-salt-abcdef\nADMIN_SECRET=${ADMIN_SECRET}\nFIXED_PAIR_CODE=000012\nFIXED_PAIR_ACCOUNT_ID=acc_fixed_test_001\nFIXED_PAIR_MAX_DEVICES=2\n`,
+    `IP_SALT=test-salt-abcdef\nADMIN_SECRET=${ADMIN_SECRET}\nFIXED_PAIR_CODE=000012\nFIXED_PAIR_ACCOUNT_ID=acc_fixed_test_001\nFIXED_PAIR_MAX_DEVICES=2\nFIXED_PAIR_FAIL_BUDGET=5\n`,
   );
 
   execFileSync(
@@ -633,4 +633,23 @@ test("fixed pairing code auto-approves for target account and respects per-accou
   });
   assert.equal(capRes.status, 409);
   assert.equal((await capRes.json()).error, "max_devices_reached");
+});
+
+test("wrong codes from many IPs spend the shared budget, and the fixed code is refused while it is spent", async () => {
+  // Each guess from its own IP, as a spread-out guesser would: the per-IP limit never trips, the shared budget does.
+  for (let i = 0; i < 5; i++) {
+    const r = await fetch(`${BASE}/v1/pair/claim`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": `203.0.113.${10 + i}` },
+      body: JSON.stringify({ code: String(900100 + i), device_name: "Guess", platform: "pc" }),
+    });
+    assert.equal(r.status, 404);
+  }
+  const fixedRes = await fetch(`${BASE}/v1/pair/claim`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.99" },
+    body: JSON.stringify({ code: "000012", device_name: "Fixed-late", platform: "android" }),
+  });
+  assert.equal(fixedRes.status, 404);
+  assert.equal((await fixedRes.json()).error, "invalid_or_expired_code");
 });

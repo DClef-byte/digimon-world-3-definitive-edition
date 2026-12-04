@@ -726,6 +726,20 @@ function fixedPairConfig(env: Env): { code: string; accountId: string } | null {
   return { code, accountId };
 }
 
+const FIXED_PAIR_FAIL_BUCKET = "pair_claim:fail:global";
+
+function fixedPairFailBudget(env: Env): number {
+  return intEnv(env.FIXED_PAIR_FAIL_BUDGET, 200);
+}
+
+// Reads the wrong-code budget without spending it (checkRateLimit always counts one).
+async function fixedPairBudgetSpent(env: Env, ts: number): Promise<boolean> {
+  const row = await env.DB.prepare(`SELECT count, reset_at FROM rate_limits WHERE bucket = ?1`)
+    .bind(FIXED_PAIR_FAIL_BUCKET)
+    .first<{ count: number; reset_at: number }>();
+  return !!row && Number(row.reset_at) > ts && Number(row.count) >= fixedPairFailBudget(env);
+}
+
 function maxDevicesForAccount(env: Env, accountId: string): number {
   const fixedAccountId = (env.FIXED_PAIR_ACCOUNT_ID ?? "").trim();
   if (fixedAccountId && accountId === fixedAccountId) {
@@ -806,6 +820,13 @@ async function handlePairClaim(request: Request, env: Env, meta: ClientMeta, ts:
 
   const fixed = fixedPairConfig(env);
   if (fixed && code === fixed.code) {
+    // The fixed code never expires and skips the host's approval, and its 10^6 space is the random codes' own: the
+    // per-IP/ASN limits alone let a spread-out client walk it. Every wrong code anywhere spends one shared budget, and
+    // while it is spent the fixed code is refused like a wrong one. A guesser then gets at most the budget's tries an
+    // hour, with no way to tell a hit; the cost is that the fixed code also stops working for its owners meanwhile.
+    if (await fixedPairBudgetSpent(env, ts)) {
+      return errJson("invalid_or_expired_code", 404);
+    }
     const acc = await env.DB.prepare(`SELECT status FROM accounts WHERE id = ?1`)
       .bind(fixed.accountId)
       .first<{ status: string }>();
@@ -813,22 +834,18 @@ async function handlePairClaim(request: Request, env: Env, meta: ClientMeta, ts:
       return errJson("invalid_or_expired_code", 404);
     }
 
+    // Count approved claims not yet polled too (as handlePairApprove does), in the INSERT itself: two claims at once
+    // cannot both take the last slot, and the poll's own cap check then never sees more approved rows than free slots.
     const maxDevices = maxDevicesForAccount(env, fixed.accountId);
-    const cntRow = await env.DB.prepare(
-      `SELECT COUNT(*) AS cnt FROM devices WHERE account_id = ?1 AND status = 'active'`,
-    )
-      .bind(fixed.accountId)
-      .first<{ cnt: number }>();
-    if (Number(cntRow?.cnt ?? 0) >= maxDevices) {
-      return errJson("max_devices_reached", 409, `Maximum ${maxDevices} active devices per account`);
-    }
-
-    await env.DB.prepare(
+    const ins = await env.DB.prepare(
       `INSERT INTO pairing_codes (
          code, account_id, host_device_id, status, created_at, expires_at,
          claim_id, claim_secret_hash, pending_device_name, pending_platform,
          pending_ip_hash, pending_country, pending_asn
-       ) VALUES (?1, ?2, 'fixed', 'approved', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`,
+       )
+       SELECT ?1, ?2, 'fixed', 'approved', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11
+       WHERE (SELECT COUNT(*) FROM devices WHERE account_id = ?2 AND status = 'active') +
+             (SELECT COUNT(*) FROM pairing_codes WHERE account_id = ?2 AND status = 'approved' AND expires_at > ?3) < ?12`,
     )
       .bind(
         randomId("fix"),
@@ -842,8 +859,12 @@ async function handlePairClaim(request: Request, env: Env, meta: ClientMeta, ts:
         meta.ipHash,
         meta.country,
         meta.asn,
+        maxDevices,
       )
       .run();
+    if (Number(ins.meta?.changes ?? 0) === 0) {
+      return errJson("max_devices_reached", 409, `Maximum ${maxDevices} active devices per account`);
+    }
 
     return json({
       claim_id: claimId,
@@ -868,6 +889,7 @@ async function handlePairClaim(request: Request, env: Env, meta: ClientMeta, ts:
     .run();
 
   if (Number(res.meta?.changes ?? 0) === 0) {
+    if (fixed) await checkRateLimit(env, FIXED_PAIR_FAIL_BUCKET, fixedPairFailBudget(env), 3600, ts);
     return errJson("invalid_or_expired_code", 404);
   }
 

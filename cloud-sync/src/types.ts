@@ -9,6 +9,7 @@ export interface Env {
   FIXED_PAIR_CODE?: string;
   FIXED_PAIR_ACCOUNT_ID?: string;
   FIXED_PAIR_MAX_DEVICES?: string;
+  FIXED_PAIR_FAIL_BUDGET?: string;
 }
 
 export interface ClientMeta {
