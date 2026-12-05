@@ -54,6 +54,25 @@ A failed run publishes nothing. To retry after a fix, rerun the workflow (a reru
 replaces its files and keeps any other), or delete the tag (`git push --delete
 origin v0.1.0; git tag -d v0.1.0`), tag the fixed commit and push again.
 
+## Release candidates
+
+Three stages: **`main`** is development (everything lands there, CI green); a **release candidate** `vX.Y.Z-rcN` is
+the test build, a pre-release for testers; **`vX.Y.Z`** is the release players get, the repository's Latest. The
+launcher's update check reads `releases/latest` (`launcher/update.h`), which never returns a pre-release or a draft, so
+nobody is moved onto a candidate.
+
+- **One candidate on the releases page.** Once `rcN` is published, the releases of the version's older candidates are
+  deleted (`gh release delete vX.Y.Z-rcM --yes`, without `--cleanup-tag`): their tags, notes files and banners stay.
+- **Cumulative notes.** `docs/releases/vX.Y.Z-rcN.md` starts as a copy of the previous candidate's file: everything it
+  says stays, the version, file names and compare link move to `rcN`, and what is new is added and marked "new in
+  rcN" (the intro, "What I need from you", a section at the top of "What's new", "Thanks"). The banner
+  `docs/images/definitive/rc-X.Y.Z-rcN-warning.svg` is the previous one with the version changed. The notes link the
+  banner from `main`, so the notes commit is pushed before the tag. The release's text is that file (`gh release edit
+  vX.Y.Z-rcN --notes-file docs/releases/vX.Y.Z-rcN.md`).
+- **The final's notes** (`docs/releases/vX.Y.Z.md`) are the maintainer's reviewed rewrite of the last candidate's.
+- **Issues fixed in a candidate** are closed with a comment that names the candidate carrying the fix, with a
+  before/after picture when the fix is visible.
+
 ## The port stack in a release
 
 The port's runtime comes from the `psxstack` submodule at its pin (`.gitmodules`); the launcher is `launcher/`. release.yml's checkouts
