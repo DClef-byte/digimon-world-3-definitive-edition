@@ -77,8 +77,9 @@ typedef struct BestiaryStage {
     s32 loaded_anim_file;
     s32 loaded_entry_idx;
     s32 loaded_phase;
-    s32 model_height;
-    s32 model_depth;
+    s32 cam_target_y;
+    s32 cam_dist;
+    s32 cam_proj;
     s32 cam_yaw;
     s32 cam_pitch;
     s32 cam_zoom;
@@ -469,20 +470,14 @@ static void bs_update_camera(BestiaryStage *obj) {
     GsRVIEW2 view;
     GsF_LIGHT light;
     s32 dist;
-    s32 h = obj->model_height > 40 ? obj->model_height : 240;
-    s32 d = obj->model_depth > 40 ? obj->model_depth : 200;
-    s32 base_dist;
+    s32 proj = obj->cam_proj > 20 ? obj->cam_proj : 125;
     s32 cy, sy, cp, sp;
     s32 horiz;
 
     if (layer3d == NULL) {
         return;
     }
-    base_dist = d > 400 ? (d * 155 / 100) : (h * 9 + 1100);
-    if (base_dist < 1700) {
-        base_dist = 1700;
-    }
-    dist = base_dist * obj->cam_zoom / 100;
+    dist = (obj->cam_dist > 500 ? obj->cam_dist : 5500) * obj->cam_zoom / 100;
     if (dist < 600) {
         dist = 600;
     }
@@ -498,7 +493,7 @@ static void bs_update_camera(BestiaryStage *obj) {
     horiz = (dist * cp) >> 12;
 
     view.vrx = 0;
-    view.vry = -(h * 6 / 10);
+    view.vry = -obj->cam_target_y;
     view.vrz = 0;
     view.vpx = (horiz * sy) >> 12;
     view.vpy = view.vry - ((dist * sp) >> 12);
@@ -506,9 +501,9 @@ static void bs_update_camera(BestiaryStage *obj) {
     view.rz = 0;
     view.super = NULL;
 
-    GsSetProjection(125);
+    GsSetProjection(proj);
     GsSetRefView2(&view);
-    layer3d->save_camera(layer3d, 1, 125);
+    layer3d->save_camera(layer3d, 1, proj);
 
     if (obj->model_sil) {
         light.vx = 0;
@@ -607,22 +602,39 @@ static void bs_tick_model_loader(BestiaryStage *obj) {
         {
             FightstgPos vram_pos = { 0x200, 0 };
             s32 seen = def_bestiary_ext_seen(e);
+            const s16 *eye, *tgt;
+            s32 proj;
 
             obj->model = fightstg_model_create_idle(mrec->model_file, mrec->anim_file, vram_pos, &obj->mparams);
             obj->loaded_model_file = mf;
             obj->loaded_anim_file = af;
             obj->loaded_entry_idx = obj->pending_entry_idx;
             obj->loaded_phase = obj->phase;
-            obj->model_height = mrec->height > 20 ? mrec->height : 240;
+
+            /* Frame with the disc's own showcase preset (type A: preset 8, same as battle Tag/Digivolve;
+             * type B: preset 0, same as battle enemy idle). Scale projection from battle's 240px height
+             * to the 82px Bestiary viewport so every species fits without clipping. */
+            if (fightstg_models.is_b != 0) {
+                FightstgModelRecordB *brec = (FightstgModelRecordB *)mrec;
+                eye = brec->camera_eyes[0];
+                tgt = brec->camera_targets[0];
+                proj = brec->camera_projections[0];
+            } else {
+                eye = mrec->camera_eyes[8];
+                tgt = mrec->camera_targets[8];
+                proj = mrec->camera_projections[8];
+            }
             {
-                double ex = (double)(mrec->camera_eyes[0][0] - mrec->camera_targets[0][0]);
-                double ey = (double)(mrec->camera_eyes[0][1] - mrec->camera_targets[0][1]);
-                double ez = (double)(mrec->camera_eyes[0][2] - mrec->camera_targets[0][2]);
+                double ex = (double)(eye[0] - tgt[0]);
+                double ey = (double)(eye[1] - tgt[1]);
+                double ez = (double)(eye[2] - tgt[2]);
                 s32 cam_d = (s32)sqrt(ex * ex + ey * ey + ez * ez);
-                obj->model_depth = cam_d > 500 ? (cam_d * 135 / 100) : (mrec->depth > 20 ? mrec->depth * 6 : 1200);
+                obj->cam_target_y = tgt[1];
+                obj->cam_dist = cam_d > 500 ? cam_d : 5500;
+                obj->cam_proj = (proj > 40 ? proj : 240) * 45 / 100;
             }
             obj->cam_yaw = 320;
-            obj->cam_pitch = 160;
+            obj->cam_pitch = 120;
             obj->cam_zoom = 100;
             obj->auto_rot = 1;
 
@@ -794,7 +806,7 @@ static void bs_stage_update(BestiaryStage *obj) {
         bg->set_bg_color(bg, 6, 13, 30);
 
         vp = gfx_module.funcs.create_layer(&r_vp, 0xC, BS_LAYER_3D);
-        vp->set_draw_offset(vp, BS_VP_X + BS_VP_W / 2, BS_VP_Y + BS_VP_H / 2 + 8);
+        vp->set_draw_offset(vp, BS_VP_X + BS_VP_W / 2, BS_VP_Y + BS_VP_H / 2);
         vp->alloc_callbacks(vp, 0x60);
 
         ui = gfx_module.funcs.create_layer(&r_full, 2, BS_LAYER_UI);
@@ -802,8 +814,11 @@ static void bs_stage_update(BestiaryStage *obj) {
 
         obj->loaded_entry_idx = -1;
         obj->pending_entry_idx = -1;
+        obj->cam_target_y = 1600;
+        obj->cam_dist = 5500;
+        obj->cam_proj = 125;
         obj->cam_yaw = 320;
-        obj->cam_pitch = 160;
+        obj->cam_pitch = 120;
         obj->cam_zoom = 100;
         obj->auto_rot = 1;
         obj->step = 0;
