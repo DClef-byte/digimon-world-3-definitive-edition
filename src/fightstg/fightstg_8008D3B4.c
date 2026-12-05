@@ -5205,9 +5205,10 @@ typedef struct FightstgBattleMenu {
 #define FIGHTSTG_BMENU_TAG 3
 #define FIGHTSTG_BMENU_INSPECT 6
 #define FIGHTSTG_BMENU_BLINK 8 /* ticks of each look of the full Blast tab */
-#define FIGHTSTG_BMENU_WIDE_SHIFT 110 /* % of the widescreen pad the block follows in widescreen: 110 is the minimum
-                                       * where the words clear the seam between the 4:3 buffer and the wide canvas
-                                       * (100..109 leave the band over the commands) */
+#define FIGHTSTG_BMENU_WIDE_SHIFT 100 /* % of the widescreen pad the block follows in widescreen: 100 keeps it at the
+                                       * canvas's left edge. It was 110 to keep the words off the 8 columns past the
+                                       * 4:3 buffer's edge, where the wide renderer took a word's untextured strokes for
+                                       * full-screen 2D (psxstack render_gpu_wide.c wide_full_width; issue #7) */
 
 /* The places (4:3 screen), one compact block in the left middle: the shoulders' two rows on top, L2/L1 at the block's
  * left and R2/R1 at its right, then the face diamond below them on a dark rhombus of its own, so it reads as the pad's
