@@ -12,7 +12,7 @@
   the party's flee against it drops to 50%.
 - 12 Super Rares, one Digimon each, no repeats, **unlocked in sequence**: all are listed with the recommended level, the
   next opens when the previous is finished, finished ones can be repeated, the active one can be cancelled (the target
-  heals). Levels 29 to 61, HP 15000 to 30000.
+  heals). Levels 29 to 61, HP 15900 to 30000 (the early targets' bars are lower so that their damage percent stays near 300%).
 - Each has a fixed territory: a sector (North/East/Central/West/South, a hand-made table) of one server.
 - The target sits on a **random map** of the territory at a reachable **point**; a **temperature compass** guides between
   maps (graph distance) and inside a map (distance to the point). Stepping on the point starts the battle. The compass
@@ -28,7 +28,7 @@
 
 ### Data
 
-- `def_super_rares[13]` in `definitive_hunt_targets.c` (battle, slot, level, HP, sector, server, area, species, price).
+- `def_super_rares[13]` in `definitive_hunt_targets.c` (battle, slot, level, HP, sector, server, area, species, price, `stat_scale`, `damage_pct`).
   Row 0 is the tutorial `{204, 1, 3, 480, 2, 0, 0x1D, Ogremon, 1500}`; then the 12 in level order. The `area` field >=
   0 restricts a hunt to one area (the tutorial); -1 uses the whole sector. Crystal price 8000 to 16000; crystals are
   sold at the Sepikmon's board (Square), not at the Black Market. Super Rares by order: MasterTyrannomon (29),
@@ -53,9 +53,24 @@
 - Win: a crystal (cap `DEF_SUPER_CRYSTAL_CAP` 99), the hunt ends, `def_super_won_take` feeds the panel.
   `def_super_crystal_sell` returns the row's price.
 - Rare chain inside the territory starts at 2 wins, sure at 6; a party flee against a regional Rare there is 50%.
-- **Toughness**: every hit of the player on a Super Rare (not the tutorial's Ogremon) passes through `def_super_damage`
-  (`DEF_SUPER_DAMAGE_PCT`, hooked after `wfightmn_cap_damage` in `fightstg_8008D3B4.c`), currently **100%** (no
-  reduction, kept as a tuning knob).
+- **Pace** (the hit of the player on a Super Rare, not the tutorial's Ogremon, passes through `def_super_damage`, hooked
+  after `wfightmn_cap_damage` in `fightstg_8008D3B4.c`; constants in `definitive.h`). The enemy's stats are flat
+  across levels 29 to 61 (DEF ~750) while the player's grow until about level 36, so what makes the hunts last the same is
+  the target's own `damage_pct` (160% to 301% of the player's damage), not its stats; the table was calibrated to a
+  player of the recommended level (best attack stat from the cloud saves: ~480 at level 29, ~800 at 35-37, ~900 from 46) who
+  needs ~5.5 hits on a weakness to make the first target flee, up to 10 for the last. Then, in order:
+  - **Level**: the damage of the striking partner under the hunt's recommended level keeps `DEF_SUPER_UNDER_LEVEL_PCT`
+    (85%) per missing level, never under `DEF_SUPER_UNDER_FLOOR_PCT` (5%); level above it adds nothing (the stats of the
+    level are the bonus).
+  - **Cap per action**: an action takes at most `DEF_SUPER_ACTION_CAP_PCT` (8%) of its full bar, shared among the hits of
+    a multi-hit; it does not loosen with the level, so a level 99 never flattens a hunt. Without it a forte physical
+    blow with a critical or Misshukikou (technique 210) took 50-105% of the bar at 300%.
+  - **Floor per battle**: it never goes under `DEF_SUPER_FLEE_PCT` + the cap below where the battle started (the
+    flight is only checked on its turn, an extra action may come before), unless the blessed Blast keeps it from
+    fleeing.
+  - The total is always under the cap, so the s16 HP cannot wrap and heal it. Instant knockout (`blocked[4]`) and the item
+    0x55 (a fifth of its HP, `blocked[5]`) are blocked by `def_super_scale`; `blocked[5]` also stops the party's drain
+    accessories in these battles. Poison, counters and item damage do not pass through the hook.
 - **The Blast opens at the Ogremon** (`blast_unlocked` in `definitive.c`): the button and the DV Plug only work in the tutorial
   hunt's battle and for good once it is won. Igor gives the Plug on his Seiryu visit (`TALK05` 20, `def_story_igor_done`).
   **The blessed Blast** (the tutorial's battle, or the first Blast of the game: story bit `DEF_STORY_BLAST_FIRST`): the Plug

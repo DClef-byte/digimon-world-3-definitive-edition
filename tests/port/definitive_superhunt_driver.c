@@ -47,9 +47,9 @@ const int def_map_node_count = 6;
 /* Hunt 0: battle 5's second enemy, level 40, 10000 HP, sector 0 of the first server; hunt 1 sector 1; hunt 2 (a
  * tutorial's shape) only area 1 of sector 0. */
 const DefSuperRare def_super_rares[DEF_SUPER_COUNT] = {
-    { 5, 1, 40, 10000, 0, 0, -1, 301, 9000, 20 },
-    { 6, 0, 50, 20000, 1, 0, -1, 400, 12000, 25 },
-    { 7, 0, 3, 480, 0, 0, 1, 34, 1500, 8 },
+    { 5, 1, 40, 10000, 0, 0, -1, 301, 9000, 20, 0 },
+    { 6, 0, 50, 20000, 1, 0, -1, 400, 12000, 25, 300 },
+    { 7, 0, 3, 480, 0, 0, 1, 34, 1500, 8, 0 },
 };
 
 static int failures;
@@ -130,6 +130,8 @@ int main(void) {
           records_state.enemies[0].digimon == 301 && records_state.enemies[0].level == 40 &&
               records_state.enemies[0].hp == 10000 && records_state.enemies[0].stat_scale == 20 &&
               records_state.enemies[1].digimon == 0 && records_state.enemies[2].digimon == 0 && def_super_hp_left() == 10000);
+    check("no instant knockout and no item 0x55 against a Super Rare",
+          records_state.blocked[4] == 1 && records_state.blocked[5] == 1);
     check("the party cannot flee from the tutorial hunt", def_hunt_flee() == 0);
     check("it flees once it has lost DEF_SUPER_FLEE_PCT of its full HP in the battle, not before, nor when it falls",
           !def_super_should_flee(10000 - 2499) && def_super_should_flee(10000 - 2500) && !def_super_should_flee(0));
@@ -295,6 +297,8 @@ int main(void) {
     def_super_step(def_super_map(), 0, 0);
     def_super_set_points(points, 3, 20, 20);
     def_super_step(def_super_map(), 300, 200);
+    check("the tutorial's hits are whole: no percent, no cap, no level",
+          def_super_damage(0, 5000, 3, 1, 480) == 5000);
     check("tutorial Ogremon blocks player flee while target flee and precision proximity work",
           def_super_tutorial_battle() && def_hunt_flee() == 0 &&
               def_super_proximity(def_super_map(), 300, 200) == 100 &&
@@ -326,6 +330,40 @@ int main(void) {
     check("after 15 player flees, Super Rare stays active, keeps HP, caps meets at DEF_SUPER_MEETS_CAP, notes player flee",
           def_super_active() == 1 && def_super_hp_left() == 18000 && def_super_meets() == DEF_SUPER_MEETS_CAP &&
               def_super_fled_take() == DEF_SUPER_FLED_PLAYER && def_super_fled_take() == DEF_SUPER_FLED_NONE);
+    def_super_cancel();
+
+    /* The player's damage on a Super Rare (hunt 1: recommended level 50, 20000 HP, 300%): the percent, the level, the cap per
+     * action shared among the hits, the floor of a battle, and what is left alone. */
+    def_super_reset();
+    memset(rec, 0, sizeof(rec));
+    rec[1] = 1;
+    def_super_record_read(rec);
+    next_value = 0;
+    def_super_start(1);
+    def_super_step(def_super_map(), 0, 0);
+    def_super_set_points(points, 3, 0, 0);
+    def_super_step(def_super_map(), 300, 200);
+    set_up_battle();
+    check("the battle is hunt 1's, the bar 20000 in its units", def_super_battle_ready() && def_super_hp_start(20000) == 20000);
+    check("the enemy's own blows and a missed hit are not touched", def_super_damage(1, 100, 1, 50, 20000) == 100 &&
+                                                                    def_super_damage(0, 0, 1, 50, 20000) == 0);
+    check("its percent: 300% at the recommended level", def_super_damage(0, 100, 1, 50, 20000) == 300);
+    check("above the recommended level nothing is added", def_super_damage(0, 100, 1, 99, 20000) == 300);
+    check("an action takes at most DEF_SUPER_ACTION_CAP_PCT of the bar (1600 of 20000)", def_super_damage(0, 1000, 1, 50, 20000) == 1600);
+    check("the hits of an action share the cap: 4 hits, 400 each", def_super_damage(0, 1000, 4, 50, 20000) == 400);
+    check("under the level: 85% of the damage left per missing level, down to the floor",
+          def_super_damage(0, 100, 1, 48, 20000) == 216 && def_super_damage(0, 100, 1, 45, 20000) == 129 &&
+              def_super_damage(0, 100, 1, 40, 20000) == 51 && def_super_damage(0, 100, 1, 30, 20000) == 15 &&
+              def_super_damage(0, 100, 1, 1, 20000) == 15);
+    check("a level not known (0) is not punished", def_super_damage(0, 100, 1, 0, 20000) == 300);
+    check("a battle does not take it past DEF_SUPER_FLEE_PCT + the cap below its start: what is left before the floor, then 1",
+          def_super_damage(0, 1000, 1, 50, 14000) == 600 && def_super_damage(0, 1000, 1, 50, 13400) == 1 &&
+              def_super_damage(0, 1000, 1, 50, 13000) == 1 && def_super_damage(0, 1000, 2, 50, 14000) == 300);
+    check("the s16 of its HP is safe: a hit of 9999 at 300% is cut to the cap, not wrapped",
+          def_super_damage(0, 9999, 1, 50, 20000) == 1600 && def_super_damage(0, 9999, 20, 50, 20000) == 80);
+    def_super_blast_note();
+    check("the blessed Blast keeps it from fleeing: the floor of the battle is gone, the cap of the action stays",
+          def_super_damage(0, 1000, 1, 50, 13000) == 1600);
     def_super_cancel();
 
     on = 0;

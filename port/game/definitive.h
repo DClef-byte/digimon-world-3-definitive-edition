@@ -446,9 +446,18 @@ void def_hunt_savestate(struct PortState *s);
 #define DEF_HUNT_AREAS 0x2E          /* the world map areas of a server (ststatus_map_areas & 0x7F) */
 #define DEF_HUNT_SECTORS 5           /* North, East, Center, West, South (hand-made) */
 #define DEF_SUPER_FLEE_PCT 25        /* of its full HP lost in one battle: it flees */
-/* The hits a Super Rare takes (but the tutorial's) do this percent of their damage (100 = full damage, hook kept as a
- * tuning knob; was 50, which stacked with persona guards/resists and high DEF/SPI to drag hunts out). */
-#define DEF_SUPER_DAMAGE_PCT 100
+/* What the player's hits do to a Super Rare (but the tutorial's; def_super_damage, definitive_superhunt.c). Every target has
+ * the same bar (HP 30000 or less) and its own DefSuperRare.damage_pct, so the hunts all last about the same for a player of
+ * the recommended level: the damage the stats of that level do, times the target's percent. Then, in this order:
+ *  - the party's level (the one that strikes) below the hunt's recommended: DEF_SUPER_UNDER_LEVEL_PCT per missing level,
+ *    never under DEF_SUPER_UNDER_FLOOR_PCT, so a hunt cannot be done early with stats alone; above it nothing changes;
+ *  - an action takes at most DEF_SUPER_ACTION_CAP_PCT of the full bar (the hits of a multi-hit action share it), so no
+ *    build, critical or Blast flattens a hunt however high its level; it does not loosen with the level;
+ *  - a battle never takes it under DEF_SUPER_FLEE_PCT + the action cap below where it started (the flight is only
+ *    checked on its turn, an extra action may come before), unless the blessed Blast keeps it from fleeing. */
+#define DEF_SUPER_ACTION_CAP_PCT 8   /* of its full bar */
+#define DEF_SUPER_UNDER_LEVEL_PCT 85 /* the damage left for each level the party is under the hunt's */
+#define DEF_SUPER_UNDER_FLOOR_PCT 5  /* ...and the least it falls to */
 /* The blessed Blast: the tutorial hunt's battle, and the first Blast of the whole game wherever it comes (a player who
  * beats the Ogremon without one still has it for his first hard fight). Igor's DV Plug used for it costs no TP, the form
  * carries this much more boost, and a Super Rare no longer flees from that battle once it is set off. */
@@ -473,6 +482,7 @@ typedef struct DefSuperRare {
     short species;         /* the target's species (its name on the Sepikmon's list) */
     unsigned short price;  /* its crystal's price at the Black Market, in Bits */
     short stat_scale;      /* base stat_scale (/ 16), 0 keeps the source battle's */
+    short damage_pct;      /* percent of the player's damage it takes (0 = 100): the hunt's pace, see DEF_SUPER_ACTION_CAP_PCT */
 } DefSuperRare;
 extern const DefSuperRare def_super_rares[DEF_SUPER_COUNT];
 extern const signed char def_hunt_sector_of[DEF_HUNT_AREAS];
@@ -539,7 +549,8 @@ void def_super_scale(void);
 int def_super_hp_start(int max_hp);
 int def_super_tutorial_battle(void); /* 1 while the tutorial hunt's battle is the one being fought */
 void def_super_blast_note(void);     /* the blessed Blast was set off in a Super Rare's battle: the target stops fleeing */
-int def_super_damage(int side, int damage);
+/* `hits`: the hits the action lands (the cap is shared among them); `level`: the striking partner's; `hp_now`: the target's HP. */
+int def_super_damage(int side, int damage, int hits, int level, int hp_now);
 int def_super_should_flee(int hp_now);
 void def_super_battle_end(int result, int hp);
 /* The candidate points of the target's map (x, y pairs): the field gives the walkable encounter tiles, the player

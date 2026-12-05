@@ -12863,7 +12863,10 @@ void fightstg_action_run(u8 side, s32 id) {
                                                    fightstg_action.effects[9] ? fightstg_action.hit_count : 0);
     }
 #ifdef PC_PORT
-    fightstg_action.damage = def_super_damage(side, fightstg_action.damage); /* a Super Rare takes half (the hunt's rhythm) */
+    /* A Super Rare's pace: its percent, the party's level, and a cap per action shared among the hits (definitive.h). */
+    fightstg_action.damage = def_super_damage(side, fightstg_action.damage, fightstg_action.effects[9] ? fightstg_action.hit_count : 1,
+                                              fightstg_rules.stats[0].level,
+                                              fightstg_battle.state.members[1][fightstg_battle.state.current[1]].hp);
     fightstg_action.damage = def_super_bell_damage(side, fightstg_action.damage); /* Demon Bell: halved direct damage */
 #endif
 }

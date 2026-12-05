@@ -286,7 +286,13 @@ int def_super_map(void) {
 }
 
 int def_super_hp_left(void) {
-    return st.active >= 0 ? def_super_rares[st.active].hp - st.lost : 0;
+    int left;
+
+    if (st.active < 0) {
+        return 0;
+    }
+    left = def_super_rares[st.active].hp - st.lost;
+    return left < 1 ? 1 : left; /* a hunt saved under a table with a bigger bar never opens a battle with no HP */
 }
 
 int def_super_meets(void) {
@@ -491,6 +497,10 @@ void def_super_scale(void) {
     }
     e.stat_scale = (short)(e.stat_scale * (100 + DEF_SUPER_BUFF_PCT * st.meets) / 100);
     records_state.enemies[0] = e;
+    /* No instant knockout and no item 0x55 (a fifth of its HP) against a Super Rare: neither goes through def_super_damage,
+     * and a hunt would end in one blow. [5] also keeps the party's drain accessories from healing in these battles. */
+    records_state.blocked[4] = 1;
+    records_state.blocked[5] = 1;
     run.hp_max = t->hp;
     run.hp_start = (short)def_super_hp_left();
 }
@@ -518,13 +528,45 @@ void def_super_blast_note(void) {
     }
 }
 
-/* The player's hit on a Super Rare: its share (DEF_SUPER_DAMAGE_PCT), never to nothing. The tutorial's hits are whole. */
-int def_super_damage(int side, int damage) {
+/* The player's hit on a Super Rare (the shape of it is DEF_SUPER_ACTION_CAP_PCT's comment). The tutorial's hits are whole.
+ * The action's damage may reach the target as `damage` times `hits` (the game adds them and cuts at 9999), and the
+ * target's HP is an s16: the total is kept under the cap, never past what could wrap it. */
+int def_super_damage(int side, int damage, int hits, int level, int hp_now) {
+    const DefSuperRare *t;
+    long total, room;
+    int pct, factor, i;
+
     if (side != 0 || damage <= 0 || !def_super_battle_ready() || st.active == DEF_SUPER_TUTORIAL || !def_on()) {
         return damage;
     }
-    damage = damage * DEF_SUPER_DAMAGE_PCT / 100;
-    return damage < 1 ? 1 : damage;
+    t = &def_super_rares[st.active];
+    hits = hits < 1 ? 1 : hits;
+    pct = t->damage_pct > 0 ? t->damage_pct : 100;
+    total = (long)damage * pct / 100;
+    if (level > 0 && level < t->level) {
+        factor = 100;
+        for (i = level; i < t->level && factor > DEF_SUPER_UNDER_FLOOR_PCT; i++) {
+            factor = factor * DEF_SUPER_UNDER_LEVEL_PCT / 100;
+        }
+        factor = factor < DEF_SUPER_UNDER_FLOOR_PCT ? DEF_SUPER_UNDER_FLOOR_PCT : factor;
+        total = total * factor / 100;
+    }
+    total *= hits;
+    room = (long)run.hp_max * DEF_SUPER_ACTION_CAP_PCT / 100; /* what one action may take, in the battle's units */
+    if (total > room) {
+        total = room;
+    }
+    if (!run.blasted && hp_now > 0) { /* it flees at DEF_SUPER_FLEE_PCT on its turn: do not go far past it before then */
+        room = (long)hp_now - ((long)run.hp_start - (long)run.hp_max * (DEF_SUPER_FLEE_PCT + DEF_SUPER_ACTION_CAP_PCT) / 100);
+        if (room < hits) {
+            room = hits;
+        }
+        if (total > room) {
+            total = room;
+        }
+    }
+    total /= hits;
+    return total < 1 ? 1 : (int)total;
 }
 
 int def_super_should_flee(int hp_now) {

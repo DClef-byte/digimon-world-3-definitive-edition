@@ -524,7 +524,7 @@ int def_super_battle(void);
 void def_super_scale(void);
 int def_super_hp_start(int max_hp);
 int def_super_should_flee(int hp_now);
-int def_super_damage(int side, int damage);
+int def_super_damage(int side, int damage, int hits, int level, int hp_now);
 int def_super_tutorial_battle(void);
 #define DEF_SUPER_FLED_NONE 0
 #define DEF_SUPER_FLED_TARGET 1
