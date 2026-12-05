@@ -19,6 +19,10 @@
 extern s32 fieldmenu_anim_pictures[6];
 extern void fieldstg_rush_reset(void);
 extern s32 fieldstg_rush_asking(void); /* the Overlevel Rush's question is up: the player walks, nothing else may start */
+/* A port screen (the Guide, the Guardromon's, the Black Market's ...) owned the field on the manager's last idle frame.
+ * They set event_running, not menu_open (the scripts read menu_open), so the icons, which hide only for menu_open,
+ * still drew over them: an exit's arrow on layer 0x1002's entry 1, above the screens' panels on entry 2 (issue #37). */
+static s32 fieldstg_port_screen;
 #endif
 
 /* A frame of a sprite animation (fieldstg_actor_effect_anims, fieldstg_spots_open_anim, fieldstg_spots_effect_anims):
@@ -404,6 +408,9 @@ void fieldstg_icon_draw(FieldstgIcon *obj) {
     if (obj->actor == NULL) {
         return;
     }
+    if (fieldstg_port_screen) {
+        return;
+    }
 #endif
     pos.x = obj->actor->pixel_pos.x;
     pos.y = obj->actor->pixel_pos.y - (obj->actor->height >> 8);
@@ -444,6 +451,11 @@ void fieldstg_icon_update(FieldstgIcon *obj) {
         if (fieldstg_stage.menu_open != 0) {
             break;
         }
+#ifdef PC_PORT
+        if (fieldstg_port_screen) {
+            break; /* held as under the field menu */
+        }
+#endif
         switch (obj->base.step) {
         case 0:
         default:
@@ -1919,6 +1931,7 @@ void fieldstg_manager_update(FieldstgManager *obj, FieldstgManagerData *data) {
         case 0:
         default:
 #ifdef PC_PORT
+            fieldstg_port_screen = 1;
             if (dw3_travel_frame()) {
                 break; /* the Guardromon's SAVE / TELEPORT screen owns the field */
             }
@@ -1932,6 +1945,7 @@ void fieldstg_manager_update(FieldstgManager *obj, FieldstgManagerData *data) {
             if (def_gym_frame()) {
                 break; /* a gym trainer's question and the gym's guide */
             }
+            fieldstg_port_screen = 0;
             def_superhunt_compass(); /* after every screen: drawn before them, it was laid over the Guide (#31) */
             def_story_frame();  /* the Velvet Room's story hooks: a talk on the player holds the field */
             dw3_velvet_frame(); /* the Velvet Room's portal: it owns no screen */
