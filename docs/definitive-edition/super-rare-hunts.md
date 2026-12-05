@@ -18,7 +18,7 @@
   maps (graph distance) and inside a map (distance to the point). Stepping on the point starts the battle. The compass
   also shows up to 3 exits outside the territory, to lead the player there.
 - The target fights alone; losing **25% of its bar** in a fight makes it flee to another random map, **keeping the HP
-  lost**; each re-meeting gives **+20% to all stats**, stacking. Fleeing or losing keeps the hunt open. The Rush never
+  lost**; each re-meeting gives **+10% to all stats**, stacking. Fleeing or losing keeps the hunt open. The Rush never
   skips a Super Rare. Leaving the territory leaves the target where it was.
 - Reward: **1 crystal per hunt**, which sells high; no big Bits or XP bonus.
 - Colour: a palette swap on Super Rares and regional Rares.
@@ -48,14 +48,14 @@
 - The point: the field sends candidates (`fieldstg_super_points` in `src/fieldstg/fieldstg_80087DB0.c`: a flood fill of 8
   neighbours over the collision layer in 16 px cells, seeded at the walkable floor nearest the player, encounter tiles
   only); the chosen point is the one at 2/3 of the distance.
-- Battle: one enemy, the HP that is left, `stat_scale` +20% per re-meeting (`def_super_scale`, capped at 10 meetings), flee
+- Battle: one enemy, the HP that is left, `stat_scale` +10% per re-meeting (`def_super_scale`, capped at 10 meetings), flee
   after losing 25% of the bar in one fight (counted in battle units, Super Hard included); the party's flee always works.
 - Win: a crystal (cap `DEF_SUPER_CRYSTAL_CAP` 99), the hunt ends, `def_super_won_take` feeds the panel.
   `def_super_crystal_sell` returns the row's price.
 - Rare chain inside the territory starts at 2 wins, sure at 6; a party flee against a regional Rare there is 50%.
-- **Toughness**: the battle's HP is an `s16`, so a bar cannot be doubled; every hit of the player on a Super Rare
-  (not the tutorial's Ogremon) does `DEF_SUPER_DAMAGE_PCT` 50% (`def_super_damage`, hooked after `wfightmn_cap_damage` in
-  `fightstg_8008D3B4.c`): each 25% before the flee takes twice as long.
+- **Toughness**: every hit of the player on a Super Rare (not the tutorial's Ogremon) passes through `def_super_damage`
+  (`DEF_SUPER_DAMAGE_PCT`, hooked after `wfightmn_cap_damage` in `fightstg_8008D3B4.c`), currently **100%** (no
+  reduction, kept as a tuning knob).
 - **The Blast opens at the Ogremon** (`blast_unlocked` in `definitive.c`): the button and the DV Plug only work in the tutorial
   hunt's battle and for good once it is won. Igor gives the Plug on his Seiryu visit (`TALK05` 20, `def_story_igor_done`).
   **The blessed Blast** (the tutorial's battle, or the first Blast of the game: story bit `DEF_STORY_BLAST_FIRST`): the Plug

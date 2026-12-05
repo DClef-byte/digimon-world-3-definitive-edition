@@ -446,16 +446,15 @@ void def_hunt_savestate(struct PortState *s);
 #define DEF_HUNT_AREAS 0x2E          /* the world map areas of a server (ststatus_map_areas & 0x7F) */
 #define DEF_HUNT_SECTORS 5           /* North, East, Center, West, South (hand-made) */
 #define DEF_SUPER_FLEE_PCT 25        /* of its full HP lost in one battle: it flees */
-/* The hits a Super Rare takes (but the tutorial's) do this percent of their damage: the battle's HP is an s16, so its bar
- * cannot be doubled (the rows already hold 15000 to 30000); halving the damage is the same, and each 25% takes twice as
- * long to take off (the flee-and-chase rhythm is the hunt). */
-#define DEF_SUPER_DAMAGE_PCT 50
+/* The hits a Super Rare takes (but the tutorial's) do this percent of their damage (100 = full damage, hook kept as a
+ * tuning knob; was 50, which stacked with persona guards/resists and high DEF/SPI to drag hunts out). */
+#define DEF_SUPER_DAMAGE_PCT 100
 /* The blessed Blast: the tutorial hunt's battle, and the first Blast of the whole game wherever it comes (a player who
  * beats the Ogremon without one still has it for his first hard fight). Igor's DV Plug used for it costs no TP, the form
  * carries this much more boost, and a Super Rare no longer flees from that battle once it is set off. */
 #define DEF_SUPER_TUTORIAL_BOOST_PCT 50
-#define DEF_SUPER_BUFF_PCT 20        /* its stats, each battle after the first: +this % of the base, cumulative */
-#define DEF_SUPER_MEETS_CAP 10       /* the buff stops growing here (+200%) */
+#define DEF_SUPER_BUFF_PCT 10        /* its stats, each battle after the first: +this % of the base, cumulative */
+#define DEF_SUPER_MEETS_CAP 10       /* the buff stops growing here (+100%) */
 #define DEF_SUPER_CRYSTAL_CAP 99
 #define DEF_SUPER_RARE_CHAIN_MIN 1   /* in the hunt's territory a Rare Target may come from 2 wins... */
 #define DEF_SUPER_RARE_CHAIN_SURE 6  /* ...20% more each win, certain at 6 */
