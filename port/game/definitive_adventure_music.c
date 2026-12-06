@@ -1,10 +1,11 @@
-/* Digimon Adventure ("Butter-Fly") music (tools/gen_adventure_music.py): played by the game's LIBSND from a SEP
- * generated from a local MIDI, on the samples of BGM031 (sound bank 33) with BOSS02's vag 8 guitar sample
- * copied into vag 14 and program 5 retargeted to it.
+/* Digimon Adventure ("Butter-Fly") music (tools/gen_adventure_music.py): Thymm Rayne's octet arrangement (credited in
+ * the README, docs/THIRD_PARTY.md and port/music/README.md), played by the game's LIBSND from a SEP generated from the
+ * committed MIDI, on the samples of BGM031 (sound bank 33) with BOSS02's vag 8 guitar sample copied into vag 14 and
+ * program 5 retargeted to it. The guitar is the game's data: it is read from the player's disc
+ * (definitive_bank_sample.c), never built in.
  *
- * The score is in definitive_adventure_music.inc, which is generated and not committed. Without it (no MIDI or no disc
- * when it was generated) dw3_adventure_music_available() returns 0, dw3_adventure_music() is a no-op, and all sound
- * hooks cleanly do nothing.
+ * The score is in definitive_adventure_music.inc, generated at configure time and not committed. Without it
+ * dw3_adventure_music_available() returns 0, dw3_adventure_music() is a no-op, and all sound hooks cleanly do nothing.
  *
  * Uses its own bank id (DW3_ADVENTURE_BANK = 73, after DW3_VELVET_BANK = 72) so BGM031 and Velvet keep their own
  * scores and bank edits. */
@@ -16,6 +17,7 @@
 #include "psxstack/spu.h"
 
 void port_log(const char *fmt, ...); /* psxstack/port_runtime.h's */
+u8 *dw3_bank_sample(s32 bank, int vag, u32 *size); /* definitive_bank_sample.c */
 
 #define DW3_ADVENTURE_BANK 73 /* sound_banks has 72 slots (0..71), 72 is Velvet, 73 is Adventure */
 #define BGM031 33             /* the disc's bank this one copies (SOUND/BGM031) */
@@ -33,6 +35,8 @@ extern SoundBank *sound_banks[];
 #ifdef ADV_HAVE_SCORE
 
 static SoundBank adv_bank;
+static u8 *adv_guitar;      /* BOSS02's sample, read from the disc the first time the bank loads */
+static u32 adv_guitar_size;
 static int adv_reverb_live; /* this score raised the reverb depth: the game's own is 0 (sound_init) */
 
 static u16 rd16(const u8 *p) {
@@ -165,16 +169,21 @@ void dw3_adventure_sound_body(s32 id, s32 *buffer, s32 spu_addr) {
     if (id != DW3_ADVENTURE_BANK || (head = vab_head(buffer)) == NULL) {
         return;
     }
+    if (adv_guitar == NULL &&
+        (adv_guitar = dw3_bank_sample(ADV_GUITAR_BANK, ADV_GUITAR_BANK_VAG, &adv_guitar_size)) == NULL) {
+        port_log("adventure music: the guitar could not be read from the disc: its slot keeps BGM031's sample");
+        return;
+    }
     sizes = head + 0x20 + 0x800 + 0x200 * rd16(head + 0x12);
     for (i = 1; i < ADV_GUITAR_VAG; i++) {
         addr += (u32)rd16(sizes + 2 * i) * 8;
     }
-    if (sizeof(adv_guitar) > (u32)rd16(sizes + 2 * ADV_GUITAR_VAG) * 8) {
-        port_log("adventure music: the guitar sample (%u bytes) does not fit its slot", (unsigned)sizeof(adv_guitar));
+    if (adv_guitar_size > (u32)rd16(sizes + 2 * ADV_GUITAR_VAG) * 8) {
+        port_log("adventure music: the guitar sample (%u bytes) does not fit its slot", (unsigned)adv_guitar_size);
         return;
     }
     spu_write16(0x1A6, (uint16_t)(addr >> 3)); /* transfer address, in units of 8 bytes */
-    spu_dma_write((const uint16_t *)adv_guitar, sizeof(adv_guitar) / 2);
+    spu_dma_write((const uint16_t *)adv_guitar, adv_guitar_size / 2);
 #else
     (void)id;
     (void)buffer;

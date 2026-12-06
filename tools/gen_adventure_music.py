@@ -5,10 +5,11 @@
   tools/venv/bin/python tools/gen_adventure_music.py --apply    # write port/game/definitive_adventure_music.inc
   tools/venv/bin/python tools/gen_adventure_music.py --apply --smooth off   # unsmoothed raw pass
 
-Reads a local MIDI from $DW3_ADVENTURE_MIDI (default below); never copies or commits the MIDI into the
-repo. The generated .inc (SEP score, BOSS02 vag 8 guitar sample, and BGM031 tone edits) is gitignored. Without the
-MIDI or the disc nothing is written, an existing .inc is left alone, and port/game/definitive_adventure_music.c reports
-unavailable cleanly so the build works either way.
+Thymm Rayne's octet arrangement, committed in port/music/ (credited there; $DW3_ADVENTURE_MIDI or --midi for
+another). The build runs this at configure time on every platform; the generated .inc (gitignored) holds no game data:
+the SEP score and BGM031's tone edits come from the MIDI and the constants below, and BOSS02's guitar (vag 8) is only
+named: port/game/definitive_bank_sample.c reads it from the player's disc at run time. With a disc the SEP's fit in
+BGM031's buffer and the attack/release table's "before" column are checked too.
 """
 import argparse
 import functools
@@ -23,7 +24,7 @@ sys.path.insert(0, str(ROOT / "tests/sound"))
 
 OUT = ROOT / "port/game/definitive_adventure_music.inc"
 # Thymm Rayne's octet arrangement: https://xivmidi.com/files/05f38f35-7b9d-40ef-9959-dbfe87bde75e
-MIDI_DEFAULT = Path.home() / "Downloads/Digimon Adventure OP1 - Butterfly (Full) - Octet - Thymm Rayne.mid"
+MIDI_DEFAULT = ROOT / "port/music/Digimon Adventure OP1 - Butterfly (Full) - Octet - Thymm Rayne.mid"
 
 BUFFER_SIZE = 0xA000  # sound_buffer_1/2 capacity (40960 bytes)
 
@@ -32,6 +33,7 @@ BANK_DIR = "BGM031"  # sound bank 33
 GUITAR_PROGRAM = 5
 GUITAR_VAG = 14  # spare slot in BGM031 (5824 bytes)
 GUITAR_BANK_DIR = "BOSS02"
+GUITAR_BANK = 36  # sound_banks[36] is BOSS02 (tests/sound/sound_formats.py banks())
 GUITAR_BANK_VAG = 8  # 3872 bytes; copied over vag 14, only program 5 points at it (program 8's flute stays on vag 9)
 
 # Retune program 5's tone to the swapped BOSS02 guitar sample; keep program 8's flute untouched.
@@ -359,15 +361,18 @@ def build_sep(div, tempos, tracks, smooth):
 
 
 # ---- Bank tones & sample ----
-def bgm031_sep_offset_and_tones(smooth):
-    """Return (sep_offset, edits, report) for BGM031."""
-    import disc_files
-    import sound_formats
+def bgm031_disc():
+    """(sep_offset, {(program, tone): record}) of BGM031 from the disc, or (None, None) without one."""
+    try:
+        import disc_files
+        import sound_formats
 
-    exe = disc_files.EXE.read_bytes()
-    id_path = {f.id: f.path for f in disc_files.files()}
-    bank = next(b for _i, b in sound_formats.banks(exe) if id_path[b["header_file"]].endswith(f"/MP{BANK_DIR}.BIN"))
-    hdr_blob = disc_files.read(bank["header_file"])
+        exe = disc_files.EXE.read_bytes()
+        id_path = {f.id: f.path for f in disc_files.files()}
+        bank = next(b for _i, b in sound_formats.banks(exe) if id_path[b["header_file"]].endswith(f"/MP{BANK_DIR}.BIN"))
+        hdr_blob = disc_files.read(bank["header_file"])
+    except (FileNotFoundError, StopIteration, OSError):
+        return None, None
     sep_offset = struct.unpack_from("<2I", hdr_blob, 0)[1]
     vh = sound_formats.parse_vh(sound_formats.sub(hdr_blob, bank["vab_header"]))
     tones = {}
@@ -375,21 +380,29 @@ def bgm031_sep_offset_and_tones(smooth):
     for k, prog in enumerate(used[:vh["programs"]]):
         for t in range(vh["progs"][prog][0]):
             tones[(prog, t)] = vh["tone_recs"][k * 16 + t][2]
+    return sep_offset, tones
 
+
+def bgm031_sep_offset_and_tones(smooth):
+    """Return (sep_offset or None, edits, report) for BGM031. The edits need no disc (whole ADSR words)."""
+    sep_offset, tones = bgm031_disc()
     parts = PARTS_SMOOTH if smooth else PARTS_RAW
     edits, report = [], []
     for name, _ch, prog, _level, _pan in parts:
-        rec = tones[(prog, 0)]
         fields = dict(RETUNE.get(prog, {}))
-        a1, a2 = rec[16], rec[17]
-        sl0 = a1 & 15
+        a1 = a2 = sl0 = None
+        if tones is not None:
+            a1, a2 = tones[(prog, 0)][16], tones[(prog, 0)][17]
+            sl0 = a1 & 15
         if smooth:
             a1n = pick_adsr1(ATTACK_MS[name], DECAY_MS[name], SUSTAIN_LEVEL[name])
             a2n = pick_adsr2(SUSTAIN_SHIFT[name], RELEASE_MS[name])
             fields.update(adsr1=a1n, adsr2=a2n)
-            report.append((name, prog, attack_ms(a1), attack_ms(a1n), sl0, a1n & 15, release_ms(a2), release_ms(a2n)))
+            report.append((name, prog, a1 and attack_ms(a1), attack_ms(a1n), sl0, a1n & 15,
+                           a2 and release_ms(a2), release_ms(a2n)))
         else:
-            report.append((name, prog, attack_ms(a1), attack_ms(a1), sl0, sl0, release_ms(a2), release_ms(a2)))
+            report.append((name, prog, a1 and attack_ms(a1), a1 and attack_ms(a1), sl0, sl0,
+                           a2 and release_ms(a2), a2 and release_ms(a2)))
         if smooth and name in REVERB_PARTS and REVERB_DEPTH > 0:
             fields.update(mode=4)
         if fields:
@@ -420,24 +433,25 @@ def build(smooth, midi):
     div, tempos, tracks = parse_midi(midi)
     sep = build_sep(div, tempos, tracks, smooth)
     sep_offset, edits, report = bgm031_sep_offset_and_tones(smooth)
-    if sep_offset + len(sep) > BUFFER_SIZE:
+    if sep_offset is not None and sep_offset + len(sep) > BUFFER_SIZE:
         raise SystemExit(
             f"SEP ({len(sep)} bytes) at BGM031 offset {sep_offset:#x} exceeds BUFFER_SIZE {BUFFER_SIZE:#x} "
             f"by {sep_offset + len(sep) - BUFFER_SIZE} bytes"
         )
-    return sep_offset, sep, edits, guitar_sample(), report, tracks
+    return sep_offset, sep, edits, report, tracks
 
 
 def render(smooth, midi):
-    sep_offset, sep, edits, guitar, report, tracks = build(smooth, midi)
+    sep_offset, sep, edits, report, tracks = build(smooth, midi)
     out = [
-        "/* Generated by tools/gen_adventure_music.py from a local MIDI and the disc: not committed (it is\n"
-        " * .gitignore'd), not shipped. Digimon Adventure (\"Butter-Fly\") score and BGM031 bank edits. */\n",
+        "/* Generated by tools/gen_adventure_music.py from port/music's MIDI (Thymm Rayne's arrangement): not committed\n"
+        " * (it is .gitignore'd), no game data. Digimon Adventure (\"Butter-Fly\") score and BGM031 bank edits. */\n",
         f"/* smoothing {'on' if smooth else 'off'}; reverb type {REVERB_TYPE} depth {REVERB_DEPTH if smooth else 0}; "
-        f"sep_offset {sep_offset} + {len(sep)} = {sep_offset + len(sep)} / {BUFFER_SIZE} */\n",
+        f"SEP {len(sep)} bytes */\n",
         c_bytes("adv_score", sep),
-        c_bytes("adv_guitar", guitar),
         f"#define ADV_GUITAR_VAG {GUITAR_VAG}\n",
+        f"#define ADV_GUITAR_BANK {GUITAR_BANK} /* {GUITAR_BANK_DIR}: its vag ADV_GUITAR_BANK_VAG, read from the disc */\n",
+        f"#define ADV_GUITAR_BANK_VAG {GUITAR_BANK_VAG}\n",
         f"#define ADV_REVERB_DEPTH {REVERB_DEPTH if smooth else 0}\n",
         "/* program, tone, then vol, center, shift, mode, adsr1, adsr2, vag (-1: the bank's own) */\n",
         "static const int adv_tone_edits[][9] = {\n",
@@ -460,20 +474,23 @@ def main():
         if not args.quiet:
             print(f"no MIDI at {args.midi} (set DW3_ADVENTURE_MIDI): adventure music unavailable")
         return 0
-    try:
-        text, sep_offset, sep, report, tracks = render(args.smooth == "on", args.midi)
-    except (FileNotFoundError, StopIteration, OSError) as e:
-        if not args.quiet:
-            print(f"no disc to read the bank and guitar sample from ({e}): adventure music unavailable")
-        return 0
+    text, sep_offset, sep, report, tracks = render(args.smooth == "on", args.midi)
     if not args.quiet:
-        headroom = BUFFER_SIZE - (sep_offset + len(sep))
         notes = sum(1 for t in tracks.values() for n in t if n[2])
-        print(f"score: {len(sep)} bytes SEP at +{sep_offset:#x} ({sep_offset + len(sep)}/{BUFFER_SIZE}, "
-              f"{headroom} bytes headroom), {notes} notes, smoothing {args.smooth}")
+        if sep_offset is None:
+            print(f"score: {len(sep)} bytes SEP (no disc: its fit in BGM031's buffer is checked by the game), "
+                  f"{notes} notes, smoothing {args.smooth}")
+        else:
+            headroom = BUFFER_SIZE - (sep_offset + len(sep))
+            print(f"score: {len(sep)} bytes SEP at +{sep_offset:#x} ({sep_offset + len(sep)}/{BUFFER_SIZE}, "
+                  f"{headroom} bytes headroom), {notes} notes, smoothing {args.smooth}")
+
+        def f(v, w):
+            return f"{v:>{w}.1f}" if v is not None else f"{'?':>{w}}"
         print(f"{'part':<25}{'prog':>5}{'attack ms':>20}{'SL':>9}{'release ms':>22}")
         for name, prog, a0, a1, sl0, sl1, r0, r1 in report:
-            print(f"{name:<25}{prog:>5}{a0:>8.1f} ->{a1:>7.1f}{sl0:>3}->{sl1:<3}{r0:>10.1f} ->{r1:>8.1f}")
+            sl = f"{sl0 if sl0 is not None else '?':>3}->{sl1 if sl1 is not None else '?':<3}"
+            print(f"{name:<25}{prog:>5}{f(a0, 8)} ->{f(a1, 7)}{sl}{f(r0, 10)} ->{f(r1, 8)}")
     if args.apply:
         if OUT.is_file() and OUT.read_text() == text:
             return 0

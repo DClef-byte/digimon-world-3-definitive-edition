@@ -1,10 +1,11 @@
 /* The Velvet Room's music (tools/gen_velvet_music.py): Aragi Shota's octet arrangement of Aria of the Soul (credited in
- * the README and docs/THIRD_PARTY.md), played by the game's LIBSND from a SEP the generator writes from a local MIDI, on the samples of BGM031 (sound bank
- * 33) with the piano of BOSS01 in the place of BGM031's noise-burst one.
+ * the README, docs/THIRD_PARTY.md and port/music/README.md), played by the game's LIBSND from a SEP the generator writes
+ * from the committed MIDI, on the samples of BGM031 (sound bank 33) with the piano of BOSS01 in the place of BGM031's
+ * noise-burst one. The piano is the game's data: it is read from the player's disc (definitive_bank_sample.c), never
+ * built in.
  *
- * The score is in definitive_velvet_music.inc, which is generated and not committed. Without it (no MIDI or no disc when
- * it was generated) nothing here acts, dw3_velvet_music leaves the room's old music in place, and the game is the one
- * without this file.
+ * The score is in definitive_velvet_music.inc, generated at configure time and not committed. Without it nothing here
+ * acts, dw3_velvet_music leaves the room's old music in place, and the game is the one without this file.
  *
  * A bank id of its own (DW3_VELVET_BANK, past the disc's 71): BGM031 is also the music of other screens, which must
  * keep their own score, and a bank already loaded under its id is not loaded again. The hooks are in src/main/sound.c
@@ -19,6 +20,7 @@
 #include "psxstack/spu.h"
 
 void port_log(const char *fmt, ...); /* psxstack/port_runtime.h's */
+u8 *dw3_bank_sample(s32 bank, int vag, u32 *size); /* definitive_bank_sample.c */
 
 #define DW3_VELVET_BANK 72 /* sound_banks has 72 slots (0 is none); the room's is the next */
 #define BGM031 33          /* the disc's bank this one copies (SOUND/BGM031) */
@@ -36,6 +38,8 @@ extern SoundBank *sound_banks[];
 #ifdef VL_HAVE_SCORE
 
 static SoundBank vl_bank;
+static u8 *vl_piano;      /* BOSS01's sample, read from the disc the first time the room's bank loads */
+static u32 vl_piano_size;
 static int vl_reverb_live; /* the room's score raised the reverb depth: the game's own is 0 (sound_init) */
 
 static u16 rd16(const u8 *p) {
@@ -133,10 +137,10 @@ void dw3_velvet_sound_header(s32 id, s32 *buffer) {
             t[1] = (u8)e[5];
         }
         if (e[6] >= 0) {
-            wr16(t + 0x10, e[6]);
+            wr16(t + 0x10, (int)(rd16(t + 0x10) & VL_ADSR1_KEEP) | e[6]);
         }
         if (e[7] >= 0) {
-            wr16(t + 0x12, e[7]);
+            wr16(t + 0x12, (int)(rd16(t + 0x12) & VL_ADSR2_KEEP) | e[7]);
         }
     }
 #else
@@ -157,16 +161,20 @@ void dw3_velvet_sound_body(s32 id, s32 *buffer, s32 spu_addr) {
     if (id != DW3_VELVET_BANK || (head = vab_head(buffer)) == NULL) {
         return;
     }
+    if (vl_piano == NULL && (vl_piano = dw3_bank_sample(VL_PIANO_BANK, VL_PIANO_BANK_VAG, &vl_piano_size)) == NULL) {
+        port_log("velvet music: the piano could not be read from the disc: its part keeps BGM031's sample");
+        return;
+    }
     sizes = head + 0x20 + 0x800 + 0x200 * rd16(head + 0x12);
     for (i = 1; i < VL_PIANO_VAG; i++) {
         addr += (u32)rd16(sizes + 2 * i) * 8;
     }
-    if (sizeof(vl_piano) > (u32)rd16(sizes + 2 * VL_PIANO_VAG) * 8) {
-        port_log("velvet music: the piano's sample (%u bytes) does not fit its slot", (unsigned)sizeof(vl_piano));
+    if (vl_piano_size > (u32)rd16(sizes + 2 * VL_PIANO_VAG) * 8) {
+        port_log("velvet music: the piano's sample (%u bytes) does not fit its slot", (unsigned)vl_piano_size);
         return;
     }
     spu_write16(0x1A6, (uint16_t)(addr >> 3)); /* the transfer address, in units of 8 bytes */
-    spu_dma_write((const uint16_t *)vl_piano, sizeof(vl_piano) / 2);
+    spu_dma_write((const uint16_t *)vl_piano, vl_piano_size / 2);
 #else
     (void)id;
     (void)buffer;

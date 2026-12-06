@@ -1,6 +1,9 @@
 /* tests/port/definitive_velvet_music.py's driver for port/game/definitive_velvet_music.c: BGM031's header file (argv[1], as
  * the disc has it, in the 40 KB buffer sound_update_loading copies it to) goes through the hooks the way the game calls
- * them. Prints the buffer's SEP and tone edits for the Python side to check, and "ok name" / "FAIL name" lines. */
+ * them. Prints the buffer's SEP and tone edits for the Python side to check, and "ok name" / "FAIL name" lines.
+ *
+ * The piano is read from the disc by port/game/definitive_bank_sample.c, linked in: the disc image is argv[3] and the
+ * file table (one "lba sectors" line per file id) argv[4]. argv[5] gets BOSS02's guitar sample, the Adventure score's. */
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -13,8 +16,33 @@
 #include "psxstack/spu.h"
 
 SoundBank bank_33 = { 0x2DF, 0x2DE, 0x2DE0000, 0x2DF0000, { 0x2DE0001, 0 } };
+SoundBank bank_35 = { 0x473, 0x471, 0x4710000, 0x4730000, { 0 } }; /* BOSS01 (the Python side checks it) */
+SoundBank bank_36 = { 0x560, 0x55F, 0x55F0000, 0x5600000, { 0 } }; /* BOSS02 */
 SoundBank bank_5;
 SoundBank *sound_banks[72];
+
+/* The disc, as psxstack's runtime reads it: MODE2/2352 sectors, the user data after 24 bytes. */
+static FILE *disc;
+static u32 ft_lba[4096];
+static s32 ft_sectors[4096];
+static int disc_reads;
+int port_disc_read_user(unsigned lba, void *out) {
+    unsigned char sector[2352];
+
+    disc_reads++;
+    if (fseek(disc, (long)lba * 2352, SEEK_SET) != 0 || fread(sector, 1, 2352, disc) != 2352) {
+        return 0;
+    }
+    memcpy(out, sector + 24, 2048);
+    return 1;
+}
+u32 filetable_get_lba(s32 id) {
+    return id >= 0 && id < 4096 ? ft_lba[id] : 0;
+}
+s32 filetable_get_sectors(s32 id) {
+    return id >= 0 && id < 4096 ? ft_sectors[id] : 0;
+}
+u8 *dw3_bank_sample(s32 bank, int vag, u32 *size);
 
 static int depth_calls, depth_last = -1;
 void SsUtSetReverbDepth(short l, short r) {
@@ -71,10 +99,15 @@ int main(int argc, char **argv) {
     s32 spu_addr = 0x49C10;
     int i;
 
-    if (argc < 3) {
+    if (argc < 6 || (disc = fopen(argv[3], "rb")) == NULL || (f = fopen(argv[4], "r")) == NULL) {
         return 2;
     }
+    for (i = 0; i < 4096 && fscanf(f, "%u %d", &ft_lba[i], &ft_sectors[i]) == 2; i++) {
+    }
+    fclose(f);
     sound_banks[33] = &bank_33;
+    sound_banks[35] = &bank_35;
+    sound_banks[36] = &bank_36;
     sound_banks[5] = &bank_5;
     f = fopen(argv[1], "rb");
     n = fread(buffer, 1, sizeof(buffer), f);
@@ -106,6 +139,21 @@ int main(int argc, char **argv) {
     dw3_velvet_sound_body(5, other, spu_addr);
     check("other banks get no piano", xfer == 0);
     dw3_velvet_sound_body(72, buffer, spu_addr);
+    i = disc_reads;
+    dw3_velvet_sound_body(72, buffer, spu_addr);
+    check("the piano is read from the disc once", i > 0 && disc_reads == i);
+    {
+        u32 n = 0;
+        u8 *guitar = dw3_bank_sample(36, 8, &n);
+
+        check("BOSS02's guitar reads", guitar != NULL && n > 0);
+        check("no bank past the table", dw3_bank_sample(72, 8, &n) == NULL && dw3_bank_sample(0, 8, &n) == NULL);
+        f = fopen(argv[5], "wb");
+        if (guitar != NULL) {
+            fwrite(guitar, 1, n, f);
+        }
+        fclose(f);
+    }
     f = fopen(argv[2], "ab");
     fwrite(&xfer, 4, 1, f);
     fwrite(spu_ram, 1, SPU_RAM_SIZE, f);

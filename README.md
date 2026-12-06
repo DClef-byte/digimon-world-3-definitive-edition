@@ -502,5 +502,5 @@ own sequence format and played on the disc's instruments:
   **Thymm Rayne** ([MuseScore](https://musescore.com/animeandflute/digimon-butterfly-full),
   [XIVMIDI](https://xivmidi.com/files/05f38f35-7b9d-40ef-9959-dbfe87bde75e)).
 
-The MIDI files are not in the repository: the build reads them locally. All credit for the arrangements goes to
-their authors.
+The MIDI files are in [`port/music/`](port/music/), as their arrangers shared them; the instruments are the game's,
+read from your disc. All credit for the arrangements goes to their authors.

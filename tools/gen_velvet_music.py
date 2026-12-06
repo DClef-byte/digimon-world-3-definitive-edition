@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""The Velvet Room's music: a local MIDI score, encoded as a SEP the port's LIBSND plays, plus the edits the
-bank (BGM031) needs to sound like the intended arrangement.
+"""The Velvet Room's music: Aragi Shota's octet arrangement of Aria of the Soul (port/music/, credited there), encoded
+as a SEP the port's LIBSND plays, plus the edits the bank (BGM031) needs to sound like the intended arrangement.
 
   tools/venv/bin/python tools/gen_velvet_music.py            # summary and the smoothing's before/after table
   tools/venv/bin/python tools/gen_velvet_music.py --apply    # write port/game/definitive_velvet_music.inc
   tools/venv/bin/python tools/gen_velvet_music.py --apply --smooth off   # the unsmoothed mix
 
-The MIDI is a local file, read from $DW3_VELVET_MIDI (default below). It is never copied into the tree: the
-generated .inc (the score, and the piano sample read from the disc's BOSS01 bank) is gitignored. Without the MIDI or the
-disc nothing is written, an existing .inc is left alone, and port/game/definitive_velvet_music.c falls back to the
-room's old music (the build works either way).
+The MIDI is committed (port/music/; $DW3_VELVET_MIDI or --midi for another), and the build runs this at configure time
+on every platform: the generated .inc (gitignored) holds no game data. The score comes from the MIDI alone, the tone
+edits are the bits they change (the rest of each tone stays the disc's, VL_ADSR*_KEEP), and the piano is only named
+(BOSS01's vag 9): port/game/definitive_bank_sample.c reads it from the player's disc at run time. The disc is only used,
+when there is one, for the attack/release table's "before" column.
 
 Everything one may want to change by ear is a named constant under "Smoothing". --smooth off drops all of it
 (hard attacks and cut-off releases of the bank's own tones, no reverb), a dry mix.
@@ -27,7 +28,7 @@ sys.path.insert(0, str(ROOT / "tests/sound"))
 
 OUT = ROOT / "port/game/definitive_velvet_music.inc"
 # Aragi Shota's octet arrangement: https://xivmidi.com/files/39e11427-6d8b-43e9-9790-d141f33cb030
-MIDI_DEFAULT = Path.home() / "Downloads/Persona 5 - Aria of the Soul - Octet - Aragi Shota.mid"
+MIDI_DEFAULT = ROOT / "port/music/Persona 5 - Aria of the Soul - Octet - Aragi Shota.mid"
 
 # ---- The tuned mix: change it only by ear ----
 BANK_DIR = "BGM031"  # the bank whose samples the room plays (sound bank 33)
@@ -49,6 +50,7 @@ RETUNE = {5: dict(center=62), 10: dict(vol=96, center=66, shift=0)}
 PIANO_PROGRAM = 10
 PIANO_VAG = 14
 PIANO_BANK_DIR = "BOSS01"
+PIANO_BANK = 35  # sound_banks[35] is BOSS01 (tests/sound/sound_formats.py banks(); the test checks it)
 PIANO_BANK_VAG = 9
 
 # ---- Smoothing (--smooth off turns all of it off) ----
@@ -266,32 +268,50 @@ def build_sep(div, tempos, tracks, smooth):
 
 
 # ---- The bank's tones ----
-def tone_edits(smooth):
-    """[(program, tone, {field: value})] over BGM031's tone records. adsr1/adsr2 are the SPU words; the rest are the
-    VAB tone's mode (reverb flag 4), vol, center, shift."""
-    import disc_files
-    import sound_formats
-    exe = disc_files.EXE.read_bytes()
-    id_path = {f.id: f.path for f in disc_files.files()}
-    bank = next(b for _i, b in sound_formats.banks(exe) if id_path[b["header_file"]].endswith(f"/MP{BANK_DIR}.BIN"))
-    vh = sound_formats.parse_vh(sound_formats.sub(disc_files.read(bank["header_file"]), bank["vab_header"]))
+# The bits of a tone's ADSR words the smoothing does not set: the attack's shift/step are adsr1's 0x7F00 (its mode bit
+# 15 is cleared: linear), the release's shift/mode adsr2's 0x003F. The game applies value | (disc's word & keep).
+ADSR1_KEEP = 0x00FF
+ADSR2_KEEP = 0xFFC0
+
+
+def bank_tones():
+    """{(program, tone): record} of BGM031 from the disc, or None without one (only the report uses it)."""
+    try:
+        import disc_files
+        import sound_formats
+        exe = disc_files.EXE.read_bytes()
+        id_path = {f.id: f.path for f in disc_files.files()}
+        bank = next(b for _i, b in sound_formats.banks(exe) if id_path[b["header_file"]].endswith(f"/MP{BANK_DIR}.BIN"))
+        vh = sound_formats.parse_vh(sound_formats.sub(disc_files.read(bank["header_file"]), bank["vab_header"]))
+    except (FileNotFoundError, StopIteration, OSError):
+        return None
     tones = {}
     used = [i for i, p in enumerate(vh["progs"]) if p[0]]
     for k, prog in enumerate(used[:vh["programs"]]):
         for t in range(vh["progs"][prog][0]):
             tones[(prog, t)] = vh["tone_recs"][k * 16 + t][2]
+    return tones
+
+
+def tone_edits(smooth):
+    """[(program, tone, {field: value})] over BGM031's tone records. adsr1/adsr2 are the bits of the SPU words they set
+    (ADSR1_KEEP/ADSR2_KEEP say which stay the disc's); the rest are the VAB tone's mode (reverb flag 4), vol, center,
+    shift. Needs no disc; with one the report has the bank's own times."""
+    tones = bank_tones()
     edits, report = [], []
     for name, _ch, prog, _level, _pan in PARTS:
-        rec = tones[(prog, 0)]
         fields = dict(RETUNE.get(prog, {}))
-        a1, a2 = rec[16], rec[17]
+        a1 = a2 = None
+        if tones is not None:
+            a1, a2 = tones[(prog, 0)][16], tones[(prog, 0)][17]
         if smooth and prog != PIANO_PROGRAM:
-            a1n = pick_attack(a1, ATTACK_MS[name])
-            a2n = pick_release(a2, RELEASE_MS[name])
+            a1n = pick_attack(0, ATTACK_MS[name])
+            a2n = pick_release(0, RELEASE_MS[name])
             fields.update(adsr1=a1n, adsr2=a2n)
-            report.append((name, prog, attack_ms(a1), attack_ms(a1n), release_ms(a2), release_ms(a2n)))
+            report.append((name, prog, a1 and attack_ms(a1), attack_ms(a1n), a2 and release_ms(a2), release_ms(a2n)))
         else:
-            report.append((name, prog, attack_ms(a1), attack_ms(a1), release_ms(a2), release_ms(a2)))
+            report.append((name, prog, a1 and attack_ms(a1), a1 and attack_ms(a1), a2 and release_ms(a2),
+                           a2 and release_ms(a2)))
         if smooth and name in REVERB_PARTS and REVERB_DEPTH > 0:
             fields.update(mode=4)
         if fields:
@@ -318,20 +338,24 @@ def c_bytes(name, blob):
 
 
 def build(smooth, midi):
-    """(sep, tone edits, piano sample, smoothing report, tracks): everything the .inc carries."""
+    """(sep, tone edits, smoothing report, tracks): everything the .inc carries."""
     div, tempos, tracks = parse_midi(midi)
     sep = build_sep(div, tempos, tracks, smooth)
     edits, report = tone_edits(smooth)
-    return sep, edits, piano_sample(), report, tracks
+    return sep, edits, report, tracks
 
 
 def render(smooth, midi):
-    sep, edits, piano, report, tracks = build(smooth, midi)
-    out = ["/* Generated by tools/gen_velvet_music.py from a local MIDI and the disc: not committed (it is\n"
-           " * .gitignore'd), not shipped. The Velvet Room's score and the edits of its bank (docs: FORMATS \"SEP\"). */\n",
+    sep, edits, report, tracks = build(smooth, midi)
+    out = ["/* Generated by tools/gen_velvet_music.py from port/music's MIDI (Aragi Shota's arrangement): not committed\n"
+           " * (it is .gitignore'd), no game data. The Velvet Room's score and the edits of its bank (docs: FORMATS \"SEP\"). */\n",
            f"/* smoothing {'on' if smooth else 'off'}; reverb type {REVERB_TYPE} depth {REVERB_DEPTH if smooth else 0} */\n",
-           c_bytes("vl_score", sep), c_bytes("vl_piano", piano),
+           c_bytes("vl_score", sep),
            f"#define VL_PIANO_VAG {PIANO_VAG}\n",
+           f"#define VL_PIANO_BANK {PIANO_BANK} /* {PIANO_BANK_DIR}: its vag VL_PIANO_BANK_VAG, read from the disc */\n",
+           f"#define VL_PIANO_BANK_VAG {PIANO_BANK_VAG}\n",
+           f"#define VL_ADSR1_KEEP 0x{ADSR1_KEEP:04X}\n",
+           f"#define VL_ADSR2_KEEP 0x{ADSR2_KEEP:04X}\n",
            f"#define VL_REVERB_DEPTH {REVERB_DEPTH if smooth else 0}\n",
            "/* program, tone, then vol, center, shift, mode, adsr1, adsr2 (-1: the bank's own) */\n",
            "static const int vl_tone_edits[][8] = {\n"]
@@ -353,18 +377,15 @@ def main():
         if not args.quiet:
             print(f"no MIDI at {args.midi} (set DW3_VELVET_MIDI): the room keeps its old music")
         return 0
-    try:
-        text, sep, report, tracks = render(args.smooth == "on", args.midi)
-    except (FileNotFoundError, StopIteration, OSError) as e:
-        if not args.quiet:
-            print(f"no disc to read the bank and the piano from ({e}): the room keeps its old music")
-        return 0
+    text, sep, report, tracks = render(args.smooth == "on", args.midi)
     if not args.quiet:
         print(f"score: {len(sep)} bytes SEP, {sum(1 for t in tracks.values() for n in t if n[2])} notes, "
               f"smoothing {args.smooth}")
         print(f"{'part':<11}{'prog':>5}{'attack ms':>22}{'release ms':>24}")
+        def ms(v, w):
+            return f"{v:>{w}.1f}" if v is not None else f"{'?':>{w}}"
         for name, prog, a0, a1, r0, r1 in report:
-            print(f"{name:<11}{prog:>5}{a0:>10.1f} ->{a1:>7.1f}{r0:>12.1f} ->{r1:>8.1f}")
+            print(f"{name:<11}{prog:>5}{ms(a0, 10)} ->{ms(a1, 7)}{ms(r0, 12)} ->{ms(r1, 8)}")
     if args.apply:
         if OUT.is_file() and OUT.read_text() == text:
             return 0

@@ -38,20 +38,28 @@ if(NOT r EQUAL 0)
 endif()
 string(STRIP "${out}" out)
 message(STATUS "${out}")
-# The Velvet Room's score (tools/gen_velvet_music.py): from a local MIDI and the disc when both are there,
-# otherwise nothing is written and the room keeps its old music. Not an error either way; the .inc is gitignored.
+# The Velvet Room's score (tools/gen_velvet_music.py): from the committed MIDI in port/music/, no disc needed, so every
+# platform's build has it (the piano it borrows is read from the player's disc at run time). The .inc is gitignored.
 execute_process(COMMAND "${PSXSTACK_PYTHON}" "${DW3_ROOT}/tools/gen_velvet_music.py" --apply --quiet
-                RESULT_VARIABLE velvet_music_r OUTPUT_QUIET ERROR_QUIET)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${DW3_ROOT}/tools/gen_velvet_music.py")
+                RESULT_VARIABLE velvet_music_r OUTPUT_VARIABLE velvet_music_out ERROR_VARIABLE velvet_music_out)
+if(NOT velvet_music_r EQUAL 0)
+    message(FATAL_ERROR "tools/gen_velvet_music.py failed:\n${velvet_music_out}")
+endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${DW3_ROOT}/tools/gen_velvet_music.py"
+             "${DW3_ROOT}/port/music/Persona 5 - Aria of the Soul - Octet - Aragi Shota.mid")
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/game/definitive_velvet_music.inc")
     set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/game/definitive_velvet_music.c" PROPERTIES
                                 OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/game/definitive_velvet_music.inc")
 endif()
-# Digimon Adventure ("Butter-Fly") score (tools/gen_adventure_music.py): from a local MIDI and the disc when
-# both are there, otherwise nothing is written. Not an error either way; the .inc is gitignored.
+# Digimon Adventure ("Butter-Fly") score (tools/gen_adventure_music.py): the same, from port/music/ (the guitar it
+# borrows is read from the player's disc at run time). The .inc is gitignored.
 execute_process(COMMAND "${PSXSTACK_PYTHON}" "${DW3_ROOT}/tools/gen_adventure_music.py" --apply --quiet
-                RESULT_VARIABLE adventure_music_r OUTPUT_QUIET ERROR_QUIET)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${DW3_ROOT}/tools/gen_adventure_music.py")
+                RESULT_VARIABLE adventure_music_r OUTPUT_VARIABLE adventure_music_out ERROR_VARIABLE adventure_music_out)
+if(NOT adventure_music_r EQUAL 0)
+    message(FATAL_ERROR "tools/gen_adventure_music.py failed:\n${adventure_music_out}")
+endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${DW3_ROOT}/tools/gen_adventure_music.py"
+             "${DW3_ROOT}/port/music/Digimon Adventure OP1 - Butterfly (Full) - Octet - Thymm Rayne.mid")
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/game/definitive_adventure_music.inc")
     set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/game/definitive_adventure_music.c" PROPERTIES
                                 OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/game/definitive_adventure_music.inc")

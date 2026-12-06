@@ -232,8 +232,9 @@ How it is built, phase by phase:
    Galacticmon in its Rookie form, with only the Blast open (the tutorial's lock). Setting the Blast off announces the
    Super Chosen Evolution and chains DNA fusions across every Digimon who joined (party and Digi-Lab, odd counts
    included) into a golden Imperialdramon Paladin Mode (0x17D, `DEF_RECOLOR_GOLD`, Omega Blade only, high HP; the boss's
-   HP is calibrated for it). Where the build carries the Adventure score (`definitive_adventure_music.c`, generated from
-   a local MIDI and not committed: without it the hook does nothing), Butter-Fly plays. Winning sets
+   HP is calibrated for it). The Adventure score plays: Thymm Rayne's arrangement of
+   Butter-Fly (`definitive_adventure_music.c`, generated at configure time from `port/music/`; the guitar it borrows is
+   read from the player's disc). Winning sets
    `DEF_STORY_FINALE_DONE` and the credits roll (0xE0B).
 5. **After the credits** (progress 0x2D, `DEF_STORY_IGOR_GONE` clear): the Velvet Room opens on the Blue Room, Igor says
    goodbye (`$FinIgorBye`: "a prison, a limousine... or perhaps an elevator") and leaves; **Pipimon** (Oikawa's partner)

@@ -126,11 +126,13 @@ key plays and the audio is not silent; with nothing chosen or the file gone it i
 (`vl_room`, RAM) `wstag255_setup` ends by calling `dw3_velvet_stage_setup`, which swaps `fieldstg_stage.actors` for the
 NPCs and the music, and paints the void blue (a 16-band gradient on layer 0x1000). Place names stay English in PT-BR.
 
-**The room's own music:** an octet arrangement played by the game's own sequencer (LIBSND, `SsSeqCalledTbyT` every
-vsync), not a WAV. `tools/gen_velvet_music.py` runs at CMake configure: it reads a local MIDI (never committed nor
-shipped; path in the script, `DW3_VELVET_MIDI` overrides) and the disc, and writes the gitignored
-`port/game/definitive_velvet_music.inc`; without the MIDI or the disc nothing is written and the room keeps bank 59
-(`ENV019`). `port/game/definitive_velvet_music.c` serves bank 72, a copy of BGM031's files with its own SEP score
+**The room's own music:** Aragi Shota's octet arrangement of *Aria of the Soul* (`port/music/`, credited there), played
+by the game's own sequencer (LIBSND, `SsSeqCalledTbyT` every vsync), not a WAV. `tools/gen_velvet_music.py` runs at
+CMake configure on every platform: it reads the committed MIDI (`DW3_VELVET_MIDI` overrides), needs no disc, and writes
+the gitignored `port/game/definitive_velvet_music.inc` (no game data: the score, the tone edits as the bits they set,
+the piano's bank and vag). The piano is read from the player's disc when the bank first loads
+(`port/game/definitive_bank_sample.c`); if it cannot be, its part keeps BGM031's sample. Without the .inc the room
+keeps bank 59 (`ENV019`). `port/game/definitive_velvet_music.c` serves bank 72, a copy of BGM031's files with its own SEP score
 (sequence 0 the piece, 15 empty ones) and patched tones, through `PC_PORT` hooks in `src/main/sound.c`
 (`dw3_velvet_sound_bank/header/body/music/stopped/silenced`). The mix: eight parts on their own channels (horn and
 double bass shared channel 8 in the MIDI and cut each other off), CC7 levels 100/76/30/66/66/71/71/82 (flute, oboe,

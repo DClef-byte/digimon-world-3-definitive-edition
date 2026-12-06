@@ -101,9 +101,9 @@ android/.cxx/
 android/app/build/
 android/app/.cxx/
 
-# The Velvet Room's score: generated from a local MIDI by tools/gen_velvet_music.py, never committed
+# The Velvet Room's score: generated from port/music's MIDI by tools/gen_velvet_music.py at configure time
 /port/game/definitive_velvet_music.inc
-# Digimon Adventure ("Butter-Fly") score: generated from a local MIDI by tools/gen_adventure_music.py, never committed
+# Digimon Adventure ("Butter-Fly") score: generated from port/music's MIDI by tools/gen_adventure_music.py at configure time
 /port/game/definitive_adventure_music.inc
 
 # wrangler (Cloudflare Pages deploys of site/)
