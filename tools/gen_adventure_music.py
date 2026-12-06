@@ -21,12 +21,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests/sound"))
+import music_gain  # noqa: E402
 
 OUT = ROOT / "port/game/definitive_adventure_music.inc"
 # Thymm Rayne's octet arrangement: https://xivmidi.com/files/05f38f35-7b9d-40ef-9959-dbfe87bde75e
 MIDI_DEFAULT = ROOT / "port/music/Digimon Adventure OP1 - Butterfly (Full) - Octet - Thymm Rayne.mid"
 
 BUFFER_SIZE = 0xA000  # sound_buffer_1/2 capacity (40960 bytes)
+
+# The score's loudness (tools/music_gain.py): the disc's music has an RMS median of -18 dB and peaks near 0; at its
+# tuned mix the arrangement measured -29.4 dB RMS and peaked at -10.8 dB over the whole piece (rendered offline by the
+# port's LIBSND and SPU core). +9.5 dB puts it at -20 dB RMS with its peak at -1.2 dB.
+GAIN_DB = 9.5
 
 # ---- Bank & sample choice ----
 BANK_DIR = "BGM031"  # sound bank 33
@@ -292,8 +298,7 @@ def parse_midi(path):
 
 
 # ---- SEP ----
-def level_cc7(level):
-    return max(0, min(127, round(level * 127 / 100)))
+level_cc7 = music_gain.level_cc7
 
 
 def build_sep(div, tempos, tracks, smooth):
@@ -316,9 +321,10 @@ def build_sep(div, tempos, tracks, smooth):
             add(0, bytes((0xB0, 99, 16)))
             add(0, bytes((0xB0, 98, lsb)))
             add(0, bytes((0xB0, 6, value)))
-    for _name, ch, prog, level, pan in parts:
+    gain = music_gain.plan(parts, tracks, GAIN_DB)
+    for name, ch, prog, _level, pan in parts:
         add(0, bytes((0xC0 | ch, prog)))
-        add(0, bytes((0xB0 | ch, 7, level_cc7(level))))
+        add(0, bytes((0xB0 | ch, 7, gain[name][0])))
         add(0, bytes((0xB0 | ch, 10, pan)))
     add(0, bytes((0xB0, 99, 20)), reset_rs=True)
     add(1, bytes((0xB0, 6, 127)), reset_rs=True)
@@ -331,7 +337,7 @@ def build_sep(div, tempos, tracks, smooth):
         if name not in tracks:
             raise SystemExit(f"the MIDI has no track {name!r} (has {list(tracks)})")
         for tick, note, vel in tracks[name]:
-            add(tick + shift, bytes((0x90 | ch, note, vel)))
+            add(tick + shift, bytes((0x90 | ch, note, music_gain.scale_velocity(vel, gain[name][1]))))
             last = max(last, tick + shift)
     add(last + LOOP_GAP_TICKS, bytes((0xB0, 99, 30)), reset_rs=True)
     ev.sort(key=lambda e: (e[0], e[1]))
@@ -459,6 +465,13 @@ def render(smooth, midi):
     for prog, tone, f in edits:
         vals = [f.get(k, -1) for k in ("vol", "center", "shift", "mode", "adsr1", "adsr2", "vag")]
         out.append(f"    {{ {prog}, {tone}, " + ", ".join(str(v) for v in vals) + " },\n")
+    out.append("};\n")
+    parts = PARTS_SMOOTH if smooth else PARTS_RAW
+    gain = music_gain.plan(parts, tracks, GAIN_DB)
+    out.append(f"/* +{GAIN_DB} dB (tools/music_gain.py): program, the factor x1000 on its program volume, then its tones' */\n"
+               "static const int adv_prog_gain[][2] = {\n")
+    for name, _ch, prog, _l, _p in parts:
+        out.append(f"    {{ {prog}, {gain[name][2]} }}, /* {name}: CC7 {gain[name][0]}, velocities x{gain[name][1]:.3f} */\n")
     out.append("};\n")
     return "".join(out), sep_offset, sep, report, tracks
 

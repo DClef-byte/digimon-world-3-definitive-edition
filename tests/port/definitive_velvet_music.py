@@ -18,6 +18,12 @@ OUT = ROOT / "build/port-test/definitive_velvet_music"
 INC = ROOT / "port/game/definitive_velvet_music.inc"
 
 
+def gvm_gains():
+    """(program, gain x1000) of the generated score: the parts whose program volume the hook raises."""
+    import re
+    return [(int(p), int(g)) for p, g in re.findall(r"\{ (\d+), (\d+) \}, /\*", INC.read_text().split("vl_prog_gain")[1])]
+
+
 def main():
     import disc_files
     import sound_formats as sf
@@ -71,10 +77,11 @@ def main():
     new_vh, old_vh = buf[off_vab:off_sep], header_file[off_vab:off_sep]
     tone_lo, tone_hi = 0x20 + 0x800, 0x20 + 0x800 + 0x200 * struct.unpack_from("<H", old_vh, 0x12)[0]
     diff = [i for i in range(vh_len) if new_vh[i] != old_vh[i]]
-    if any(not tone_lo <= i < tone_hi for i in diff):
-        fail("the VAB header changed outside the tone records")
+    prog_vols = {0x20 + 16 * prog + 1 for prog, _g in gvm_gains()}
+    if any(not tone_lo <= i < tone_hi and i not in prog_vols for i in diff):
+        fail("the VAB header changed outside the tone records and the parts' program volumes")
     else:
-        print(f"ok VAB header changed only in its tone records ({len(diff)} bytes)")
+        print(f"ok VAB header changed only in its tone records and program volumes ({len(diff)} bytes)")
     # the SEP: the port's own format check on every sequence
     census = Counter()
     try:
@@ -91,8 +98,15 @@ def main():
     tone = {prog: vh["tone_recs"][k * 16][2] for k, prog in enumerate(used[:vh["programs"]])}
     if tone[5][4] != 62:
         fail(f"oboe centre {tone[5][4]}, not 62")
-    if (tone[10][2], tone[10][4], tone[10][5]) != (96, 66, 0):
+    if (tone[10][4], tone[10][5]) != (66, 0):
         fail(f"piano tone {tone[10][2:6]}")
+    # the gain: each part's program volume (then its tones') raised by the generator's factor, capped at 127
+    progv = {i: p[1] for i, p in enumerate(vh["progs"])}
+    old_progv = {i: p[1] for i, p in enumerate(sf.parse_vh(old_vh)["progs"])}
+    for prog, g in gvm_gains():
+        want = min(127, (old_progv[prog] * g + 500) // 1000) if g > 1000 else old_progv[prog]
+        if progv[prog] != want:
+            fail(f"program {prog}'s volume {progv[prog]}, not {want} (x{g / 1000})")
     if tone[8][4] != 84:
         fail("the flute's centre moved")
     # the ADSR words: the generator's bits over the disc's own (what the old build-time words were)

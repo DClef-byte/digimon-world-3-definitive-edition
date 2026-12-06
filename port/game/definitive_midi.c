@@ -630,7 +630,7 @@ size_t def_midi_to_sep(const u8 *d, size_t n, u8 *out, size_t cap, int *cut, int
 
 /* ---- The folder, the files, the choice ---- */
 
-#define MIDI_NAME 64
+#define MIDI_NAME 256 /* a file name's bytes with its NUL: a longer one is not listed (most systems' limit is 255) */
 #define MIDI_LIST_MAX 64
 #define CHOICE_FILE "battle_music.txt"
 
@@ -641,8 +641,13 @@ static char choice[MIDI_NAME];
 static char last[MIDI_NAME]; /* the playlists: the file played last */
 #define MIDI_VOL_MAX 64
 #define MIDI_VOL_MIN 10
-#define MIDI_VOL_MAX_PCT 400
-#define MIDI_VOL_DEFAULT 50
+/* 100% is the game's own music: the sequence volume the game starts its music at (127). LIBSND squares the voice volume
+ * (psxstack/psyq/libsnd_voice.c), so the sound's amplitude goes as the sequence volume squared: the percentage is the
+ * amplitude, 127 x sqrt(pct / 100). Rendered offline by the port's LIBSND and SPU core, a converted octet sits at the
+ * disc's music's level at 100% (the converter scales the file's loudest velocity and CC7 to 127). Before 0.9.5 100% was
+ * 127 x sqrt(1/4), 6 dB under the game's music, and the default 50% 9 dB under: a value saved above 100 reads as 100. */
+#define MIDI_VOL_MAX_PCT 100
+#define MIDI_VOL_DEFAULT 100
 static struct {
     char name[MIDI_NAME];
     u16 vol;

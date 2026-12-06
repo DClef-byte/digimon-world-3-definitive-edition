@@ -72,6 +72,33 @@ static u8 *tone_of(u8 *head, int prog, int tone) {
     return head + 0x20 + 0x800 + 0x200 * block + 32 * tone;
 }
 
+/* tools/music_gain.py's factor (x1000) on a program's volume, what the 127 cap leaves over on each of its tones' (the
+ * header copy's: the disc's own volumes, scaled). */
+static void prog_gain(u8 *head, int prog, int milli) {
+    u8 *p = head + 0x20 + 16 * prog; /* the program record: tones, volume, ... */
+    long want = (long)p[1] * milli, rest;
+    int t;
+
+    if (milli <= 1000 || p[0] == 0) {
+        return;
+    }
+    if (want <= 127L * 1000) {
+        p[1] = (u8)((want + 500) / 1000);
+        return;
+    }
+    rest = (want + 63) / 127; /* x1000, on the tones */
+    p[1] = 127;
+    for (t = 0; t < p[0]; t++) {
+        u8 *tr = tone_of(head, prog, t);
+        long v;
+
+        if (tr != NULL) {
+            v = (tr[2] * rest + 500) / 1000;
+            tr[2] = (u8)(v > 127 ? 127 : v);
+        }
+    }
+}
+
 #endif
 
 /* The room's stage: its music, once the score is there. */
@@ -142,6 +169,9 @@ void dw3_velvet_sound_header(s32 id, s32 *buffer) {
         if (e[7] >= 0) {
             wr16(t + 0x12, (int)(rd16(t + 0x12) & VL_ADSR2_KEEP) | e[7]);
         }
+    }
+    for (i = 0; i < sizeof(vl_prog_gain) / sizeof(vl_prog_gain[0]); i++) {
+        prog_gain(head, vl_prog_gain[i][0], vl_prog_gain[i][1]);
     }
 #else
     (void)id;

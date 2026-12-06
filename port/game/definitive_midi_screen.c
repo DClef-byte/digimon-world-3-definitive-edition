@@ -332,12 +332,12 @@ static void board_fill(void) {
     }
     if (ms.warn != NULL) {
         int wp = 0;
-        const char *wstr = def_pick("Starts quiet (50%) for safety. L/R to 400%.",
-                                    "Som baixo (50%) p/ seguranca. Esq/Dir: 400%",
-                                    "Bas par defaut (50%) par securite. G/D: 400%",
-                                    "Leise (50%) zur Sicherheit. L/R bis 400%.",
-                                    "Basso (50%) per sicurezza. S/D fino a 400%.",
-                                    "Bajo (50%) por seguridad. I/D hasta 400%.");
+        const char *wstr = def_pick("100% is the game's music level. L/R: lower.",
+                                    "100% = volume das musicas do jogo. Esq/Dir.",
+                                    "100% = niveau de la musique du jeu. G/D.",
+                                    "100% = Lautstaerke der Spielmusik. L/R.",
+                                    "100% = volume della musica del gioco. S/D.",
+                                    "100% = volumen de la musica del juego. I/D.");
         warn_text[0] = 0;
         ascii_glyphs(warn_text, &wp, sizeof(warn_text), wstr, 46);
         ms.warn->set_palette(ms.warn, 3);
@@ -438,10 +438,10 @@ static void board_draw(void) {
     if (op >= 10 && ms.sel >= 3 && ms.sel - 3 < ms.count) {
         s32 vol = def_midi_volume(ms.sel - 3);
         s32 bw = 88;
-        s32 fill = vol * bw / 400;
-        u8 r = vol > 100 ? 255 : 244;
-        u8 g = vol > 100 ? 148 : 196;
-        u8 b = vol > 100 ? 56 : 82;
+        s32 fill = vol * bw / 100; /* 100%: the game's own music (definitive_midi.c MIDI_VOL_MAX_PCT) */
+        u8 r = 244;
+        u8 g = 196;
+        u8 b = 82;
 
         if (fill > bw) {
             fill = bw;

@@ -109,14 +109,16 @@ int main(int argc, char **argv) {
     }
     check("nothing chosen: the game's own music", def_midi_chosen() == 0 && def_midi_battle_music(own) == own);
     if (count > 0) {
-        check("default midi volume is 50%", def_midi_volume(0) == 50);
+        check("default midi volume is 100%, the game's music", def_midi_volume(0) == 100);
+        def_midi_set_volume(0, 100);
+        check("100% is the game's sequence volume", dw3_midi_sound_vol(74) == 127 && last_sep_vol == 127);
+        def_midi_set_volume(0, 25);
+        check("25% is half the amplitude (LIBSND squares it)", last_sep_vol == 63 || last_sep_vol == 64);
         def_midi_set_volume(0, 400);
-        check("midi volume supports 400%", def_midi_volume(0) == 400 && dw3_midi_sound_vol(74) == 127 && last_sep_vol == 127);
-        def_midi_set_volume(0, 999);
-        check("midi volume clamps above 400%", def_midi_volume(0) == 400);
+        check("midi volume clamps above 100% (a 0.9.4 setting)", def_midi_volume(0) == 100);
         def_midi_set_volume(0, 0);
         check("midi volume clamps below 10%", def_midi_volume(0) == 10);
-        def_midi_set_volume(0, 50);
+        def_midi_set_volume(0, 100);
     }
     def_midi_choose(3 + (argc > 4 ? atoi(argv[4]) : 0));
     check("a chosen file is read back", def_midi_chosen() == 3 + (argc > 4 ? atoi(argv[4]) : 0));

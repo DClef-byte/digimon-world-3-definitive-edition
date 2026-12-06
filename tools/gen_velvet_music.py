@@ -25,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests/sound"))
+import music_gain  # noqa: E402
 
 OUT = ROOT / "port/game/definitive_velvet_music.inc"
 # Aragi Shota's octet arrangement: https://xivmidi.com/files/39e11427-6d8b-43e9-9790-d141f33cb030
@@ -52,6 +53,12 @@ PIANO_VAG = 14
 PIANO_BANK_DIR = "BOSS01"
 PIANO_BANK = 35  # sound_banks[35] is BOSS01 (tests/sound/sound_formats.py banks(); the test checks it)
 PIANO_BANK_VAG = 9
+
+# The score's loudness (tools/music_gain.py): the disc's music has an RMS median of -18 dB and peaks near 0; at its
+# tuned mix the arrangement measured -36 dB RMS and peaked at -15.5 dB over the whole piece (rendered offline by the
+# port's LIBSND and SPU core). +14 dB puts it at -22 dB RMS, a calm piece among the disc's (their quarter at -25), with
+# its peak at -1.3 dB.
+GAIN_DB = 14
 
 # ---- Smoothing (--smooth off turns all of it off) ----
 # The bank's own tones attack in 0.2-2 ms (a click) and release in 6-46 ms (the note is cut off at its note-off). The
@@ -209,8 +216,7 @@ def parse_midi(path):
 
 
 # ---- The SEP ----
-def level_cc7(level):
-    return max(0, min(127, round(level * 127 / 100)))
+level_cc7 = music_gain.level_cc7
 
 
 def build_sep(div, tempos, tracks, smooth):
@@ -231,9 +237,10 @@ def build_sep(div, tempos, tracks, smooth):
             add(0, bytes((0xB0, 99, 16)))
             add(0, bytes((0xB0, 98, lsb)))
             add(0, bytes((0xB0, 6, value)))
-    for _name, ch, prog, level, pan in PARTS:
+    gain = music_gain.plan(PARTS, tracks, GAIN_DB)
+    for name, ch, prog, _level, pan in PARTS:
         add(0, bytes((0xC0 | ch, prog)))
-        add(0, bytes((0xB0 | ch, 7, level_cc7(level))))
+        add(0, bytes((0xB0 | ch, 7, gain[name][0])))
         add(0, bytes((0xB0 | ch, 10, pan)))
     # The loop, as the disc's BGMs write it: CC99 = 20, then (a tick later) CC6 = count 127. The piece starts one tick
     # later than the MIDI's tick 0; the tempo is repeated inside the loop (the second tempo would carry over).
@@ -248,7 +255,7 @@ def build_sep(div, tempos, tracks, smooth):
         if name not in tracks:
             raise SystemExit(f"the MIDI has no track {name!r} (has {list(tracks)})")
         for tick, note, vel in tracks[name]:
-            add(tick + shift, bytes((0x90 | ch, note, vel)))
+            add(tick + shift, bytes((0x90 | ch, note, music_gain.scale_velocity(vel, gain[name][1]))))
             last = max(last, tick + shift)
     add(last + LOOP_GAP_TICKS, bytes((0xB0, 99, 30)))
     ev.sort(key=lambda e: (e[0], e[1]))
@@ -362,6 +369,12 @@ def render(smooth, midi):
     for prog, tone, f in edits:
         vals = [f.get(k, -1) for k in ("vol", "center", "shift", "mode", "adsr1", "adsr2")]
         out.append(f"    {{ {prog}, {tone}, " + ", ".join(str(v) for v in vals) + " },\n")
+    out.append("};\n")
+    gain = music_gain.plan(PARTS, tracks, GAIN_DB)
+    out.append(f"/* +{GAIN_DB} dB (tools/music_gain.py): program, the factor x1000 on its program volume, then its tones' */\n"
+               "static const int vl_prog_gain[][2] = {\n")
+    for name, _ch, prog, _l, _p in PARTS:
+        out.append(f"    {{ {prog}, {gain[name][2]} }}, /* {name}: CC7 {gain[name][0]}, velocities x{gain[name][1]:.3f} */\n")
     out.append("};\n")
     return "".join(out), sep, report, tracks
 

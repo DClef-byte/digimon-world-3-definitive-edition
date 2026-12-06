@@ -72,8 +72,11 @@ regard to case, those that do not convert left out. The chosen row is green. The
 and the Time Room keep their own music. Pick the first row, or delete the file, and the game's music is back, with no message.
 
 **Volume and preview**. Each file has its own volume: left and right move it in steps of 10%, from
-0 up to 400%; it starts at 50% (a loud MIDI file is the common case, and the screen says so: "Starts quiet (50%) for
-safety. L/R to 400%."), and the bar under the list shows it. Square (X on an Xbox pad) plays the file under the cursor
+10% up to 100%, which is the level of the game's own music (the sequence volume the game plays its music at; the
+converter scales a file's loudest velocity and CC7 to 127, and a converted octet measures like the disc's music there).
+It starts at 100%, the screen says "100% is the game's music level. L/R: lower.", and the bar under the list shows it.
+Until 0.9.5 the scale went to 400% and started at 50%, which played 9 dB under the game's music; a saved value above
+100 reads as 100. Square (X on an Xbox pad) plays the file under the cursor
 right there in the room, so the level can be set by ear; L1 / R1 jump a page.
 
 **Where the files live.** A `midi` folder beside the settings file (`settings.json`, the memory cards `card1.mcd`/`card2.mcd`: the
@@ -130,7 +133,10 @@ NPCs and the music, and paints the void blue (a 16-band gradient on layer 0x1000
 by the game's own sequencer (LIBSND, `SsSeqCalledTbyT` every vsync), not a WAV. `tools/gen_velvet_music.py` runs at
 CMake configure on every platform: it reads the committed MIDI (`DW3_VELVET_MIDI` overrides), needs no disc, and writes
 the gitignored `port/game/definitive_velvet_music.inc` (no game data: the score, the tone edits as the bits they set,
-the piano's bank and vag). The piano is read from the player's disc when the bank first loads
+the piano's bank and vag). Its loudness: +14 dB over the tuned mix (`tools/music_gain.py`: CC7s
+and velocities in the score, the rest a factor on each part's program and tone volumes that the hook applies to the
+header copy), measured against the disc's 61 pieces of music, each rendered offline by the port's own
+LIBSND and SPU core: -22 dB RMS, a calm piece in their range (median -18), peak -1.3 dB. The piano is read from the player's disc when the bank first loads
 (`port/game/definitive_bank_sample.c`); if it cannot be, its part keeps BGM031's sample. Without the .inc the room
 keeps bank 59 (`ENV019`). `port/game/definitive_velvet_music.c` serves bank 72, a copy of BGM031's files with its own SEP score
 (sequence 0 the piece, 15 empty ones) and patched tones, through `PC_PORT` hooks in `src/main/sound.c`
