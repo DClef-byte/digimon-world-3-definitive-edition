@@ -527,6 +527,18 @@ void def_super_blast_note(void) {
     }
 }
 
+/* A heal of the target's own (side != 0: Giga Heal, a drain). It flees on 25% of its bar lost in one battle, and BK
+ * Seraphimon's Giga Heal gives back 8288, more than that: uncapped, a heal every 5 turns kept it from ever fleeing. */
+int def_super_heal(int side, int amount) {
+    long cap;
+
+    if (side == 0 || amount <= 0 || !def_super_battle_ready() || st.active == DEF_SUPER_TUTORIAL || !def_on()) {
+        return amount;
+    }
+    cap = (long)run.hp_max * DEF_SUPER_HEAL_CAP_PCT / 100;
+    return amount > cap ? (int)cap : amount;
+}
+
 /* The player's hit on a Super Rare (the shape of it is DEF_SUPER_ACTION_CAP_PCT's comment). The tutorial's hits are whole.
  * The action's damage may reach the target as `damage` times `hits` (the game adds them and cuts at 9999), and the
  * target's HP is an s16: the total is kept under the cap, never past what could wrap it. */

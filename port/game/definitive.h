@@ -466,6 +466,7 @@ void def_hunt_savestate(struct PortState *s);
  * beats the Ogremon without one still has it for his first hard fight). Igor's DV Plug used for it costs no TP, the form
  * carries this much more boost, and a Super Rare no longer flees from that battle once it is set off. */
 #define DEF_SUPER_TUTORIAL_BOOST_PCT 50
+#define DEF_SUPER_HEAL_CAP_PCT 5 /* the most of its full bar one heal of its own gives back (Giga Heal, a drain) */
 #define DEF_SUPER_BUFF_PCT 10        /* each battle after the first it takes this % less of the player's damage, cumulative (tougher, not deadlier) */
 #define DEF_SUPER_MEETS_CAP 10       /* the buff stops growing here (+100%) */
 #define DEF_SUPER_CRYSTAL_CAP 99
@@ -508,6 +509,7 @@ enum {
     DEF_AI_CHANCE = 1,       /* value/128 */
     DEF_AI_OWN_HP_UNDER = 2, /* its HP under value/128 of its maximum */
     DEF_AI_FOE_HP_UNDER = 6, /* the party's active partner under value/128 of its HP */
+    DEF_AI_MP_UNDER = 4,     /* its MP under value */
     DEF_AI_FOE_HP_OVER = 7,  /* the party's active partner at or over value/128 of its HP */
     DEF_AI_FOE_ASLEEP = 9,
     DEF_AI_CHARGED = 14,     /* its power_up is up (Soul Charge) */
@@ -581,6 +583,7 @@ int def_super_tutorial_battle(void); /* 1 while the tutorial hunt's battle is th
 void def_super_blast_note(void);     /* the blessed Blast was set off in a Super Rare's battle: the target stops fleeing */
 /* `hits`: the hits the action lands (the cap is shared among them); `level`: the striking partner's; `hp_now`: the target's HP. */
 int def_super_damage(int side, int damage, int hits, int level, int hp_now);
+int def_super_heal(int side, int amount); /* a heal of the hunt's target, under DEF_SUPER_HEAL_CAP_PCT */
 int def_super_should_flee(int hp_now);
 void def_super_battle_end(int result, int hp);
 /* The candidate points of the target's map (x, y pairs): the field gives the walkable encounter tiles, the player

@@ -1766,6 +1766,9 @@ void fightstg_tech_update(FightstgTech *obj, FightstgMessage **data) {
 
                             msg = -1;
                             obj->healed = fightstg_rules.get_heal(obj->side, obj->tech);
+#ifdef PC_PORT
+                            obj->healed = def_super_heal(obj->side, obj->healed); /* a hunt target's heal, capped */
+#endif
                             n = 0;
                             if (obj->tech >= 0xBB) {
                                 for (i = 0; i < 3; i++) {
@@ -12536,6 +12539,9 @@ void fightstg_action_try_drain(void) {
             }
             state->drained = state->damage * value / 128;
         }
+#ifdef PC_PORT
+        state->drained = def_super_heal(state->side, state->drained); /* a hunt target's drain, capped */
+#endif
         fightstg_action.effects[8] = 1;
     }
 }

@@ -84,9 +84,11 @@
     5th turn and Seven Heavens every 2nd; Kimeramon's Dark Elemental every second salvo (no "asleep: bomb" rule, it
     would sleep and bomb a partner twice in one salvo); Gryphonmon's Sylph Storm every 2nd turn and every turn under a
     quarter of its bar; Kyukimon's Blade Twister finishes a partner under 40/128 of its HP, every 3rd turn, and every
-    turn under a quarter of its bar. HiAndromon keeps the disc's: Atomic Ray (instant knockout) every 3rd turn, 4 a
-    battle, at a low `atk_pct` (40%) so that the party has time to revive. Cherrymon and BK Seraphimon heal on a lower
-    bar (17800): vampires that flee and come back.
+    turn under a quarter of its bar. HiAndromon's Atomic Ray (instant knockout, near certain against its wisdom) every 5th
+    turn, at a low `atk_pct` (40%) so that the party has time to revive. Cherrymon and BK Seraphimon heal on a 17800
+    bar: vampires that flee and come back. Each heal of a target's own (Giga Heal, a drain) gives back at most
+    `DEF_SUPER_HEAL_CAP_PCT` (5%) of its bar (`def_super_heal`): Giga Heal's 8288 is more than the 25% it flees on, and
+    uncapped it never fled.
   - The total is always under the cap, so the s16 HP cannot wrap and heal it. Instant knockout (`blocked[4]`) and the item
     0x55 (a fifth of its HP, `blocked[5]`) are blocked by `def_super_scale`; `blocked[5]` also stops the party's drain
     accessories in these battles. Poison, counters and item damage do not pass through the hook.

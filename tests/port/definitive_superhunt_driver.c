@@ -361,9 +361,12 @@ int main(void) {
         check("in its battle the hunt's own AI replaces the species' rules (the fourth too); another species keeps its own",
               rules[0] == DEF_AI_TECH3 && rules[1] == DEF_AI_EVERY && rules[2] == 3 && rules[3] == 0 &&
                   rules[4] == DEF_AI_BASIC && rules[12] == DEF_AI_BASIC && memcmp(other, disc, 16) == 0);
+        check("its own heal is cut to 5% of its bar (1000 of 20000), a small one is whole, the party's is never touched",
+              def_super_heal(1, 8288) == 1000 && def_super_heal(1, 400) == 400 && def_super_heal(0, 8288) == 8288);
         def_super_battle_end(0, 20000);
         def_super_ai(400, rules);
         check("out of its battle the species' own rules come back", memcmp(rules, disc, 16) == 0);
+        check("out of its battle a heal is whole", def_super_heal(1, 8288) == 8288);
         def_super_step(def_super_map(), 0, 0);
         def_super_set_points(points, 3, 0, 0);
         def_super_step(def_super_map(), 300, 200);

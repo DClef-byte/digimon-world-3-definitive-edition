@@ -83,7 +83,7 @@ const DefSuperRare def_super_rares[DEF_SUPER_COUNT] = {
     { 204, 1, 3, 480, 2, 0, 29, 34, 1500, 8, 0, 0 }, /* Ogremon */
     { 305, 1, 29, 15900, 1, 0, -1, 124, 8000, 46, 299, 60 }, /* MasterTyrannomon */
     { 305, 0, 37, 21300, 3, 0, -1, 358, 8727, 71, 299, 63 }, /* Pharaohmon */
-    { 306, 0, 40, 17800, 2, 0, -1, 425, 9454, 26, 300, 83 }, /* Cherrymon */
+    { 306, 0, 40, 17800, 2, 0, -1, 425, 9454, 26, 400, 60 }, /* Cherrymon */
     { 30, 0, 46, 19800, 4, 0, -1, 178, 10181, 21, 301, 38 }, /* Knightmon */
     { 178, 0, 46, 23000, 4, 0, -1, 426, 10909, 29, 300, 54 }, /* Whamon */
     { 308, 1, 47, 30000, 2, 1, -1, 70, 11636, 21, 468, 104 }, /* WaruMonzaemon */
@@ -97,7 +97,7 @@ const DefSuperRare def_super_rares[DEF_SUPER_COUNT] = {
 
 /* The hunts' own AI (definitive.h DefSuperAi): a readable sign per target instead of the disc's coin flips, one lesson a
  * hunt. Empty: the disc's. Knightmon: the disc's first rule is "battle 30: basic attack", and the hunt is battle 30, so it
- * never charged. Cherrymon and BK Seraphimon heal (drain, Giga Heal) on a lower bar: vampires that flee and come back. */
+ * never charged. Cherrymon and BK Seraphimon heal (drain, Giga Heal, each under DEF_SUPER_HEAL_CAP_PCT): vampires that flee and come back. */
 #define R(t, c, v) { DEF_AI_##t, DEF_AI_##c, v }
 const DefSuperAi def_super_ai_rows[DEF_SUPER_COUNT] = {
     /* MasterTyrannomon: Master Fire on its 3rd, 6th... turn (the first hunt teaches counting) */
@@ -119,7 +119,9 @@ const DefSuperAi def_super_ai_rows[DEF_SUPER_COUNT] = {
     [9] = { { R(TECH2, EVERY, 2), R(TECH2, OWN_HP_UNDER, 32), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0) } },
     /* GrapLeomon (3 actions a turn): Cyclone Turbine once a salvo */
     [10] = { { R(TECH2, EVERY, 3), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0) } },
-    /* HiAndromon keeps the disc's: Atomic Ray (instant knockout) every 3rd turn while its MP lasts (4 a battle) */
+    /* HiAndromon: Atomic Ray (instant knockout) every 5th turn while its MP lasts. Its wisdom puts the knockout near 99%
+     * on a typical partner: every 3rd turn (the disc's) was 4 revives a battle, 16 a hunt */
+    [11] = { { R(BASIC, MP_UNDER, 70), R(TECH2, EVERY, 5), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0) } },
     /* Kyukimon, the last: Blade Twister finishes a partner under 40/128 of its HP, comes every 3rd turn, and every turn
      * once under a quarter of its bar */
     [12] = { { R(TECH2, FOE_HP_UNDER, 40), R(TECH2, EVERY, 3), R(TECH2, OWN_HP_UNDER, 32), R(BASIC, ALWAYS, 0) } },
