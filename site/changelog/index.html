@@ -240,18 +240,29 @@ footer { color: var(--dim); font-size: 14px; text-align: center; padding: 0 var(
     } catch (e) { /* keep the hint */ }
   }
 
-  // GitHub allows 60 anonymous API calls an hour per address: keep the answer for 10 minutes.
+  // GitHub allows 60 anonymous API calls an hour per IP: cache the trimmed list for 10 minutes and fall back to the
+  // bundled snapshot if the API rate-limits or fails.
   var KEY = 'dw3-changelog', cached = null;
-  try { cached = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
+  try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   if (!window.marked || !window.DOMPurify) return fail();
-  if (cached && Date.now() - cached.at < 600000) return render(cached.rels);
+  if (cached && cached.rels && Date.now() - cached.at < 600000) return render(cached.rels);
+  function fallback() {
+    if (cached && cached.rels && cached.rels.length) return render(cached.rels);
+    fetch('./releases.json')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(render)
+      .catch(fail);
+  }
   fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=40', { headers: { Accept: 'application/vnd.github+json' } })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (rels) {
-      try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), rels: rels })); } catch (e) {}
-      render(rels);
+      var slim = rels.map(function (r) {
+        return { tag_name: r.tag_name, published_at: r.published_at, body: r.body || '', draft: r.draft, prerelease: r.prerelease };
+      });
+      try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), rels: slim })); } catch (e) {}
+      render(slim);
     })
-    .catch(fail);
+    .catch(fallback);
 })();
 </script>
 </body>
