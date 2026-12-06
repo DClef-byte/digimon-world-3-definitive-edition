@@ -472,7 +472,7 @@ void def_hunt_savestate(struct PortState *s);
 #define DEF_SUPER_CRYSTAL_CAP 99
 #define DEF_SUPER_RARE_CHAIN_MIN 1   /* in the hunt's territory a Rare Target may come from 2 wins... */
 #define DEF_SUPER_RARE_CHAIN_SURE 6  /* ...20% more each win, certain at 6 */
-#define DEF_SUPER_RARE_FLEE_PCT 50   /* and the party's escape from it succeeds this often */
+#define DEF_SUPER_RARE_FLEE_PCT 40   /* and the party's escape from it succeeds this often (6 in 10 fail) */
 #define DEF_SUPER_POINT_RADIUS 24    /* pixels: this close to the point, the battle starts */
 #define DEF_SUPER_COMPASS_REACH 3    /* exits out of the territory the compass still shows */
 #define DEF_SUPER_POINTS_MAX 256     /* candidate points the field gives for a map (encounter tiles on a grid) */

@@ -9,7 +9,7 @@
 - Regional Rare Targets: one Digimon per battle, any thematic species (preferably one absent from the region), level =
   region average + 5, HP x4 capped at 30000, **never Galacticmon**. With a hunt active and the player in the target's
   territory, the regional Rare "gets in the way": the chain gives a chance from 2 wins instead of 6 (the Rush counts) and
-  the party's flee against it drops to 50%.
+  the party's flee against it drops to 40%.
 - 12 Super Rares, one Digimon each, no repeats, **unlocked in sequence**: all are listed with the recommended level, the
   next opens when the previous is finished, finished ones can be repeated, the active one can be cancelled (the target
   heals). Levels 29 to 61, HP 15900 to 30000 (the early targets' bars are lower so that their damage percent stays near 300%).
@@ -52,7 +52,7 @@
   after losing 25% of the bar in one fight (counted in battle units, Super Hard included); the party's flee always works.
 - Win: a crystal (cap `DEF_SUPER_CRYSTAL_CAP` 99), the hunt ends, `def_super_won_take` feeds the panel.
   `def_super_crystal_sell` returns the row's price.
-- Rare chain inside the territory starts at 2 wins, sure at 6; a party flee against a regional Rare there is 50%.
+- Rare chain inside the territory starts at 2 wins, sure at 6; a party flee against a regional Rare there is 40%.
 - **Pace** (the hit of the player on a Super Rare, not the tutorial's Ogremon, passes through `def_super_damage`, hooked
   after `wfightmn_cap_damage` in `fightstg_8008D3B4.c`; constants in `definitive.h`). The enemy's stats are flat
   across levels 29 to 61 (DEF ~750) while the player's grow until about level 36, so what makes the hunts last the same is
@@ -128,8 +128,8 @@
   {"preset_language": {"enabled": true, "language": "portuguese"}}}`, pass its path as `game_start`'s `config`, then
   `state_load` an English state. To see the Super Rare colour without hunting: with a hunt active, `mem_write` `run+6`
   (`run.battle`) = 1 before an ordinary battle, so `def_super_battle_ready` holds for it.
-- The 50% flee against a regional Rare in an active hunt's territory is covered by the host test
-  (`definitive_hunt_driver.c`: a draw of 49 flees, 50 does not; the call is in `fightstg_8008D3B4.c` before the game's
+- The 40% flee against a regional Rare in an active hunt's territory is covered by the host test
+  (`definitive_hunt_driver.c`: a draw of 39 flees, 40 does not; the call is in `fightstg_8008D3B4.c` before the game's
   escape rule).
 
 ### Save
