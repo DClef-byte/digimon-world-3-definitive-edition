@@ -460,9 +460,15 @@ Sonst ist nichts geplant: ab jetzt besteht die Arbeit aus Hotfixes. Fehler gehö
 
 ### Update-Rhythmus
 
-- **0.9.3 – 0.9.5** (nach 0.9.2): wöchentliche Updates.
-- **0.9.6 – 0.9.9**: alle zwei Wochen. Bei 0.9.9 wird geprüft, ob weitere Updates nötig sind — bis zu fünf zusätzliche Updates vor 1.0 sind möglich.
-- **Ab 1.0**: monatlich gebündelte Hotfixes und kein fester Zeitplan für neue Features.
+- **Jetzt (0.9.x): der Endspurt der Korrekturen.** 0.9.5 schließt ab, was geplant war. Die nächsten Updates
+  (0.9.6, 0.9.7, ...) sind Hotfixes: Balance, Bugs und Übersetzungen, veröffentlicht, sobald jeder fertig ist, statt
+  nach Kalender, und ohne strukturelle Änderungen (keine neuen Systeme, nichts, was einen Spielstand bricht). Ein
+  größerer Fix geht zuerst über einen Release Candidate.
+- **1.0**: wenn keine Hotfixes mehr anfallen und die Balance sich im Spiel bewährt.
+- **Nach 1.0**: Hotfixes bei Bedarf, keine neuen Features geplant.
+
+Der vor 0.9.3 angekündigte Wochen- und Zweiwochenrhythmus entfällt: In der Praxis kamen die Fixes, wenn sie fertig
+waren, und so wird es bleiben.
 
 **Issue-Triage:** Neue Issues schaue ich mir normalerweise innerhalb von 1 bis 4 Tagen an und versehe sie mit `next-release` (für das nächste Update-Fenster eingeplant) oder `help wanted` (wenn ich es allein nicht lösen kann). Da das Projekt nur einen Maintainer hat, ist es schwierig, auf allen Kanälen zu antworten — orientiere dich am besten direkt an den Issues und ihren Labels.
 

@@ -73,6 +73,19 @@ nobody is moved onto a candidate.
 - **Issues fixed in a candidate** are closed with a comment that names the candidate carrying the fix, with a
   before/after picture when the fix is visible.
 
+## Hotfixes
+
+From 0.9.5 the 0.9.x line is the final stretch of fixes (README "Release cadence"): balance, bugs and translations,
+no structural change (no new system, nothing that breaks a save). Such a fix is the next **patch number**, tagged
+straight from `main` as the Latest, without a candidate: `vX.Y.(Z+1)`, its notes a short `docs/releases/vX.Y.Z.md`
+(what changed and why, a few lines; no rollup). A larger or riskier change (the sound engine, a new AI, a format) still
+goes through `vX.Y.Z-rc1` first.
+
+The version always has three numbers: the launcher's update check (`launcher/update.c` `parse_semver`) reads
+`X.Y.Z` and takes anything after it ("0.9.5.1") for a build of its own, which is never offered an update, and the
+Android `versionCode` is `MAJOR*10000 + MINOR*100 + PATCH` (`android/app/build.gradle`), so a fourth number would not
+install over the third.
+
 ## The port stack in a release
 
 The port's runtime comes from the `psxstack` submodule at its pin (`.gitmodules`); the launcher is `launcher/`. release.yml's checkouts

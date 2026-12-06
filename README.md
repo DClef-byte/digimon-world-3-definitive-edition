@@ -448,9 +448,15 @@ Nothing else is planned: from here on the work is hotfixes. Bugs go to the
 
 ### Release cadence
 
-- **0.9.3 – 0.9.5** (after 0.9.2): weekly updates.
-- **0.9.6 – 0.9.9**: biweekly updates (every two weeks). At 0.9.9 the state of the project will be reviewed, with up to five additional updates if needed before 1.0.
-- **1.0 and beyond**: monthly batched hotfixes, with no fixed schedule for new features.
+- **Now (0.9.x): the final stretch of fixes.** 0.9.5 closes what was planned. The next updates (0.9.6, 0.9.7, ...)
+  are hotfixes: balance, bugs and translations, released as soon as each is ready instead of on a calendar, and with
+  no structural changes (no new systems, nothing that breaks a save). A larger fix goes through a release candidate
+  first.
+- **1.0**: when the hotfixes run dry and the balance holds up in play.
+- **After 1.0**: hotfixes when needed, no new features planned.
+
+The weekly and biweekly schedule announced before 0.9.3 is retired: in practice the fixes came out when they were
+ready, and that is how they will keep coming.
 
 **Issue triage:** new issues are normally reviewed within 1 to 4 days and labelled `next-release` when scheduled for the upcoming update window, or `help wanted` when I cannot resolve them on my own. Since this is a solo-maintained project, it is hard to reply across every channel — please track progress mainly through the issues and their labels.
 

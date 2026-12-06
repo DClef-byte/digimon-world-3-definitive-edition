@@ -453,9 +453,15 @@ Nada mais está planejado: daqui em diante o trabalho são hotfixes. Bugs vão p
 
 ### Ritmo de atualizações
 
-- **0.9.3 – 0.9.5** (após a 0.9.2): atualizações semanais.
-- **0.9.6 – 0.9.9**: atualizações quinzenais. Ao chegar na 0.9.9, o estado do projeto será avaliado, podendo haver até cinco atualizações extras se necessário antes da 1.0.
-- **1.0 em diante**: hotfixes mensais (acumulados) e sem prazo definido para novas funcionalidades.
+- **Agora (0.9.x): a reta final de correções.** A 0.9.5 fecha o que estava planejado. As próximas atualizações
+  (0.9.6, 0.9.7, ...) são hotfixes: balanceamento, bugs e traduções, lançados assim que cada um fica pronto, sem
+  calendário fixo, e sem mudanças estruturais (nenhum sistema novo, nada que quebre um save). Uma correção maior
+  passa antes por uma release candidate.
+- **1.0**: quando os hotfixes acabarem e o balanceamento se confirmar jogando.
+- **Depois da 1.0**: hotfixes quando necessário, sem novas funcionalidades planejadas.
+
+O ritmo semanal e quinzenal anunciado antes da 0.9.3 foi aposentado: na prática as correções saíram quando ficaram
+prontas, e é assim que vão continuar saindo.
 
 **Triagem de issues:** normalmente analiso novas issues em 1 a 4 dias e marco com `next-release` quando entram na próxima janela de atualização, ou com `help wanted` quando não consigo resolver sozinho. Como o projeto tem apenas um mantenedor, é difícil responder em todos os canais — acompanhe o andamento principalmente pelas issues e suas tags.
 
