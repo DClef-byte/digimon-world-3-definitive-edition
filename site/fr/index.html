@@ -574,7 +574,11 @@ details.lang { border: 0; }
   },
   "inLanguage": [
     "en",
-    "pt-BR"
+    "pt-BR",
+    "fr",
+    "de",
+    "it",
+    "es"
   ],
   "isAccessibleForFree": true,
   "offers": {
@@ -720,6 +724,7 @@ document.documentElement.classList.add('js');
 <a href="#velvet">Velvet Room</a>
 <a href="#anywhere">Plateformes</a>
 <a href="#faq">FAQ</a>
+<a href="/changelog/">Journal des modifications</a>
 </nav>
 <details class="lang" id="lang">
 <summary aria-label="Langue"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg><span translate="no">FR</span></summary>
@@ -813,7 +818,9 @@ document.documentElement.classList.add('js');
 <li class="rv"><span class="n">03</span><span><b>OVERFINISH :</b> mettez-le K.O. avec un coup qui offre une action de plus et il reste à terre. Chaque coup porté rapporte des Bits.</span></li>
 <li class="rv"><span class="n">04</span><span><b>Le physique est physique :</b> seule la magie porte un élément. Une technique physique ou une attaque normale ne touche jamais une faiblesse, et les listes de techniques le montrent : un poing pour un coup physique, l'image de l'élément pour la magie. Les coups physiques élémentaires du jeu d'origine sont ici de la magie.</span></li>
 <li class="rv"><span class="n">05</span><span><b>Des statuts qui valent un tour :</b> Poison, Sleep et Confusion passent d'autant plus que votre Wisdom dépasse celle de la cible, et bien plus sur une cible étourdie. Les boss les subissent avec une chance réduite, et le poison mord chaque tour, jusqu'à 8% des HP max d'un ennemi.</span></li>
-<li class="rv"><span class="n">06</span><span><b>Des ennemis avec leur propre règle :</b> une garde qui ne laisse passer que 30% tant que vous ne l'avez pas étourdi, une garde rouge que seule une faiblesse brise, une faiblesse qui change tous les quelques tours, une vitesse double. INFO les marque d'un « ! » et retient ce que vous apprenez.</span></li>
+<li class="rv"><span class="n">06</span><span><b>Des ennemis avec leur propre règle :</b> une garde qui ne laisse passer que 30% tant que vous ne l'avez pas étourdi, une garde rouge que seule une faiblesse brise, une faiblesse qui change tous les quelques tours, une vitesse double. INFO les marque d'un « ! » et retient ce que vous apprenez. Deux combats de l'histoire sont aussi des caméléons.</span></li>
+<li class="rv"><span class="n">07</span><span><b>Trempé par le Feu :</b> du niveau ennemi 28 à 34, leurs coups élémentaires montent jusqu'à 2,5×. Votre stat de Feu tempère ce bonus, jusqu'à l'annuler au niveau de l'ennemi × 16.</span></li>
+<li class="rv"><span class="n">08</span><span><b>La vitesse est un tirage :</b> les tours alternent, et votre avance en Vitesse donne à chaque action une chance d'en gagner une de plus (jusqu'à 25 %). Vos coups ne ratent presque jamais, et Libra révèle toutes les faiblesses pour 1000 PM.</span></li>
 </ul>
 </div>
 <!-- Interactive demo. The rules mirror docs/definitive-edition/combat.md in miniature; numbers are illustrative. -->
@@ -970,7 +977,7 @@ document.documentElement.classList.add('js');
 <div class="stat rv"><div class="big" data-count="111">0</div><p>scènes où le héros répond avec ses propres mots</p></div>
 <div class="stat rv" style="--d:.1s"><div class="big">~<span data-count="600">0</span></div><p>répliques plus tardives qui changent selon votre choix</p></div>
 </div>
-<p class="lede rv">Igor vous attire seul dans la pièce à quelques tournants et vous pose une question. Chaque choix est retenu — façonnant les liens, 27 mini-arcs de PNJ et 10 combats de boss, rendant l’aventure plus facile ou plus difficile. Le script a été écrit, relu et soigné personnellement en portugais du Brésil avec l’argot des doublages d’anime classiques des années 80/90, puis traduit directement en anglais.</p>
+<p class="lede rv">Igor vous attire seul dans la pièce à quelques tournants et vous pose une question. Chaque choix est retenu — façonnant les liens, 27 mini-arcs de PNJ et 10 combats de boss, rendant l’aventure plus facile ou plus difficile. Le script a été écrit, relu et soigné personnellement en portugais du Brésil avec l’argot des doublages d’anime classiques des années 80/90, puis traduit en anglais, français, allemand, italien et espagnol.</p>
 <div aria-hidden="true" class="devslot" data-ch="story"></div>
 </div>
 <div class="panel hero-pick rv">
@@ -1017,7 +1024,7 @@ document.documentElement.classList.add('js');
 <div>
 <span class="kicker rv">Chasses Super Rare</span>
 <h3 class="rv" style="font-size:clamp(30px,4vw,48px)">Douze légendes. Une boussole.</h3>
-<p class="lede rv">Chaque Super Rare se cache sur une carte aléatoire de son territoire, et une boussole de température vous dit quand vous vous rapprochez. Blessez-le et il s'enfuit, en gardant les dégâts et en revenant 20% plus fort. Chacun que vous abattez rapporte un cristal et débloque un skin de héros.</p>
+<p class="lede rv">Chaque Super Rare se cache sur une carte aléatoire de son territoire, et une boussole de température vous dit quand vous vous rapprochez. Blessez-le et il s'enfuit en gardant les dégâts, et à chaque nouvelle rencontre il en encaisse moins. C'est votre niveau qui compte : en dessous de celui de la chasse, vos dégâts chutent vite. Chaque cible a un schéma à apprendre. Chacun que vous abattez rapporte un cristal et débloque un skin de héros.</p>
 </div>
 </div>
 </div>
@@ -1043,6 +1050,8 @@ document.documentElement.classList.add('js');
 <ul class="qol">
 <li class="rv"><b>GUIDE :</b> l'étape actuelle de votre quête, les missions annexes ouvertes et les seize enchères d'Asuka.</li>
 <li class="rv"><b>Overlevel Rush :</b> passez les combats faciles pendant que vous continuez à marcher, et gardez les récompenses.</li>
+<li class="rv"><b>Le guide des salles :</b> neuf sujets courts pour un joueur qui découvre le jeu, chacun rapporte 100 BIT à la première lecture.</li>
+<li class="rv"><b>Arènes Cyber :</b> l'arène de la Digital Grid alterne entre dix thèmes cyberpunk et tourne avec fluidité sur Android et les PC modestes.</li>
 <li class="rv"><b>Un HUD de combat avec un bouton par action,</b> réassignable, avec des glyphes adaptés à votre manette ; le texte de combat n'interrompt jamais le combat.</li>
 <li class="rv"><b>60 Hz par défaut :</b> le disque européen tourne à 50 Hz ; le 60 Hz du jeu lui-même, à vitesse compensée, est actif d'emblée.</li>
 </ul>
@@ -1127,7 +1136,7 @@ document.documentElement.classList.add('js');
 <h3 class="rv" style="margin-top:70px;font-size:clamp(26px,3vw,36px)">Franc sur ce qu'il reste à faire</h3>
 <p class="rv" style="color:var(--muted)">Le jeu est jouable du début à la fin et chaque système décrit plus haut est implémenté. Il est aussi tout jeune : attendez-vous à des aspérités et à des hotfixes fréquents.</p>
 <ul class="left">
-<li class="rv"><b>Traductions.</b> L’histoire réécrite a été écrite, relue et soignée personnellement en portugais du Brésil (ton d’anime classique 80/90) puis traduite à partir de là en anglais, français, allemand, italien et espagnol.</li>
+<li class="rv"><b>Traductions.</b> L'histoire réécrite a été écrite, relue et soignée personnellement en portugais du Brésil (ton des animes classiques 80/90) et traduite de celui-ci en anglais, français, allemand, italien et espagnol.</li>
 <li class="rv"><b>Équilibrage.</b> Équilibré par le calcul jusqu'ici, et ajusté par hotfix pendant une partie en parallèle, l'Évolution Choisie et les combats secrets de fin de jeu compris.</li>
 <li class="rv"><b>Les autres appareils.</b> Réglé sur la XF35H et le PC. Les retours sur d'autres machines aident beaucoup.</li>
 </ul>
@@ -1145,6 +1154,7 @@ document.documentElement.classList.add('js');
 <div class="links">
 <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition">Code source</a>
 <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition/releases">Releases</a>
+<a href="/changelog/">Journal des modifications</a>
 <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition/issues">Signaler un bug</a>
 <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition/tree/main/docs/definitive-edition">Comment ça marche</a>
 </div>

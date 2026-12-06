@@ -157,7 +157,6 @@
   "e3d3065ed3": "Mueve el cursor o el dedo. La brújula sabe dónde se esconde.",
   "facff5fbde": "Cacerías Super Rare",
   "cc669cafaa": "Doce leyendas. Una brújula.",
-  "b25c6126eb": "Cada Super Rare se esconde en un mapa aleatorio de su territorio, y una brújula de temperatura te avisa cuando te estás calentando. Hiérelo y huye, conservando el daño y volviendo un 20% más fuerte. Cada uno que derribas paga un cristal y desbloquea una skin de héroe.",
   "a3696d77a3": "Capítulo 08 · Juega donde quieras",
   "9462a69f24": "Una partida.<br/><em>Todas las pantallas.</em>",
   "dc4ee327e6": "Portátil",
@@ -308,7 +307,6 @@
   "js:dev.continue": "¿CONTINUAR?",
   "js:dev.noEmu": "NATIVO · SIN EMULADOR",
   "ba934ed145": "<b>Estados que valen un turno:</b> Poison, Sleep y Confusion entran más cuanto más supera tu Wisdom la del objetivo, y mucho más contra uno aturdido. Los jefes los reciben con probabilidad reducida, y el veneno muerde cada turno, hasta el 8% de la vida máxima de un enemigo.",
-  "f0efa226a5": "<b>Enemigos con una regla propia:</b> una guardia que solo deja pasar el 30% hasta que lo aturdes, una guardia roja que solo rompe una debilidad, una debilidad que cambia cada pocos turnos, velocidad doble. INFO los marca con un \"!\" y recuerda lo que aprendes.",
   "18201b8164": "INFO: lo que sabes del enemigo",
   "e576771085": "Super Hard, en cualquier momento: lleva el Demon Bell y enfréntate a enemigos más duros y rápidos que pagan el doble de Bits y experiencia.",
   "969b632e3d": "Cambia un Core por doce comunes, o los Cores de dos jefes por una de 32 réplicas que ninguna tienda vendió jamás, hasta cinco armas supremas. Y al final de la lista, una marca que todo cazador desea.",
@@ -321,6 +319,13 @@
   "159c5ef35b": "<b>60 Hz por defecto:</b> el disco europeo va a 50 Hz; el 60 Hz del propio juego, con la velocidad compensada, viene activado.",
   "ebb8fea7aa": "Abre <b>VIDEO</b> para la pantalla panorámica, la pantalla completa, el escalado FILL o INTEGER, la resolución interna, el renderizador por GPU y los filtros.",
   "1e6788abc9": "<b>Equilibrio.</b> Equilibrado solo por cálculo hasta ahora, y ajustado con hotfixes durante una partida en paralelo, la Evolución Elegida y los combates secretos del final incluidos.",
-  "0ef3c9f668": "Igor te lleva a solas a la sala en algunos puntos de giro y te hace una pregunta. Cada elección se recuerda — moldeando vínculos, 27 mini-arcos de NPC y 10 combates contra jefes, haciendo la aventura más fácil o más difícil. El guion fue escrito, revisado y curado personalmente en portugués de Brasil con la jerga de los doblajes clásicos de anime de los 80/90, y traducido directamente al inglés.",
-  "a757d0c243": "<b>Traducciones.</b> La historia reescrita fue escrita, revisada y curada personalmente en portugués de Brasil (tono de animes clásicos 80/90) y traducida directamente al inglés. Francés, alemán, italiano y español cubren los textos propios de la interfaz de la Definitive Edition; en esos cuatro idiomas se juega la campaña original del disco."
+  "b6d0dbf94b": "Igor te lleva a solas a la sala en algunos puntos de giro y te hace una pregunta. Cada elección se recuerda — moldeando vínculos, 27 mini-arcos de NPC y 10 combates contra jefes, haciendo la aventura más fácil o más difícil. El guion fue escrito, revisado y curado personalmente en portugués de Brasil con la jerga de los doblajes clásicos de anime de los 80/90, y traducido al inglés, francés, alemán, italiano y español.",
+  "b815abe616": "Cada Super Rare se esconde en un mapa aleatorio de su territorio, y una brújula de temperatura te avisa cuando te estás calentando. Hiérelo y huye, conservando el daño, y en cada nuevo encuentro recibe menos del tuyo. Lo que cuenta es tu nivel: por debajo del de la caza, tu daño cae rápido. Cada objetivo tiene un patrón que aprender. Cada uno que derribas paga un cristal y desbloquea una skin de héroe.",
+  "282db7a270": "<b>Enemigos con una regla propia:</b> una guardia que solo deja pasar el 30% hasta que lo aturdes, una guardia roja que solo rompe una debilidad, una debilidad que cambia cada pocos turnos, velocidad doble. INFO los marca con un \"!\" y recuerda lo que aprendes. Dos combates de la historia también son camaleones.",
+  "164b3d4809": "Cambios",
+  "26d897bb9b": "<b>Templado por el Fuego:</b> del nivel enemigo 28 al 34, sus golpes elementales crecen hasta 2,5×. Tu estadística de Fuego templa ese bono, hasta anularlo al nivel del enemigo × 16.",
+  "5c5c080ae4": "<b>La velocidad es un sorteo:</b> los turnos se alternan, y tu ventaja de Velocidad da a cada acción la opción de una extra (hasta el 25%). Tus golpes casi nunca fallan, y Libra revela todas las debilidades por 1000 MP.",
+  "050d0b6733": "<b>La guía de los gimnasios:</b> nueve temas breves para quien empieza en el juego, cada uno vale 100 BIT la primera vez que lo lees.",
+  "29b71879e4": "<b>Arenas Cyber:</b> la arena de la Digital Grid rota entre diez temas cyberpunk y va fluida en Android y en PCs modestos.",
+  "60d8a70818": "<b>Traducciones.</b> La historia reescrita fue escrita, revisada y curada personalmente en portugués de Brasil (tono de los animes clásicos de los 80/90) y traducida desde él al inglés, francés, alemán, italiano y español."
 }

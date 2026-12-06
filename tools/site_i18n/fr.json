@@ -157,7 +157,6 @@
   "e3d3065ed3": "Bougez votre curseur ou votre doigt. La boussole sait où il se cache.",
   "facff5fbde": "Chasses Super Rare",
   "cc669cafaa": "Douze légendes. Une boussole.",
-  "b25c6126eb": "Chaque Super Rare se cache sur une carte aléatoire de son territoire, et une boussole de température vous dit quand vous vous rapprochez. Blessez-le et il s'enfuit, en gardant les dégâts et en revenant 20% plus fort. Chacun que vous abattez rapporte un cristal et débloque un skin de héros.",
   "a3696d77a3": "Chapitre 08 · Jouez partout",
   "9462a69f24": "Une sauvegarde.<br/><em>Tous les écrans.</em>",
   "dc4ee327e6": "Portable",
@@ -308,7 +307,6 @@
   "js:dev.continue": "CONTINUER ?",
   "js:dev.noEmu": "NATIF · SANS ÉMULATEUR",
   "ba934ed145": "<b>Des statuts qui valent un tour :</b> Poison, Sleep et Confusion passent d'autant plus que votre Wisdom dépasse celle de la cible, et bien plus sur une cible étourdie. Les boss les subissent avec une chance réduite, et le poison mord chaque tour, jusqu'à 8% des HP max d'un ennemi.",
-  "f0efa226a5": "<b>Des ennemis avec leur propre règle :</b> une garde qui ne laisse passer que 30% tant que vous ne l'avez pas étourdi, une garde rouge que seule une faiblesse brise, une faiblesse qui change tous les quelques tours, une vitesse double. INFO les marque d'un « ! » et retient ce que vous apprenez.",
   "18201b8164": "INFO : ce que vous savez de l'ennemi",
   "e576771085": "Super Hard, à tout moment : portez le Demon Bell pour des ennemis plus coriaces et plus rapides qui paient le double en Bits et en expérience.",
   "969b632e3d": "Échangez un Core contre douze communs, ou les Cores de deux boss contre l'une des 32 répliques qu'aucune boutique n'a jamais vendues, jusqu'à cinq armes ultimes. Et tout en bas de la liste, une marque que tout chasseur convoite.",
@@ -321,6 +319,13 @@
   "159c5ef35b": "<b>60 Hz par défaut :</b> le disque européen tourne à 50 Hz ; le 60 Hz du jeu lui-même, à vitesse compensée, est actif d'emblée.",
   "ebb8fea7aa": "Ouvrez <b>VIDEO</b> pour l'écran large, le plein écran, la mise à l'échelle FILL ou INTEGER, la résolution interne, le rendu GPU et les filtres.",
   "1e6788abc9": "<b>Équilibrage.</b> Équilibré par le calcul jusqu'ici, et ajusté par hotfix pendant une partie en parallèle, l'Évolution Choisie et les combats secrets de fin de jeu compris.",
-  "0ef3c9f668": "Igor vous attire seul dans la pièce à quelques tournants et vous pose une question. Chaque choix est retenu — façonnant les liens, 27 mini-arcs de PNJ et 10 combats de boss, rendant l’aventure plus facile ou plus difficile. Le script a été écrit, relu et soigné personnellement en portugais du Brésil avec l’argot des doublages d’anime classiques des années 80/90, puis traduit directement en anglais.",
-  "a757d0c243": "<b>Traductions.</b> L’histoire réécrite a été écrite, relue et soignée personnellement en portugais du Brésil (ton d’anime classique 80/90) et traduite directement en anglais. Le français, l’allemand, l’italien et l’espagnol couvrent les textes d’interface propres à la Definitive Edition ; dans ces quatre langues, c’est la campagne originale du disque qui se joue."
+  "b6d0dbf94b": "Igor vous attire seul dans la pièce à quelques tournants et vous pose une question. Chaque choix est retenu — façonnant les liens, 27 mini-arcs de PNJ et 10 combats de boss, rendant l’aventure plus facile ou plus difficile. Le script a été écrit, relu et soigné personnellement en portugais du Brésil avec l’argot des doublages d’anime classiques des années 80/90, puis traduit en anglais, français, allemand, italien et espagnol.",
+  "b815abe616": "Chaque Super Rare se cache sur une carte aléatoire de son territoire, et une boussole de température vous dit quand vous vous rapprochez. Blessez-le et il s'enfuit en gardant les dégâts, et à chaque nouvelle rencontre il en encaisse moins. C'est votre niveau qui compte : en dessous de celui de la chasse, vos dégâts chutent vite. Chaque cible a un schéma à apprendre. Chacun que vous abattez rapporte un cristal et débloque un skin de héros.",
+  "282db7a270": "<b>Des ennemis avec leur propre règle :</b> une garde qui ne laisse passer que 30% tant que vous ne l'avez pas étourdi, une garde rouge que seule une faiblesse brise, une faiblesse qui change tous les quelques tours, une vitesse double. INFO les marque d'un « ! » et retient ce que vous apprenez. Deux combats de l'histoire sont aussi des caméléons.",
+  "164b3d4809": "Journal des modifications",
+  "26d897bb9b": "<b>Trempé par le Feu :</b> du niveau ennemi 28 à 34, leurs coups élémentaires montent jusqu'à 2,5×. Votre stat de Feu tempère ce bonus, jusqu'à l'annuler au niveau de l'ennemi × 16.",
+  "5c5c080ae4": "<b>La vitesse est un tirage :</b> les tours alternent, et votre avance en Vitesse donne à chaque action une chance d'en gagner une de plus (jusqu'à 25 %). Vos coups ne ratent presque jamais, et Libra révèle toutes les faiblesses pour 1000 PM.",
+  "050d0b6733": "<b>Le guide des salles :</b> neuf sujets courts pour un joueur qui découvre le jeu, chacun rapporte 100 BIT à la première lecture.",
+  "29b71879e4": "<b>Arènes Cyber :</b> l'arène de la Digital Grid alterne entre dix thèmes cyberpunk et tourne avec fluidité sur Android et les PC modestes.",
+  "60d8a70818": "<b>Traductions.</b> L'histoire réécrite a été écrite, relue et soignée personnellement en portugais du Brésil (ton des animes classiques 80/90) et traduite de celui-ci en anglais, français, allemand, italien et espagnol."
 }

@@ -157,7 +157,6 @@
   "e3d3065ed3": "Beweg den Cursor oder Finger. Der Kompass weiß, wo es sich versteckt.",
   "facff5fbde": "Super-Rare-Jagden",
   "cc669cafaa": "Zwölf Legenden. Ein Kompass.",
-  "b25c6126eb": "Jedes Super Rare versteckt sich auf einer zufälligen Map seines Reviers, und ein Temperaturkompass verrät dir, wann du näher kommst. Verletze es, und es rennt weg, behält den Schaden und kommt 20% stärker zurück. Jedes, das du erledigst, zahlt einen Kristall und schaltet einen Heldenskin frei.",
   "a3696d77a3": "Kapitel 08 · Überall spielen",
   "9462a69f24": "Ein Spielstand.<br/><em>Jeder Bildschirm.</em>",
   "dc4ee327e6": "Handheld",
@@ -308,7 +307,6 @@
   "js:dev.continue": "WEITER?",
   "js:dev.noEmu": "NATIV · KEIN EMULATOR",
   "ba934ed145": "<b>Statuseffekte, die einen Zug wert sind:</b> Poison, Sleep und Confusion greifen umso öfter, je weiter deine Wisdom die des Ziels übertrifft, und viel öfter bei einem wankenden Ziel. Bosse bekommen sie mit verringerter Chance ab, und Gift beißt jede Runde, bis zu 8% der maximalen HP eines Gegners.",
-  "f0efa226a5": "<b>Gegner mit einer eigenen Regel:</b> eine Wache, die nur 30% durchlässt, bis du sie ins Wanken bringst, eine rote Wache, die nur eine Schwäche bricht, eine Schwäche, die alle paar Runden wechselt, doppeltes Tempo. INFO markiert sie mit einem \"!\" und merkt sich, was du lernst.",
   "18201b8164": "INFO: was du über den Gegner weißt",
   "e576771085": "Super Hard, jederzeit: Trage den Demon Bell bei dir, für härtere, schnellere Gegner, die doppelt so viele Bits und doppelte Erfahrung zahlen.",
   "969b632e3d": "Tausche einen Core gegen zwölf gewöhnliche, oder die Cores zweier Bosse gegen eine von 32 Repliken, die nie ein Laden verkauft hat, bis hin zu fünf ultimativen Waffen. Und ganz am Ende der Liste ein Zeichen, das jeder Jäger will.",
@@ -321,6 +319,13 @@
   "159c5ef35b": "<b>60 Hz als Standard:</b> Die europäische Disc läuft mit 50 Hz; die spieleigenen, geschwindigkeitskompensierten 60 Hz sind von Anfang an aktiv.",
   "ebb8fea7aa": "Öffne <b>VIDEO</b> für Widescreen, Vollbild, FILL- oder INTEGER-Skalierung, die interne Auflösung, den GPU-Renderer und die Filter.",
   "1e6788abc9": "<b>Balance.</b> Bisher nur rechnerisch ausbalanciert und per Hotfix während eines parallelen Durchgangs nachjustiert, die Auserwählte Evolution und die geheimen Endgame-Kämpfe eingeschlossen.",
-  "0ef3c9f668": "Igor zieht dich an einigen Wendepunkten allein in den Raum und stellt dir eine Frage. Jede Entscheidung bleibt im Gedächtnis — sie prägt Bande, 27 NPC-Mini-Arcs und 10 Bosskämpfe und macht das Abenteuer leichter oder schwerer. Das Drehbuch wurde persönlich auf brasilianischem Portugiesisch im Slang klassischer 80er/90er-Animes verfasst und kuratiert und direkt ins Englische übersetzt.",
-  "a757d0c243": "<b>Übersetzungen.</b> Die neu geschriebene Story wurde persönlich auf brasilianischem Portugiesisch verfasst, überarbeitet und kuratiert (klassischer 80er/90er-Anime-Stil) und direkt ins Englische übersetzt. Französisch, Deutsch, Italienisch und Spanisch decken die eigenen UI-Texte der Definitive Edition ab; in diesen vier Sprachen läuft die Originalkampagne der Disc."
+  "b6d0dbf94b": "Igor zieht dich an einigen Wendepunkten allein in den Raum und stellt dir eine Frage. Jede Entscheidung bleibt im Gedächtnis — sie prägt Bande, 27 NPC-Mini-Arcs und 10 Bosskämpfe und macht das Abenteuer leichter oder schwerer. Das Drehbuch wurde persönlich auf brasilianischem Portugiesisch im Slang klassischer 80er/90er-Animes verfasst und kuratiert und ins Englische, Französische, Deutsche, Italienische und Spanische übersetzt.",
+  "b815abe616": "Jedes Super Rare versteckt sich auf einer zufälligen Map seines Reviers, und ein Temperaturkompass verrät dir, wann du näher kommst. Verletze es, und es rennt weg und behält den Schaden; bei jedem neuen Treffen nimmt es weniger von deinem. Es zählt dein Level: unter dem der Jagd sinkt dein Schaden schnell. Jedes Ziel hat ein Muster, das du lernen kannst. Jedes, das du erledigst, zahlt einen Kristall und schaltet einen Heldenskin frei.",
+  "282db7a270": "<b>Gegner mit einer eigenen Regel:</b> eine Wache, die nur 30% durchlässt, bis du sie ins Wanken bringst, eine rote Wache, die nur eine Schwäche bricht, eine Schwäche, die alle paar Runden wechselt, doppeltes Tempo. INFO markiert sie mit einem \"!\" und merkt sich, was du lernst. Zwei Story-Kämpfe sind ebenfalls Chamäleons.",
+  "164b3d4809": "Änderungen",
+  "26d897bb9b": "<b>Im Feuer gehärtet:</b> von Gegnerlevel 28 bis 34 wachsen gegnerische Elementartreffer auf bis zu 2,5×. Dein Feuerwert mildert diesen Bonus, bis er beim Gegnerlevel × 16 verschwindet.",
+  "5c5c080ae4": "<b>Tempo ist eine Ziehung:</b> die Züge wechseln sich ab, und dein Tempovorsprung gibt jeder Aktion die Chance auf eine zusätzliche (bis zu 25%). Deine Treffer gehen fast nie daneben, und Libra enthüllt jede Schwäche für 1000 MP.",
+  "050d0b6733": "<b>Der Leitfaden der Trainingshallen:</b> neun kurze Themen für Neulinge im Spiel, jedes bringt beim ersten Lesen 100 BIT.",
+  "29b71879e4": "<b>Cyber-Arenen:</b> die Arena des Digital Grid wechselt durch zehn Cyberpunk-Themen und läuft flüssig auf Android und schwachen PCs.",
+  "60d8a70818": "<b>Übersetzungen.</b> Die neu geschriebene Geschichte wurde persönlich auf brasilianischem Portugiesisch verfasst, überarbeitet und kuratiert (im Ton klassischer 80er/90er-Animes) und von dort ins Englische, Französische, Deutsche, Italienische und Spanische übersetzt."
 }

@@ -574,7 +574,11 @@ details.lang { border: 0; }
   },
   "inLanguage": [
     "en",
-    "pt-BR"
+    "pt-BR",
+    "fr",
+    "de",
+    "it",
+    "es"
   ],
   "isAccessibleForFree": true,
   "offers": {
@@ -720,6 +724,7 @@ document.documentElement.classList.add('js');
 <a href="#velvet">Velvet Room</a>
 <a href="#anywhere">Plataformas</a>
 <a href="#faq">FAQ</a>
+<a href="/changelog/">Changelog</a>
 </nav>
 <details class="lang" id="lang">
 <summary aria-label="Idioma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg><span translate="no">PT-BR</span></summary>
@@ -813,7 +818,9 @@ document.documentElement.classList.add('js');
 <li class="rv"><span class="n">03</span><span><b>OVERFINISH:</b> nocauteie o inimigo com um golpe que deu mais uma ação e ele continua caído. Cada golpe nele rende Bits.</span></li>
 <li class="rv"><span class="n">04</span><span><b>Físico é físico:</b> só a magia tem elemento. Uma técnica física ou um ataque normal nunca acerta fraqueza, e as listas de técnicas mostram isso: um soco para golpe físico, o desenho do elemento para magia. Os golpes físicos elementais do jogo original aqui são magia.</span></li>
 <li class="rv"><span class="n">05</span><span><b>Status que vale um turno:</b> Poison, Sleep e Confusion pegam mais quanto mais a sua Sabedoria passa a do alvo, e muito mais num alvo atordoado. Chefes recebem com chance reduzida, e o veneno morde todo turno, até 8% do HP máximo de um inimigo.</span></li>
-<li class="rv"><span class="n">06</span><span><b>Inimigos com regra própria:</b> uma guarda que só deixa passar 30% até você atordoá-lo, uma guarda vermelha que só a fraqueza quebra, uma fraqueza que muda a cada poucos turnos, velocidade dobrada. O INFO marca esses inimigos com um "!" e lembra o que você descobre.</span></li>
+<li class="rv"><span class="n">06</span><span><b>Inimigos com regra própria:</b> uma guarda que só deixa passar 30% até você atordoá-lo, uma guarda vermelha que só a fraqueza quebra, uma fraqueza que muda a cada poucos turnos, velocidade dobrada. O INFO marca esses inimigos com um "!" e lembra o que você descobre. Duas lutas da história também são camaleões.</span></li>
+<li class="rv"><span class="n">07</span><span><b>Temperado pelo Fogo:</b> do nível 28 ao 34 dos inimigos, os golpes elementais deles crescem até 2,5×. Seu atributo de Fogo tempera esse bônus, até zerá-lo no nível do inimigo × 16.</span></li>
+<li class="rv"><span class="n">08</span><span><b>Velocidade é sorteio:</b> os turnos se alternam, e sua vantagem de Velocidade dá a cada ação uma chance de uma extra (até 25%). Seus golpes quase nunca erram, e Libra revela todas as fraquezas por 1000 MP.</span></li>
 </ul>
 </div>
 <!-- Interactive demo. The rules mirror docs/definitive-edition/combat.md in miniature; numbers are illustrative. -->
@@ -970,7 +977,7 @@ document.documentElement.classList.add('js');
 <div class="stat rv"><div class="big" data-count="111">0</div><p>cenas em que o herói responde com as próprias palavras</p></div>
 <div class="stat rv" style="--d:.1s"><div class="big">~<span data-count="600">0</span></div><p>falas posteriores que mudam conforme o que você escolheu</p></div>
 </div>
-<p class="lede rv">Igor puxa você sozinho para a sala em alguns pontos de virada e faz uma pergunta. Cada escolha é lembrada — moldando vínculos, 27 mini-arcos de NPCs e 10 batalhas de chefe, deixando a aventura mais fácil ou mais difícil. O roteiro foi escrito, revisado e curado pessoalmente em português do Brasil com gírias de dublagens clássicas de anime dos anos 80/90, e traduzido direto para o inglês.</p>
+<p class="lede rv">Igor puxa você sozinho para a sala em alguns pontos de virada e faz uma pergunta. Cada escolha é lembrada — moldando vínculos, 27 mini-arcos de NPCs e 10 batalhas de chefe, deixando a aventura mais fácil ou mais difícil. O roteiro foi escrito, revisado e curado pessoalmente em português do Brasil com gírias de dublagens clássicas de anime dos anos 80/90, e traduzido para inglês, francês, alemão, italiano e espanhol.</p>
 <div aria-hidden="true" class="devslot" data-ch="story"></div>
 </div>
 <div class="panel hero-pick rv">
@@ -1017,7 +1024,7 @@ document.documentElement.classList.add('js');
 <div>
 <span class="kicker rv">Caçadas Super Rare</span>
 <h3 class="rv" style="font-size:clamp(30px,4vw,48px)">Doze lendas. Uma bússola.</h3>
-<p class="lede rv">Cada Super Rare se esconde num mapa aleatório do seu território, e uma bússola de temperatura avisa quando você está esquentando. Machuque-o e ele foge, mantendo o dano e voltando 20% mais forte. Cada um que você derrota paga um cristal e desbloqueia uma skin de herói.</p>
+<p class="lede rv">Cada Super Rare se esconde num mapa aleatório do seu território, e uma bússola de temperatura avisa quando você está esquentando. Machuque-o e ele foge, mantendo o dano, e a cada novo encontro sofre menos do seu. O que conta é o seu nível: abaixo do da caçada, seu dano cai rápido. Cada alvo tem um padrão para aprender. Cada um que você derrota paga um cristal e desbloqueia uma skin de herói.</p>
 </div>
 </div>
 </div>
@@ -1043,6 +1050,8 @@ document.documentElement.classList.add('js');
 <ul class="qol">
 <li class="rv"><b>GUIDE:</b> o passo atual da missão, as missões secundárias abertas e todos os dezesseis leilões da Asuka.</li>
 <li class="rv"><b>Overlevel Rush:</b> pule as lutas fáceis enquanto continua andando, e fique com as recompensas.</li>
+<li class="rv"><b>O guia das academias:</b> nove tópicos curtos para quem é novo no jogo, cada um valendo 100 BIT na primeira leitura.</li>
+<li class="rv"><b>Arenas Cyber:</b> a arena da Digital Grid alterna entre dez temas cyberpunk e roda liso no Android e em PCs modestos.</li>
 <li class="rv"><b>Um HUD de batalha com um botão para cada ação,</b> reconfigurável, com glifos que combinam com o seu controle; o texto de batalha nunca interrompe a luta.</li>
 <li class="rv"><b>60 Hz por padrão:</b> o disco europeu roda a 50 Hz; o 60 Hz do próprio jogo, com velocidade compensada, já vem ligado.</li>
 </ul>
@@ -1127,7 +1136,7 @@ document.documentElement.classList.add('js');
 <h3 class="rv" style="margin-top:70px;font-size:clamp(26px,3vw,36px)">Sem rodeios sobre o que falta</h3>
 <p class="rv" style="color:var(--muted)">O jogo é jogável do começo ao fim e todos os sistemas acima estão implementados. Ele também é jovem: espere arestas e hotfixes frequentes.</p>
 <ul class="left">
-<li class="rv"><b>Traduções.</b> A história reescrita foi escrita, revisada e curada pessoalmente em português do Brasil (tom de animes clássicos 80/90) com o inglês, o francês, o alemão, o italiano e o espanhol traduzidos a partir dela.</li>
+<li class="rv"><b>Traduções.</b> A história reescrita foi escrita, revisada e curada pessoalmente em português do Brasil (tom de animes clássicos 80/90) e traduzida a partir dele para inglês, francês, alemão, italiano e espanhol.</li>
 <li class="rv"><b>Equilíbrio.</b> Balanceado só por cálculo até agora, e ajustado por hotfix durante uma jogada paralela, a Evolução Escolhida e as batalhas secretas do fim do jogo incluídas.</li>
 <li class="rv"><b>Outros dispositivos.</b> Ajustado no XF35H e no PC. Relatos de outros hardwares ajudam muito.</li>
 </ul>
@@ -1145,6 +1154,7 @@ document.documentElement.classList.add('js');
 <div class="links">
 <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition">Código-fonte</a>
 <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition/releases">Releases</a>
+<a href="/changelog/">Changelog</a>
 <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition/issues">Relatar um bug</a>
 <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition/tree/main/docs/definitive-edition">Como funciona</a>
 </div>

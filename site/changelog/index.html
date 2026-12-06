@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Changelog – Digimon World 3: Definitive Edition</title>
+<meta name="description" content="Every release of Digimon World 3: Definitive Edition and what it changed, from the GitHub release notes.">
+<link rel="canonical" href="https://dw3-definitive.pages.dev/changelog/">
+<link rel="icon" href="/assets/icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="Changelog – Digimon World 3: Definitive Edition">
+<meta property="og:description" content="Every release and what it changed.">
+<meta property="og:image" content="https://dw3-definitive.pages.dev/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f16; --bg-2: #141724; --panel-solid: #161a28;
+  --text: #f0efec; --muted: #b9b8c6; --dim: #7f8296; --line: rgba(144, 133, 233, .22);
+  --violet: #9085e9; --violet-2: #b7afff; --orange: #ef6a3a;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --gutter: clamp(16px, 4vw, 48px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+a { color: var(--violet-2); }
+header.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 12px var(--gutter); background: rgba(13, 15, 22, .88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-family: var(--display); font-weight: 700; }
+.top .back { margin-left: auto; color: var(--muted); font-weight: 700; font-size: 14px; text-decoration: none; }
+.top .back:hover { color: var(--text); }
+main { max-width: 860px; margin: 0 auto; padding: 32px var(--gutter) 80px; }
+h1 { font-family: var(--display); font-size: clamp(36px, 6vw, 60px); line-height: 1; margin: 10px 0 12px; }
+.lede { color: var(--muted); margin: 0 0 18px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 28px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); font-size: 14px; color: var(--muted); }
+.bar[hidden] { display: none; }
+button { font: inherit; font-weight: 700; font-size: 14px; color: var(--text); background: var(--violet); border: 0;
+  border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+button.ghost { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+button:disabled { opacity: .6; cursor: default; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 30px; padding: 0; list-style: none; }
+.toc a { display: inline-block; font-family: var(--mono); font-size: 13px; text-decoration: none; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+.toc a:hover { color: var(--text); border-color: var(--violet); }
+article { border-top: 1px solid var(--line); padding: 26px 0 8px; }
+article > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 8px; }
+article h2 { font-family: var(--display); font-size: 30px; margin: 0; }
+article h2 a { color: var(--text); text-decoration: none; }
+article time { color: var(--dim); font-family: var(--mono); font-size: 13px; }
+article .latest { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--bg); background: var(--orange);
+  border-radius: 6px; padding: 1px 8px; }
+.body h1, .body h2, .body h3 { font-family: var(--display); line-height: 1.2; }
+.body h2 { font-size: 22px; margin: 26px 0 8px; }
+.body h3 { font-size: 18px; margin: 20px 0 6px; color: var(--violet-2); }
+.body img { max-width: 100%; height: auto; }
+.body table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 14px; }
+.body th, .body td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.body code { font-family: var(--mono); font-size: .88em; background: var(--panel-solid); border-radius: 5px; padding: 1px 5px; }
+.body li { margin: 4px 0; }
+.body details { margin: 10px 0; }
+.more { display: block; margin: 40px 0 0; text-align: center; }
+.status { color: var(--muted); padding: 30px 0; }
+footer { color: var(--dim); font-size: 14px; text-align: center; padding: 0 var(--gutter) 40px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/icon.png" width="30" height="30" alt=""><span>DW3 Definitive</span></a>
+  <a class="back" href="/" data-t="back">← Back to the site</a>
+</header>
+<main>
+  <h1 data-t="title">Changelog</h1>
+  <p class="lede" data-t="lede">Every release and what it changed, straight from the release notes on GitHub.</p>
+  <div class="bar" id="tbar" hidden></div>
+  <ul class="toc" id="toc"></ul>
+  <div id="list"><p class="status" data-t="loading">Loading the releases…</p></div>
+  <a class="more" id="all" href="https://github.com/al4xdev/digimon-world-3-definitive-edition/releases" data-t="all">All releases on GitHub, test builds included</a>
+</main>
+<footer><span data-t="foot">Digimon World 3: Definitive Edition is a fan project, not affiliated with Bandai Namco.</span></footer>
+
+<!-- Pinned like the landing page's three.js: the release notes are GitHub markdown with some HTML (centred images). -->
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var REPO = 'al4xdev/digimon-world-3-definitive-edition';
+  // The page's language: ?lang=, then the landing page's remembered choice, then the browser's.
+  var SITE = { en: 'en', 'pt-br': 'pt', fr: 'fr', de: 'de', it: 'it', es: 'es' };
+  var UI = {
+    en: { title: 'Changelog', lede: 'Every release and what it changed, straight from the release notes on GitHub.',
+      back: '← Back to the site', loading: 'Loading the releases…', all: 'All releases on GitHub, test builds included',
+      latest: 'LATEST', fail: 'The releases could not be loaded right now.', open: 'Open them on GitHub',
+      foot: 'Digimon World 3: Definitive Edition is a fan project, not affiliated with Bandai Namco.' },
+    pt: { title: 'Changelog', lede: 'Cada versão e o que ela mudou, direto das notas de lançamento no GitHub.',
+      back: '← Voltar ao site', loading: 'Carregando as versões…', all: 'Todas as versões no GitHub, incluindo as de teste',
+      latest: 'ATUAL', fail: 'Não foi possível carregar as versões agora.', open: 'Abrir no GitHub',
+      note: 'As notas são escritas em inglês.', tr: 'Traduzir para português', trOn: 'Traduzindo…', orig: 'Ver o original em inglês',
+      hint: 'A opção "Traduzir" do seu navegador também traduz esta página.',
+      foot: 'Digimon World 3: Definitive Edition é um projeto de fã, sem vínculo com a Bandai Namco.' },
+    fr: { title: 'Journal des modifications', lede: 'Chaque version et ce qu\'elle a changé, tiré des notes de version sur GitHub.',
+      back: '← Retour au site', loading: 'Chargement des versions…', all: 'Toutes les versions sur GitHub, versions de test comprises',
+      latest: 'ACTUELLE', fail: 'Impossible de charger les versions pour le moment.', open: 'Les ouvrir sur GitHub',
+      note: 'Les notes sont rédigées en anglais.', tr: 'Traduire en français', trOn: 'Traduction…', orig: 'Voir l\'original en anglais',
+      hint: 'L\'option « Traduire » de votre navigateur traduit aussi cette page.',
+      foot: 'Digimon World 3: Definitive Edition est un projet de fan, sans lien avec Bandai Namco.' },
+    de: { title: 'Änderungsprotokoll', lede: 'Jede Version und was sie geändert hat, direkt aus den Release Notes auf GitHub.',
+      back: '← Zurück zur Seite', loading: 'Versionen werden geladen…', all: 'Alle Versionen auf GitHub, Testversionen inklusive',
+      latest: 'AKTUELL', fail: 'Die Versionen konnten gerade nicht geladen werden.', open: 'Auf GitHub öffnen',
+      note: 'Die Notizen sind auf Englisch.', tr: 'Ins Deutsche übersetzen', trOn: 'Wird übersetzt…', orig: 'Englisches Original zeigen',
+      hint: 'Die Übersetzen-Funktion deines Browsers übersetzt diese Seite ebenfalls.',
+      foot: 'Digimon World 3: Definitive Edition ist ein Fanprojekt ohne Verbindung zu Bandai Namco.' },
+    it: { title: 'Registro delle modifiche', lede: 'Ogni versione e cosa ha cambiato, direttamente dalle note di rilascio su GitHub.',
+      back: '← Torna al sito', loading: 'Caricamento delle versioni…', all: 'Tutte le versioni su GitHub, comprese quelle di prova',
+      latest: 'ATTUALE', fail: 'Impossibile caricare le versioni in questo momento.', open: 'Aprile su GitHub',
+      note: 'Le note sono scritte in inglese.', tr: 'Traduci in italiano', trOn: 'Traduzione…', orig: 'Mostra l\'originale in inglese',
+      hint: 'Anche l\'opzione «Traduci» del tuo browser traduce questa pagina.',
+      foot: 'Digimon World 3: Definitive Edition è un progetto di fan, non affiliato a Bandai Namco.' },
+    es: { title: 'Registro de cambios', lede: 'Cada versión y lo que cambió, directo de las notas de lanzamiento en GitHub.',
+      back: '← Volver al sitio', loading: 'Cargando las versiones…', all: 'Todas las versiones en GitHub, incluidas las de prueba',
+      latest: 'ACTUAL', fail: 'No se pudieron cargar las versiones ahora mismo.', open: 'Abrirlas en GitHub',
+      note: 'Las notas están escritas en inglés.', tr: 'Traducir al español', trOn: 'Traduciendo…', orig: 'Ver el original en inglés',
+      hint: 'La opción «Traducir» de tu navegador también traduce esta página.',
+      foot: 'Digimon World 3: Definitive Edition es un proyecto de fans, sin relación con Bandai Namco.' }
+  };
+  function pickLang() {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q && SITE[q.toLowerCase()]) return SITE[q.toLowerCase()];
+    try { var s = localStorage.getItem('dw3-lang'); if (s && SITE[s]) return SITE[s]; } catch (e) {}
+    var langs = navigator.languages || [navigator.language || 'en'];
+    for (var i = 0; i < langs.length; i++) {
+      var b = String(langs[i] || '').toLowerCase().split('-')[0];
+      if (UI[b]) return b;
+    }
+    return 'en';
+  }
+  var LANG = pickLang(), T = UI[LANG];
+  // Only the page's own words change language: the notes stay English (lang="en") until translated, so the
+  // browser's own translator still offers itself.
+  document.querySelectorAll('[data-t]').forEach(function (el) { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+  document.title = T.title + ' – Digimon World 3: Definitive Edition';
+  var back = document.querySelector('.back');
+  var home = { en: '/', pt: '/pt-br/', fr: '/fr/', de: '/de/', it: '/it/', es: '/es/' }[LANG];
+  back.href = home; document.querySelector('.brand').href = home;
+
+  var list = document.getElementById('list'), toc = document.getElementById('toc');
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fail() {
+    list.innerHTML = '<p class="status">' + esc(T.fail) + ' <a href="https://github.com/' + REPO + '/releases">' + esc(T.open) + '</a></p>';
+  }
+  function date(iso) {
+    try { return new Date(iso).toLocaleDateString(LANG === 'pt' ? 'pt-BR' : LANG, { year: 'numeric', month: 'long', day: 'numeric' }); }
+    catch (e) { return iso.slice(0, 10); }
+  }
+  function render(rels) {
+    // Players' releases only: the test builds (pre-releases) are one click away on GitHub.
+    rels = rels.filter(function (r) { return !r.draft && !r.prerelease; });
+    if (!rels.length) return fail();
+    list.innerHTML = ''; toc.innerHTML = '';
+    rels.forEach(function (r, i) {
+      var id = r.tag_name.replace(/[^a-z0-9.-]/gi, '');
+      var li = document.createElement('li');
+      li.innerHTML = '<a href="#' + id + '">' + esc(r.tag_name) + '</a>';
+      toc.appendChild(li);
+      var a = document.createElement('article');
+      a.id = id;
+      a.innerHTML = '<header><h2><a href="#' + id + '">' + esc(r.tag_name) + '</a></h2>' +
+        (i === 0 ? '<span class="latest">' + esc(T.latest) + '</span>' : '') +
+        '<time datetime="' + esc(r.published_at) + '">' + esc(date(r.published_at)) + '</time></header>' +
+        '<div class="body" lang="en"></div>';
+      // The notes' own banner repeats the site's logo: drop a first paragraph that is only an image.
+      var body = (r.body || '').replace(/^\s*<p[^>]*>\s*<img[^>]*hero\.svg[^>]*>\s*<\/p>\s*/i, '');
+      a.querySelector('.body').innerHTML = DOMPurify.sanitize(marked.parse(body, { gfm: true }), { ADD_ATTR: ['align'] });
+      a.querySelectorAll('.body a[href^="http"]').forEach(function (x) { x.target = '_blank'; x.rel = 'noopener'; });
+      list.appendChild(a);
+    });
+    if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+    offerTranslation();
+  }
+
+  // On-device translation (Chrome's Translator API): text nodes are translated one by one, so links, bold and code
+  // keep their markup. Other browsers keep English and are pointed at their own translate option.
+  var originals = null;
+  function textNodes() {
+    var out = [];
+    document.querySelectorAll('#list .body').forEach(function (b) {
+      var w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+          if (!/[A-Za-z]{2}/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+          return n.parentElement.closest('code, pre') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      for (var n; (n = w.nextNode());) out.push(n);
+    });
+    return out;
+  }
+  async function translate(btn, bar) {
+    btn.disabled = true; btn.textContent = T.trOn;
+    try {
+      var tr = await self.Translator.create({ sourceLanguage: 'en', targetLanguage: LANG });
+      var nodes = textNodes();
+      originals = nodes.map(function (n) { return n.nodeValue; });
+      for (var i = 0; i < nodes.length; i++) {
+        var v = nodes[i].nodeValue, lead = v.match(/^\s*/)[0], tail = v.match(/\s*$/)[0];
+        nodes[i].nodeValue = lead + (await tr.translate(v.trim())) + tail;
+      }
+      document.querySelectorAll('#list .body').forEach(function (b) { b.lang = LANG; });
+      bar.innerHTML = '';
+      var o = document.createElement('button'); o.className = 'ghost'; o.textContent = T.orig;
+      o.onclick = function () {
+        nodes.forEach(function (n, k) { n.nodeValue = originals[k]; });
+        document.querySelectorAll('#list .body').forEach(function (b) { b.lang = 'en'; });
+        offerTranslation();
+      };
+      bar.appendChild(o);
+    } catch (e) {
+      bar.textContent = T.note + ' ' + T.hint;
+    }
+  }
+  async function offerTranslation() {
+    if (LANG === 'en') return;
+    var bar = document.getElementById('tbar');
+    bar.hidden = false; bar.textContent = T.note + ' ' + T.hint;
+    if (!('Translator' in self)) return;
+    try {
+      var av = await self.Translator.availability({ sourceLanguage: 'en', targetLanguage: LANG });
+      if (av === 'unavailable') return;
+      bar.textContent = T.note + ' ';
+      var b = document.createElement('button'); b.textContent = T.tr;
+      b.onclick = function () { translate(b, bar); };
+      bar.appendChild(b);
+    } catch (e) { /* keep the hint */ }
+  }
+
+  // GitHub allows 60 anonymous API calls an hour per address: keep the answer for 10 minutes.
+  var KEY = 'dw3-changelog', cached = null;
+  try { cached = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!window.marked || !window.DOMPurify) return fail();
+  if (cached && Date.now() - cached.at < 600000) return render(cached.rels);
+  fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=40', { headers: { Accept: 'application/vnd.github+json' } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (rels) {
+      try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), rels: rels })); } catch (e) {}
+      render(rels);
+    })
+    .catch(fail);
+})();
+</script>
+</body>
+</html>

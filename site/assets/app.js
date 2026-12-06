@@ -492,6 +492,10 @@
     } catch {}
   });
 
+  /* ---------- the changelog page takes this page's language (its notes stay English unless translated) ---------- */
+  const pageLang = (document.documentElement.lang || 'en').toLowerCase();
+  if (pageLang !== 'en') $$('a[href="/changelog/"]').forEach((a) => { a.href = '/changelog/?lang=' + pageLang; });
+
   /* ---------- language menu: an explicit pick is remembered, so the root page stops redirecting ---------- */
   $$('a[data-lang]').forEach((a) => a.addEventListener('click', () => { try { localStorage.setItem('dw3-lang', a.dataset.lang); } catch {} }));
   const langMenu = $('#lang');

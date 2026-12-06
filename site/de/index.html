@@ -574,7 +574,11 @@ details.lang { border: 0; }
   },
   "inLanguage": [
     "en",
-    "pt-BR"
+    "pt-BR",
+    "fr",
+    "de",
+    "it",
+    "es"
   ],
   "isAccessibleForFree": true,
   "offers": {
@@ -720,6 +724,7 @@ document.documentElement.classList.add('js');
 <a href="#velvet">Velvet Room</a>
 <a href="#anywhere">Plattformen</a>
 <a href="#faq">FAQ</a>
+<a href="/changelog/">Änderungen</a>
 </nav>
 <details class="lang" id="lang">
 <summary aria-label="Sprache"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg><span translate="no">DE</span></summary>
@@ -813,7 +818,9 @@ document.documentElement.classList.add('js');
 <li class="rv"><span class="n">03</span><span><b>OVERFINISH:</b> Besiege ihn mit einem Schlag, der eine weitere Aktion bringt, und er bleibt am Boden. Jeder Treffer auf ihn zahlt Bits.</span></li>
 <li class="rv"><span class="n">04</span><span><b>Physisch ist physisch:</b> Nur Magie trägt ein Element. Eine physische Technik oder ein normaler Angriff trifft nie eine Schwäche, und die Techniklisten zeigen es: eine Faust für einen physischen Schlag, das Bild des Elements für Magie. Die elementaren physischen Angriffe des Originalspiels sind hier Magie.</span></li>
 <li class="rv"><span class="n">05</span><span><b>Statuseffekte, die einen Zug wert sind:</b> Poison, Sleep und Confusion greifen umso öfter, je weiter deine Wisdom die des Ziels übertrifft, und viel öfter bei einem wankenden Ziel. Bosse bekommen sie mit verringerter Chance ab, und Gift beißt jede Runde, bis zu 8% der maximalen HP eines Gegners.</span></li>
-<li class="rv"><span class="n">06</span><span><b>Gegner mit einer eigenen Regel:</b> eine Wache, die nur 30% durchlässt, bis du sie ins Wanken bringst, eine rote Wache, die nur eine Schwäche bricht, eine Schwäche, die alle paar Runden wechselt, doppeltes Tempo. INFO markiert sie mit einem "!" und merkt sich, was du lernst.</span></li>
+<li class="rv"><span class="n">06</span><span><b>Gegner mit einer eigenen Regel:</b> eine Wache, die nur 30% durchlässt, bis du sie ins Wanken bringst, eine rote Wache, die nur eine Schwäche bricht, eine Schwäche, die alle paar Runden wechselt, doppeltes Tempo. INFO markiert sie mit einem "!" und merkt sich, was du lernst. Zwei Story-Kämpfe sind ebenfalls Chamäleons.</span></li>
+<li class="rv"><span class="n">07</span><span><b>Im Feuer gehärtet:</b> von Gegnerlevel 28 bis 34 wachsen gegnerische Elementartreffer auf bis zu 2,5×. Dein Feuerwert mildert diesen Bonus, bis er beim Gegnerlevel × 16 verschwindet.</span></li>
+<li class="rv"><span class="n">08</span><span><b>Tempo ist eine Ziehung:</b> die Züge wechseln sich ab, und dein Tempovorsprung gibt jeder Aktion die Chance auf eine zusätzliche (bis zu 25%). Deine Treffer gehen fast nie daneben, und Libra enthüllt jede Schwäche für 1000 MP.</span></li>
 </ul>
 </div>
 <!-- Interactive demo. The rules mirror docs/definitive-edition/combat.md in miniature; numbers are illustrative. -->
@@ -970,7 +977,7 @@ document.documentElement.classList.add('js');
 <div class="stat rv"><div class="big" data-count="111">0</div><p>Szenen, in denen der Held mit eigenen Worten antwortet</p></div>
 <div class="stat rv" style="--d:.1s"><div class="big">~<span data-count="600">0</span></div><p>spätere Zeilen, die sich je nach deiner Wahl ändern</p></div>
 </div>
-<p class="lede rv">Igor zieht dich an einigen Wendepunkten allein in den Raum und stellt dir eine Frage. Jede Entscheidung bleibt im Gedächtnis — sie prägt Bande, 27 NPC-Mini-Arcs und 10 Bosskämpfe und macht das Abenteuer leichter oder schwerer. Das Drehbuch wurde persönlich auf brasilianischem Portugiesisch im Slang klassischer 80er/90er-Animes verfasst und kuratiert und direkt ins Englische übersetzt.</p>
+<p class="lede rv">Igor zieht dich an einigen Wendepunkten allein in den Raum und stellt dir eine Frage. Jede Entscheidung bleibt im Gedächtnis — sie prägt Bande, 27 NPC-Mini-Arcs und 10 Bosskämpfe und macht das Abenteuer leichter oder schwerer. Das Drehbuch wurde persönlich auf brasilianischem Portugiesisch im Slang klassischer 80er/90er-Animes verfasst und kuratiert und ins Englische, Französische, Deutsche, Italienische und Spanische übersetzt.</p>
 <div aria-hidden="true" class="devslot" data-ch="story"></div>
 </div>
 <div class="panel hero-pick rv">
@@ -1017,7 +1024,7 @@ document.documentElement.classList.add('js');
 <div>
 <span class="kicker rv">Super-Rare-Jagden</span>
 <h3 class="rv" style="font-size:clamp(30px,4vw,48px)">Zwölf Legenden. Ein Kompass.</h3>
-<p class="lede rv">Jedes Super Rare versteckt sich auf einer zufälligen Map seines Reviers, und ein Temperaturkompass verrät dir, wann du näher kommst. Verletze es, und es rennt weg, behält den Schaden und kommt 20% stärker zurück. Jedes, das du erledigst, zahlt einen Kristall und schaltet einen Heldenskin frei.</p>
+<p class="lede rv">Jedes Super Rare versteckt sich auf einer zufälligen Map seines Reviers, und ein Temperaturkompass verrät dir, wann du näher kommst. Verletze es, und es rennt weg und behält den Schaden; bei jedem neuen Treffen nimmt es weniger von deinem. Es zählt dein Level: unter dem der Jagd sinkt dein Schaden schnell. Jedes Ziel hat ein Muster, das du lernen kannst. Jedes, das du erledigst, zahlt einen Kristall und schaltet einen Heldenskin frei.</p>
 </div>
 </div>
 </div>
@@ -1043,6 +1050,8 @@ document.documentElement.classList.add('js');
 <ul class="qol">
 <li class="rv"><b>GUIDE:</b> dein aktueller Hauptquest-Schritt, die offenen Nebenmissionen und alle sechzehn Asuka-Auktionen.</li>
 <li class="rv"><b>Overlevel Rush:</b> überspring die leichten Kämpfe, während du weiterläufst, und behalte die Belohnungen.</li>
+<li class="rv"><b>Der Leitfaden der Trainingshallen:</b> neun kurze Themen für Neulinge im Spiel, jedes bringt beim ersten Lesen 100 BIT.</li>
+<li class="rv"><b>Cyber-Arenen:</b> die Arena des Digital Grid wechselt durch zehn Cyberpunk-Themen und läuft flüssig auf Android und schwachen PCs.</li>
 <li class="rv"><b>Ein Kampf-HUD mit einer Taste pro Aktion,</b> umbelegbar, mit Tastensymbolen passend zu deinem Controller; Kampftext hält den Kampf nie an.</li>
 <li class="rv"><b>60 Hz als Standard:</b> Die europäische Disc läuft mit 50 Hz; die spieleigenen, geschwindigkeitskompensierten 60 Hz sind von Anfang an aktiv.</li>
 </ul>
@@ -1127,7 +1136,7 @@ document.documentElement.classList.add('js');
 <h3 class="rv" style="margin-top:70px;font-size:clamp(26px,3vw,36px)">Ehrlich zu dem, was noch fehlt</h3>
 <p class="rv" style="color:var(--muted)">Das Spiel ist von Anfang bis Ende spielbar, und jedes oben beschriebene System ist umgesetzt. Es ist aber auch jung: Rechne mit Ecken und Kanten und häufigen Hotfixes.</p>
 <ul class="left">
-<li class="rv"><b>Übersetzungen.</b> Die neu geschriebene Story wurde persönlich auf brasilianischem Portugiesisch verfasst, überarbeitet und kuratiert (klassischer 80er/90er-Anime-Stil) und daraus ins Englische, Französische, Deutsche, Italienische und Spanische übersetzt.</li>
+<li class="rv"><b>Übersetzungen.</b> Die neu geschriebene Geschichte wurde persönlich auf brasilianischem Portugiesisch verfasst, überarbeitet und kuratiert (im Ton klassischer 80er/90er-Animes) und von dort ins Englische, Französische, Deutsche, Italienische und Spanische übersetzt.</li>
 <li class="rv"><b>Balance.</b> Bisher nur rechnerisch ausbalanciert und per Hotfix während eines parallelen Durchgangs nachjustiert, die Auserwählte Evolution und die geheimen Endgame-Kämpfe eingeschlossen.</li>
 <li class="rv"><b>Andere Geräte.</b> Abgestimmt auf dem XF35H und dem PC. Berichte von anderer Hardware helfen sehr.</li>
 </ul>
@@ -1145,6 +1154,7 @@ document.documentElement.classList.add('js');
 <div class="links">
 <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition">Quellcode</a>
 <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition/releases">Releases</a>
+<a href="/changelog/">Änderungen</a>
 <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition/issues">Bug melden</a>
 <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition/tree/main/docs/definitive-edition">So funktioniert's</a>
 </div>

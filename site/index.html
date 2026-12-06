@@ -564,7 +564,7 @@ details.lang { border: 0; }
     "https://dw3-definitive.pages.dev/assets/shots/guide-quest.png"
   ],
   "author": { "@type": "Person", "name": "al4xdev", "url": "https://github.com/al4xdev" },
-  "inLanguage": ["en", "pt-BR"],
+  "inLanguage": ["en", "pt-BR", "fr", "de", "it", "es"],
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" },
   "codeRepository": "https://github.com/al4xdev/digimon-world-3-definitive-edition",
@@ -631,6 +631,7 @@ document.documentElement.classList.add('js');
     <a href="#velvet">Velvet Room</a>
     <a href="#anywhere">Platforms</a>
     <a href="#faq">FAQ</a>
+    <a href="/changelog/">Changelog</a>
   </nav>
   <details class="lang" id="lang">
     <summary aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span translate="no">EN</span></summary>
@@ -729,7 +730,9 @@ document.documentElement.classList.add('js');
           <li class="rv"><span class="n">03</span><span><b>OVERFINISH:</b> knock it out with a blow that earned one more action and it stays down. Every hit on it pays Bits.</span></li>
           <li class="rv"><span class="n">04</span><span><b>Physical is physical:</b> only magic carries an element. A physical technique or a basic attack never hits a weakness, and the technique lists show it: a fist for a physical blow, the element's picture for magic. The original game's elemental physical moves are magic here.</span></li>
           <li class="rv"><span class="n">05</span><span><b>Status worth a turn:</b> Poison, Sleep and Confusion land more the more your Wisdom passes the target's, and far more on a staggered one. Bosses take them at a reduced chance, and Poison bites every turn, up to 8% of an enemy's max HP.</span></li>
-          <li class="rv"><span class="n">06</span><span><b>Enemies with a rule of their own:</b> a guard that lets 30% through until you stagger it, a red guard only a weakness breaks, a weakness that shifts every few turns, double speed. INFO marks them with a "!" and remembers what you learn.</span></li>
+          <li class="rv"><span class="n">06</span><span><b>Enemies with a rule of their own:</b> a guard that lets 30% through until you stagger it, a red guard only a weakness breaks, a weakness that shifts every few turns, double speed. INFO marks them with a "!" and remembers what you learn. Two story fights are chameleons too.</span></li>
+          <li class="rv"><span class="n">07</span><span><b>Tempered by Fire:</b> from enemy level 28 to 34, enemy elemental hits grow up to 2.5×. Your Fire stat tempers them, down to nothing at the enemy's level × 16.</span></li>
+          <li class="rv"><span class="n">08</span><span><b>Speed is a draw:</b> turns alternate, and your Speed lead gives each action a chance of an extra one (up to 25%). Your blows almost never miss, and Libra reveals every weakness for 1000 MP.</span></li>
         </ul>
       </div>
 
@@ -892,7 +895,7 @@ document.documentElement.classList.add('js');
           <div class="stat rv"><div class="big" data-count="111">0</div><p>scenes where the hero answers in their own words</p></div>
           <div class="stat rv" style="--d:.1s"><div class="big">~<span data-count="600">0</span></div><p>later lines that change with what you chose</p></div>
         </div>
-        <p class="lede rv">Igor pulls you into the room alone at a few turning points and asks you something. Every choice is remembered — shaping bonds, 27 NPC mini-arcs, and 10 boss battles, making the adventure easier or harder. The script was written, revised and personally curated in Brazilian Portuguese with classic 80s/90s anime dub slang, and translated directly into English.</p>
+        <p class="lede rv">Igor pulls you into the room alone at a few turning points and asks you something. Every choice is remembered — shaping bonds, 27 NPC mini-arcs, and 10 boss battles, making the adventure easier or harder. The script was written, revised and personally curated in Brazilian Portuguese with classic 80s/90s anime dub slang, and translated into English, French, German, Italian and Spanish.</p>
         <div class="devslot" data-ch="story" aria-hidden="true"></div>
       </div>
       <div class="panel hero-pick rv">
@@ -941,7 +944,7 @@ document.documentElement.classList.add('js');
       <div>
         <span class="kicker rv">Super Rare hunts</span>
         <h3 class="rv" style="font-size:clamp(30px,4vw,48px)">Twelve legends. One compass.</h3>
-        <p class="lede rv">Each Super Rare hides on a random map of its territory, and a temperature compass tells you when you are getting warmer. Hurt it and it runs, keeping the damage and coming back 20% stronger. Each one you take down pays a crystal and unlocks a hero skin.</p>
+        <p class="lede rv">Each Super Rare hides on a random map of its territory, and a temperature compass tells you when you are getting warmer. Hurt it and it runs, keeping the damage, and each new meeting it takes less of yours. Your level is what counts: below the hunt's, your damage drops fast. Every target has a pattern to learn. Each one you take down pays a crystal and unlocks a hero skin.</p>
       </div>
     </div>
   </div>
@@ -968,6 +971,8 @@ document.documentElement.classList.add('js');
     <ul class="qol">
       <li class="rv"><b>GUIDE:</b> your current quest step, open side missions and all sixteen Asuka auctions.</li>
       <li class="rv"><b>Overlevel Rush:</b> skip the easy fights while you keep walking, and keep the rewards.</li>
+      <li class="rv"><b>The gyms' guide:</b> nine short topics for a player new to the game, each worth 100 BIT the first time you read it.</li>
+      <li class="rv"><b>Cyber Arenas:</b> the Digital Grid arena rotates through ten cyberpunk themes and runs smooth on Android and low-end PCs.</li>
       <li class="rv"><b>A battle HUD with a button per action,</b> rebindable, with glyphs that match your pad; battle text never stops the fight.</li>
       <li class="rv"><b>60 Hz by default:</b> the European disc runs at 50 Hz; the game's speed-compensated 60 Hz is on from the start.</li>
     </ul>
@@ -1077,6 +1082,7 @@ document.documentElement.classList.add('js');
       <div class="links">
         <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition">Source code</a>
         <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition/releases">Releases</a>
+        <a href="/changelog/">Changelog</a>
         <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition/issues">Report a bug</a>
         <a href="https://github.com/al4xdev/digimon-world-3-definitive-edition/tree/main/docs/definitive-edition">How it works</a>
       </div>

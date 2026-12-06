@@ -78,4 +78,10 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://dw3-definitive.pages.dev/es/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://dw3-definitive.pages.dev/"/>
   </url>
+  <url>
+    <loc>https://dw3-definitive.pages.dev/changelog/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
 </urlset>
