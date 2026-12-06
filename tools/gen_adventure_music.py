@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests/sound"))
 
 OUT = ROOT / "port/game/definitive_adventure_music.inc"
+# Thymm Rayne's octet arrangement: https://xivmidi.com/files/05f38f35-7b9d-40ef-9959-dbfe87bde75e
 MIDI_DEFAULT = Path.home() / "Downloads/Digimon Adventure OP1 - Butterfly (Full) - Octet - Thymm Rayne.mid"
 
 BUFFER_SIZE = 0xA000  # sound_buffer_1/2 capacity (40960 bytes)

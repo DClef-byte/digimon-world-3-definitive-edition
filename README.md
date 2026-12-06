@@ -491,3 +491,16 @@ shapes helped close the last functions; every borrowed idea is listed in [`docs/
 The Velvet Room is a homage to Atlus's *Persona* series, and the hunts (Rare Targets, materials, the forge) to
 Capcom's *Monster Hunter*. *Digimon* belongs to Bandai / Bandai Namco, *Persona* to Atlus and *Monster Hunter* to
 Capcom; this fan project is not affiliated with or endorsed by any of them.
+
+The music that is not the game's own comes from two community MIDI arrangements, converted by the port into the PS1's
+own sequence format and played on the disc's instruments:
+
+- **The Velvet Room**: *Aria of the Soul* (Shoji Meguro, *Persona*), octet arrangement by **Aragi Shota**
+  ([MuseScore](https://musescore.com/user/13123/scores/5098505),
+  [XIVMIDI](https://xivmidi.com/files/39e11427-6d8b-43e9-9790-d141f33cb030)).
+- **The Digimon Adventure score**: *Butter-Fly* (Kōji Wada, *Digimon Adventure* OP1), octet arrangement by
+  **Thymm Rayne** ([MuseScore](https://musescore.com/animeandflute/digimon-butterfly-full),
+  [XIVMIDI](https://xivmidi.com/files/05f38f35-7b9d-40ef-9959-dbfe87bde75e)).
+
+The MIDI files are not in the repository: the build reads them locally. All credit for the arrangements goes to
+their authors.

@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests/sound"))
 
 OUT = ROOT / "port/game/definitive_velvet_music.inc"
+# Aragi Shota's octet arrangement: https://xivmidi.com/files/39e11427-6d8b-43e9-9790-d141f33cb030
 MIDI_DEFAULT = Path.home() / "Downloads/Persona 5 - Aria of the Soul - Octet - Aragi Shota.mid"
 
 # ---- The tuned mix: change it only by ear ----

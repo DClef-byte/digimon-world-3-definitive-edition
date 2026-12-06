@@ -1,5 +1,5 @@
-/* The Velvet Room's music (tools/gen_velvet_music.py): an original arrangement,
- * played by the game's LIBSND from a SEP the generator writes from his local MIDI, on the samples of BGM031 (sound bank
+/* The Velvet Room's music (tools/gen_velvet_music.py): Aragi Shota's octet arrangement of Aria of the Soul (credited in
+ * the README and docs/THIRD_PARTY.md), played by the game's LIBSND from a SEP the generator writes from a local MIDI, on the samples of BGM031 (sound bank
  * 33) with the piano of BOSS01 in the place of BGM031's noise-burst one.
  *
  * The score is in definitive_velvet_music.inc, which is generated and not committed. Without it (no MIDI or no disc when
