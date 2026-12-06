@@ -279,7 +279,7 @@ def led_bar(binary, out):
           f"the missing bar logged once ({said} time(s)), and nothing without the mod")
 
 
-PL_CODES = {"english": 2, "portuguese": 2, "french": 3, "german": 5, "italian": 4, "spanish": 6, "usa": 1, "japanese": 0}
+PL_CODES = {"english": 2, "portuguese": 2, "french": 3, "german": 5, "italian": 4, "spanish": 6, "japanese": 0}  # no "usa": dropped by 10f0040 (#16)
 PL_DECKS = 0x628  # gamestate_data.decks[3]: GamestateDeck (0x66 bytes), its name first
 NEW_GAME = SCRIPTS / "new_game.json"
 NG_EXPECTED = ROOT / "tests/replay/expected/new_game.json"

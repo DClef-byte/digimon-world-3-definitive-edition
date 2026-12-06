@@ -166,7 +166,7 @@ reaches the notice queue with its number).
 
 ### Preset language
 
-`preset_language`. Option: `language` (enum `english portuguese french german italian spanish usa japanese`, default
+`preset_language`. Option: `language` (enum `english portuguese french german italian spanish japanese`, default
 `english`, `applies: restart`). No hotkey: it acts at boot whenever enabled (`port_mod_preset_language`). `portuguese`
 is the English text set (code 2) with the port's PT-BR texts over it
 ([`definitive-edition/texts-and-translation.md`](definitive-edition/texts-and-translation.md)).
@@ -179,7 +179,7 @@ are never loaded. Nothing else on the EU disc reads the choice; the title's New 
 (`gamestate_init_records`) in that language. A reset goes through CNTY_SEL again, so the language stays. The screen
 offers only the five EU languages, but the USA and Japanese text sets are on the disc too (`docs/DISC_LAYOUT.md`) and
 the EU code handles them: Japanese takes the opening's 0xE01 path, with the Japanese release's intro art (both
-play-tested to the memory card screen). The launcher does not offer `usa` (a `usa` setting loads as `english`): it is
+play-tested to the memory card screen). Neither the launcher nor the game offers `usa` (the launcher loads a `usa` setting as `english`): it is
 the EU English text over again, and the game names its save after the region (`memcard_set_file_name`: USA's
 `BASLUS-01436DMW3-USA`, every EU language's `BESLES-03936DMW3-EUR`), so a save made in one was missing in the other
 (issue #16).

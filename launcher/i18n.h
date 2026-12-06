@@ -4,7 +4,7 @@
 #include <string.h>
 
 /* Launcher UI localization table:
- * lang index (Cfg.lang): 0=EN, 1=PT-BR, 2=FR, 3=DE, 4=IT, 5=ES, 6=EN-USA, 7=JPN(EN). */
+ * lang index (Cfg.lang): 0=EN, 1=PT-BR, 2=FR, 3=DE, 4=IT, 5=ES, 6=JPN(EN). */
 typedef struct {
     const char *en;
     const char *pt;

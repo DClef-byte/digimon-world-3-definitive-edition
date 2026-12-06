@@ -152,7 +152,6 @@
         { "label": "Deutsch", "set": { "mods/preset_language/enabled": "true", "mods/preset_language/language": "\"german\"" } },
         { "label": "Italiano", "set": { "mods/preset_language/enabled": "true", "mods/preset_language/language": "\"italian\"" } },
         { "label": "Español", "set": { "mods/preset_language/enabled": "true", "mods/preset_language/language": "\"spanish\"" } },
-        { "label": "English (USA)", "set": { "mods/preset_language/enabled": "true", "mods/preset_language/language": "\"usa\"" } },
         { "label": "Japanese", "set": { "mods/preset_language/enabled": "true", "mods/preset_language/language": "\"japanese\"" } }
       ],
       "defaults": { "mods/preset_language/enabled": "true", "mods/preset_language/language": "\"english\"" }
