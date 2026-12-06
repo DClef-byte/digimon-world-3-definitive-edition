@@ -80,21 +80,34 @@ EOF
         echo "Warning: DW3_ANDROID_KEYSTORE is not set; the APK is signed with a debug key and will not install over one signed with the release key" >&2
     fi
     DW3_COMMIT=$(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo unknown)
-    docker run --rm -u "$(id -u):$(id -g)" \
-        -e DW3_VERSION \
-        -e DW3_ANDROID_APP_SUFFIX \
-        -e DW3_ANDROID_APP_LABEL \
-        -e PSXSTACK_VERSION="$DW3_VERSION" \
-        -e PSXSTACK_COMMIT="$DW3_COMMIT" \
-        "${KEY_ARGS[@]}" \
-        ${SDL3_ENV:+-e SDL3_ANDROID_DIR="$SDL3_ENV"} \
-        -e HOME=/work/.dumps/android-home \
-        -e ANDROID_USER_HOME=/work/.dumps/android-home/.android \
-        -e GRADLE_USER_HOME=/work/.dumps/gradle-home \
-        -v "$REPO:/work" \
-        -w /work/android \
-        "$IMAGE" \
-        gradle --no-daemon ${ABI_PROP} -PdxcPath=/work/.dumps/dxc-android-wrap.sh assembleRelease
+    run_gradle() {
+        docker run --rm -u "$(id -u):$(id -g)" \
+            -e DW3_VERSION \
+            -e DW3_ANDROID_APP_SUFFIX \
+            -e DW3_ANDROID_APP_LABEL \
+            -e PSXSTACK_VERSION="$DW3_VERSION" \
+            -e PSXSTACK_COMMIT="$DW3_COMMIT" \
+            "${KEY_ARGS[@]}" \
+            ${SDL3_ENV:+-e SDL3_ANDROID_DIR="$SDL3_ENV"} \
+            -e HOME=/work/.dumps/android-home \
+            -e ANDROID_USER_HOME=/work/.dumps/android-home/.android \
+            -e GRADLE_USER_HOME=/work/.dumps/gradle-home \
+            -v "$REPO:/work" \
+            -w /work/android \
+            "$IMAGE" \
+            gradle --no-daemon ${ABI_PROP} -PdxcPath=/work/.dumps/dxc-android-wrap.sh assembleRelease
+    }
+    # Maven Central and the Gradle plugin portal answer CI runners with 429 (Too Many Requests) or a 5xx now and then:
+    # a build that failed only on fetching dependencies is tried again after a pause; any other failure stops at once.
+    GRADLE_LOG="$REPO/.dumps/android-gradle.log"
+    for attempt in 1 2 3; do
+        if run_gradle 2>&1 | tee "$GRADLE_LOG"; then break; fi
+        if [ "$attempt" = 3 ] || ! grep -q -E "Could not (resolve|GET|HEAD)|status code (429|5[0-9][0-9])|Read timed out|Connection reset" "$GRADLE_LOG"; then
+            exit 1
+        fi
+        echo "::warning::gradle could not fetch its dependencies (attempt $attempt of 3): trying again in $((attempt * 45)) s"
+        sleep $((attempt * 45))
+    done
 fi
 
 APK_SRC="$REPO/android/app/build/outputs/apk/release/app-release.apk"

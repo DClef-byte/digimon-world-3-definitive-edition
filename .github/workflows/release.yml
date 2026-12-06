@@ -368,6 +368,15 @@ jobs:
 
       # The release key: the secret ANDROID_KEYSTORE_B64 holds the keystore in base64. Without it the APK is signed with
       # this runner's throwaway debug key, and no release would install over the previous one.
+      # Gradle's downloaded dependencies, so a build rarely asks Maven Central (which answers CI with 429 at times;
+      # build_android.sh also retries a build that failed only on fetching them).
+      - name: Cached Gradle dependencies
+        uses: actions/cache@v6
+        with:
+          path: .dumps/gradle-home/caches/modules-2
+          key: gradle-deps-${{ hashFiles('android/**/*.gradle', 'android/gradle.properties', '.ci-cd/android/Dockerfile') }}
+          restore-keys: gradle-deps-
+
       - name: Build Android arm64-v8a APK
         env:
           DW3_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
