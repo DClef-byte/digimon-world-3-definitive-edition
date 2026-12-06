@@ -11,7 +11,7 @@
 
 <p align="center">
   <sub><b>Gratis</b> · <b>senza emulatore</b> · <b>porta il tuo disco</b> (il <i>Digimon World 2003</i> europeo) ·
-  English, Português (Brasil), Français, Deutsch, Italiano, Español · versione PortMaster in fase di test</sub>
+  in inglese, portoghese (Brasile), francese, tedesco, italiano e spagnolo · versione PortMaster in fase di test</sub>
 </p>
 
 <p align="center">
@@ -157,8 +157,11 @@ blu (magia), ora vedi un pugno per un colpo fisico e l'immagine dell'elemento pe
   turno (una volta per round), oppure assesta un altro colpo qualsiasi per un bonus che pone fine allo stordimento.
 - **OVERFINISH**: manda KO un nemico con un colpo che dà un'azione in più, e lui resta a terra per subirla. Ogni colpo
   che lo raggiunge paga Bits.
-- **Sei tu ad aprire lo scontro**, a meno che tu non venga colto di sorpresa. Un nemico due volte più veloce agisce due
-  volte, e la coda dei turni del pannello INFO lo mostra; la tua parte ha bisogno di quattro volte la sua velocità, quindi le tue azioni extra vengono dal One More.
+- **Sei tu ad aprire lo scontro**, a meno che tu non venga colto di sorpresa, e i turni si alternano. Un nemico due
+  volte più veloce agisce due volte, e la coda dei turni del pannello INFO lo mostra. Il tuo vantaggio in Speed dà una
+  probabilità di azione extra ogni volta che agisci (al massimo 25%); le tue azioni extra sicure vengono da One More.
+- **I tuoi colpi non mancano quasi mai**: 5% con Speed a 1, fino all'1% a 999, qualunque sia il nemico. Ogni colpo
+  successivo di un attacco multiplo manca leggermente di più.
 - **Lo senti anche**: un suono diverso per una debolezza, un colpo neutro e un colpo resistito.
 
 <table>
@@ -175,7 +178,7 @@ blu (magia), ora vedi un pugno per un colpo fisico e l'immagine dell'elemento pe
 <p align="center"><img src="docs/images/definitive/weakness-discovery.svg" width="800" alt="INFO parte da ???. Un colpo Fire mostra RESIST, un colpo Ice mostra Water + Ice WEAK, Resist Down trasforma il Wind neutro in una debolezza, e Libra rivela il resto."></p>
 
 **Conosci il tuo nemico.** Nulla è nascosto, ma devi scoprirlo. **INFO** (`L2`) mostra le cinque famiglie del
-nemico man mano che le impari, `???` fino ad allora, e chi agisce dopo; **Libra** le rivela tutte in un colpo; il
+nemico man mano che le impari, `???` fino ad allora, e chi agisce dopo; **Libra** (1000 MP) le rivela tutte in un colpo; il
 **Bestiary**, una schermata a sé con ogni Digimon che ruota in 3D, conserva ciò che hai imparato su ogni specie, Rare
 Target, Super Rare e linea DRI, con i suoi Hunt Materials. Ogni elenco di tecniche segna ciascuna tecnica (un pugno, o il suo elemento), e ogni descrizione è stata riscritta in base a ciò che la tecnica fa davvero ("Magia di fuoco. Probabilità di
 sonno.").
@@ -205,7 +208,15 @@ stordimento. Regole ed esempio con i numeri sono nel [riferimento sul combattime
 danni finché non lo stordisci, una **guardia rossa** che solo un colpo sulla debolezza attraversa, uno **SHIFT** che
 cambia debolezza (e colori) ogni pochi turni, una **velocità** due o tre volte la tua, o resistenza a tutto con una
 Defense morbida. INFO li segna con un `!` e disegna una figura per regola, spiegata in parole semplici in fondo. Ciò che
-impari su uno viene salvato, e la prossima volta che lo incontri INFO se lo ricorda.
+impari su uno viene salvato, e la prossima volta che lo incontri INFO se lo ricorda. Anche due scontri della storia sono
+camaleonti: il VenomMyotismon di Oikawa (dietro una guardia, una nuova debolezza ogni 3 turni) e i leader della Time
+Room (ogni 2).
+
+<p align="center"><img src="docs/images/definitive/tempered-by-fire.svg" width="800" alt="Tempered by Fire: dal Lv28 al Lv34 i colpi elementali nemici salgono fino a 2.5x o 3.1x, e Fire riduce il bonus in modo lineare fino a 1.0x al livello del nemico per 16."></p>
+
+**Tempered by Fire.** Dal livello nemico 28 al 34, i colpi elementali nemici crescono fino a **2.5×** (**3.1×** per le
+tecniche forti), meno man mano che le tue cinque statistiche superano la zona. La tua statistica **Fire** riduce quel
+bonus, fino ad azzerarlo al livello del nemico × 16 (448 al Lv28, 720 al Lv45). La guida delle palestre lo spiega.
 
 <p align="center"><img src="docs/images/definitive/shots/battle-persona.png" width="640" alt="INFO su un Woodmon segnato con !: due regole, SHIFT ogni 2 turni e una guardia che lascia passare solo il 30% finché non è stordito."></p>
 
@@ -344,10 +355,10 @@ La stanza **cresce con la storia**. I suoi ospiti arrivano uno alla volta:
 | **Gennai** | la missione del Blast e la Chosen Evolution |
 | **Guilmon** | custodisce il Demon Bell, Super Hard su richiesta |
 | **Etemon** | al pianoforte. Ha già sentito questa musica in un altro gioco, e suona i tuoi file MIDI nelle battaglie casuali, ognuno al suo volume |
-| **Il maiale** | un attore che il gioco includeva e non ha mai usato, finalmente sul palco; sposta 100 punti da una statistica (o Affinità) di un partner a un'altra, a un prezzo che sale a ogni scambio (1.000 Bits il primo, 100.000 dal decimo) |
+| **Il maiale** | un attore che il gioco includeva e non ha mai usato, finalmente sul palco; sposta 100 punti da una statistica (o Affinità) di un partner a un'altra, a un prezzo che sale a ogni scambio (1.000 Bits il primo, 10.000 il secondo, 100.000 dal terzo in poi) |
 | **Oikawa** | dietro il bancone, quando te lo sarai guadagnato: il Black Market |
 
-La stanza ha un suo arrangiamento della musica, e una **rete di Guardromon** collega le locande: salva o teletrasportati
+La stanza suona un suo arrangiamento di *Aria of the Soul*, e una **rete di Guardromon** collega le locande: salva o teletrasportati
 da qualsiasi Guardromon verso quelli che hai incontrato.
 
 ## Una storia che ascolta
@@ -384,12 +395,19 @@ strada, un partner si guadagna la **Chosen Evolution**: una forma Mega tutta sua
 
 ## Le cacce Super Rare
 
-<p align="center"><img src="docs/images/definitive/super-rare-compass.svg" width="800" alt="Cacce Super Rare: una bussola della temperatura (COLD a BURNING) ti guida attraverso il territorio del bersaglio fino al suo punto. Dopo aver perso il 25% della barra, fugge su un'altra mappa, mantenendo il danno, e torna con il 20% di statistiche in più ogni volta. 13 cacce in ordine; ogni vittoria dà un cristallo e una skin da eroe."></p>
+<p align="center"><img src="docs/images/definitive/super-rare-compass.svg" width="800" alt="Cacce Super Rare: una bussola della temperatura (COLD a BURNING) ti guida attraverso il territorio del bersaglio fino al suo punto. Dopo aver perso il 25% della barra, fugge su un'altra mappa, mantenendo il danno, e subisce il 10% di danni in meno a ogni nuovo incontro. 13 cacce in ordine; ogni vittoria dà un cristallo e una skin da eroe."></p>
 
 La bacheca del Sepikmon elenca **dodici Digimon Super Rare** (e un Ogremon tutorial su cui fare pratica), dal livello 29
 al 61, sbloccati uno dopo l'altro. Ognuno si nasconde su una mappa casuale del suo territorio, e una **bussola della
-temperatura** ti dice quando ti stai scaldando. Feriscilo e scappa, mantenendo il danno e tornando più forte. Ognuno che
-abbatti paga un cristallo e sblocca una **skin da eroe**.
+temperatura** ti dice quando ti stai scaldando. Feriscilo e scappa, mantenendo il danno, e a ogni nuovo incontro subisce
+il 10% di danni in meno. Ognuno che abbatti paga un cristallo e sblocca una **skin da eroe**.
+
+**È il tuo livello a contare.** Al livello consigliato di una caccia il bersaglio fugge dopo circa 5-10 colpi sulla
+debolezza; sotto quel livello il tuo danno scende all'85% per ogni livello mancante, e sopra non si aggiunge nulla
+(un'azione non toglie mai più dell'8% della barra). Ogni bersaglio ha uno **schema che puoi imparare** nel primo
+incontro (una carica ogni pochi turni, una cura, un sonno) e sfruttare nei successivi. Mentre una caccia è aperta il
+suo territorio è più agitato: il Rare Target della regione può uscire già dopo due vittorie di fila, e fuggirne riesce 4
+volte su 10.
 
 <p align="center"><img src="docs/images/definitive/shots/super-hunt-dossier.gif" width="640" alt="La bacheca del Sepikmon mostra livello e bersaglio di ogni caccia; una bloccata apre un Target Dossier con dove si aggira, il prezzo del cristallo e la skin che sblocca."><br><sub>La bacheca delle cacce e un Target Dossier: dove si aggira il bersaglio, quanto vale il suo cristallo, la skin che sblocca.</sub></p>
 
@@ -403,8 +421,14 @@ segue lo scambio. Tredici **skin da eroe** delle cacce Super Rare ricolorano i c
 
 - **GUIDE**: il passo attuale della missione principale, le missioni secondarie aperte e tutte e sedici le aste di
   Asuka, con un salto diretto a una aperta. Un banner scorre quando un obiettivo cambia.
-- **Overlevel Rush**: quando il tuo Digimon più forte ha 3 o più livelli sopra tutti i nemici di una battaglia casuale,
-  il gioco ti offre di saltarla mentre continui a camminare, e le ricompense scorrono in alto sullo schermo.
+- **Overlevel Rush**: quando il tuo Digimon più forte ha 3 o più livelli sopra tutti i nemici di una battaglia casuale
+  (9 con il Demon Bell), il gioco ti offre di saltarla mentre continui a camminare, e le ricompense scorrono in alto
+  sullo schermo.
+- **La guida delle palestre**: l'allenatore di una palestra chiede prima: allenarti, leggere la guida o uscire. Nove
+  brevi argomenti per chi è nuovo al gioco (debolezze e ONE MORE, fisico e magia, affinity, Speed, Tempered by Fire...),
+  ciascuno spuntato una volta letto e del valore di 100 BIT la prima volta.
+- **Cyber Arenas** (attivo di default; launcher → Game): l'arena Digital Grid ruota fra dieci temi cromatici cyberpunk e
+  richiede molte meno risorse per il disegno, risultando fluida su Android e PC di fascia bassa.
 - **Testo di battaglia che non ferma lo scontro**, un indicatore di obiettivo sulla mappa, avanzamento rapido (anche un tasto sul pad touch di Android), glifi dei
   tasti che corrispondono al tuo pad (Xbox, Nintendo, PS1) e rimappatura completa.
 - **60 Hz di default**: il disco europeo gira a 50 Hz; la modalità a 60 Hz del gioco stesso, con velocità compensata, è
@@ -463,9 +487,6 @@ Nient'altro è in programma: da qui in avanti il lavoro sono hotfix. I bug vanno
   correzione più grande passa prima da una release candidate.
 - **1.0**: quando gli hotfix si esauriranno e il bilanciamento reggerà in gioco.
 - **Dopo la 1.0**: hotfix quando servono, nessuna nuova funzionalità prevista.
-
-Il ritmo settimanale e bisettimanale annunciato prima della 0.9.3 è ritirato: in pratica le correzioni sono uscite
-quando erano pronte, e continueranno così.
 
 **Gestione delle issue:** le nuove issue vengono di norma esaminate entro 1-4 giorni e contrassegnate con `next-release` quando rientrano nella prossima finestra di aggiornamento, oppure con `help wanted` se non riesco a risolverle da solo. Essendo un progetto con un solo maintainer, è difficile rispondere su tutti i canali — fai riferimento soprattutto alle issue e alle loro etichette.
 

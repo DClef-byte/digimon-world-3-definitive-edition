@@ -11,7 +11,7 @@
 
 <p align="center">
   <sub><b>Free</b> · <b>no emulator</b> · <b>bring your own disc</b> (the European <i>Digimon World 2003</i>) ·
-  English, most of it also in Brazilian Portuguese · PortMaster release in testing</sub>
+  in English, Portuguese (Brazil), French, German, Italian and Spanish · PortMaster release in testing</sub>
 </p>
 
 <p align="center">
@@ -154,8 +154,11 @@ physical blow and the element's picture for magic.
   (once a round), or land any other blow for a bonus that ends the stagger.
 - **OVERFINISH**: knock an enemy out with a blow that earns one more action and it stays down for it. Every hit on it
   pays Bits.
-- **You open the fight** unless you are ambushed. An enemy twice as fast acts twice, and the INFO panel's turn queue shows it;
-  your own side needs four times its speed, so your extra actions come from One More.
+- **You open the fight** unless you are ambushed, and turns alternate. An enemy twice as fast acts twice, and the INFO
+  panel's turn queue shows it. Your own Speed lead is a chance of an extra action each time you act (at most 25%); your
+  sure extra actions come from One More.
+- **Your blows almost never miss**: 5% at Speed 1, down to 1% at 999, whatever the enemy. Each later strike of a
+  multi-hit misses a little more.
 - **You hear it, too**: a different sound for a weakness, a neutral hit and a resisted one.
 
 <table>
@@ -172,7 +175,7 @@ physical blow and the element's picture for magic.
 <p align="center"><img src="docs/images/definitive/weakness-discovery.svg" width="800" alt="INFO starts at ???. A Fire hit shows RESIST, an Ice hit shows Water + Ice WEAK, Resist Down turns neutral Wind into a weakness, and Libra reveals the rest."></p>
 
 **Knowing your enemy.** Nothing is hidden, but you have to find it out. **INFO** (`L2`) shows the enemy's five
-families as you learn them, `???` until then, and who acts next; **Libra** reveals them all at once; the **Bestiary**,
+families as you learn them, `???` until then, and who acts next; **Libra** (1000 MP) reveals them all at once; the **Bestiary**,
 a screen of its own with each Digimon turning in 3D, keeps what you have learnt about every species, Rare Target, Super
 Rare and DRI line, with its Hunt Materials. Every technique list marks each technique (a fist, or its element), and every
 description was rewritten from what the technique really does ("Fire magic. Sleep chance.").
@@ -202,7 +205,14 @@ about half the common species bring a twist: a **guard** that takes only 30% of 
 **red guard** that only a blow on its weakness gets through, a **SHIFT** that changes its weakness (and its colours)
 every few turns, a **speed** two or three times yours, or resistance to everything with a soft Defense. INFO marks them
 with a `!` and draws one picture per rule, explained in plain words at its foot. What you learn of one is saved, and
-the next time you meet it, INFO remembers.
+the next time you meet it, INFO remembers. Two story fights are chameleons too: the Oikawa's VenomMyotismon (behind a
+guard, a new weakness every 3 turns) and the Time Room's leaders (every 2).
+
+<p align="center"><img src="docs/images/definitive/tempered-by-fire.svg" width="800" alt="Tempered by Fire: from Lv28 to Lv34 enemy elemental hits scale up to 2.5x or 3.1x, and Fire tempers the bonus linearly down to 1.0x at enemy level times 16."></p>
+
+**Tempered by Fire.** From enemy level 28 to 34, enemy elemental hits grow up to **2.5×** (**3.1×** for strong
+techniques), less as your five stats outgrow the area. Your **Fire** stat tempers that bonus, down to none at the
+enemy's level × 16 (448 at Lv28, 720 at Lv45). The gyms' guide explains it.
 
 <p align="center"><img src="docs/images/definitive/shots/battle-persona.png" width="640" alt="INFO on a Woodmon marked with !: two rules, SHIFT every 2 turns and a guard that takes only 30% until staggered."></p>
 
@@ -337,10 +347,10 @@ The room **grows with the story**. Its guests arrive one by one:
 | **Gennai** | the Blast quest and the Chosen Evolution |
 | **Guilmon** | keeps the Demon Bell, Super Hard on demand |
 | **Etemon** | at the piano. He has heard this music in another game, and he will play your own MIDI files in random battles, each at its own volume |
-| **The pig** | an actor the game shipped and never used, at last on stage; moves 100 points from one stat (or Affinity) of a partner to another, for a price that climbs with each swap (1,000 Bits the first time, 100,000 from the tenth) |
+| **The pig** | an actor the game shipped and never used, at last on stage; moves 100 points from one stat (or Affinity) of a partner to another, for a price that climbs with each swap (1,000 Bits the first time, 10,000 the second, 100,000 from the third on) |
 | **Oikawa** | behind the counter, once you have earned it: the Black Market |
 
-The room has its own arrangement of the music, and a **Guardromon network** ties the inns together: save or teleport
+The room plays its own arrangement of *Aria of the Soul*, and a **Guardromon network** ties the inns together: save or teleport
 from any Guardromon to the ones you have met.
 
 ## A story that listens
@@ -376,12 +386,18 @@ At the end of that road, one partner earns the **Chosen Evolution**: a Mega form
 
 ## Super Rare hunts
 
-<p align="center"><img src="docs/images/definitive/super-rare-compass.svg" width="800" alt="Super Rare hunts: a temperature compass (COLD to BURNING) leads you through the target's territory to its point. After losing 25% of its bar it flees to another map, keeping the damage, and comes back with 20% more stats each time. 13 hunts in order; each win gives a crystal and a hero skin."></p>
+<p align="center"><img src="docs/images/definitive/super-rare-compass.svg" width="800" alt="Super Rare hunts: a temperature compass (COLD to BURNING) leads you through the target's territory to its point. After losing 25% of its bar it flees to another map, keeping the damage, and takes 10% less damage at each new meeting. 13 hunts in order; each win gives a crystal and a hero skin."></p>
 
 The Sepikmon's board lists **twelve Super Rare** Digimon (and a tutorial Ogremon to learn on), from level 29 to 61,
 unlocked one after another. Each hides on a random map of its territory, and a **temperature compass** tells you when
-you are getting warmer. Hurt it and it runs, keeping the damage and coming back stronger. Each one you take down pays
-a crystal and unlocks a **hero skin**.
+you are getting warmer. Hurt it and it runs, keeping the damage, and at each new meeting it takes 10% less of yours.
+Each one you take down pays a crystal and unlocks a **hero skin**.
+
+**Your level is what counts.** At a hunt's recommended level its target flees after about 5 to 10 weakness hits; below
+that level your damage drops to 85% for each missing level, and above it nothing is added (one action never takes more
+than 8% of the bar). Every target has a **pattern you can learn** in the first meeting (a charge every few turns, a
+heal, a sleep) and use in the next ones. While a hunt is open its territory is busier: the region's Rare Target can
+come out from two wins in a row, and escaping it works 4 times in 10.
 
 <p align="center"><img src="docs/images/definitive/shots/super-hunt-dossier.gif" width="640" alt="The Sepikmon's board lists each hunt's level and target; a locked one opens a Target Dossier with where it roams, its crystal's price and the skin it unlocks."><br><sub>The hunt board and a Target Dossier: where the target roams, what its crystal sells for, the skin it unlocks.</sub></p>
 
@@ -395,8 +411,13 @@ swap. Thirteen **hero skins** from the Super Rare hunts recolour your hero's hai
 
 - **GUIDE**: your current main quest step, the open side missions and all sixteen Asuka auctions, with a jump straight
   to an open one. A banner slides in when an objective changes.
-- **Overlevel Rush**: when your strongest Digimon is 3 or more levels above every enemy of a random battle, the game offers to skip it
-  while you keep walking, and the rewards slide in at the top of the screen.
+- **Overlevel Rush**: when your strongest Digimon is 3 or more levels above every enemy of a random battle (9 with the
+  Demon Bell), the game offers to skip it while you keep walking, and the rewards slide in at the top of the screen.
+- **The gyms' guide**: a gym's trainer asks first: train, read the guide, or leave. Nine short topics for a player new
+  to the game (weaknesses and ONE MORE, physical and magic, affinity, Speed, Tempered by Fire...), each ticked once
+  read and worth 100 BIT the first time.
+- **Cyber Arenas** (on by default; launcher → Game): the Digital Grid arena rotates through ten cyberpunk colour
+  themes and draws far more cheaply, smooth on Android and low-end PCs.
 - **Battle text that does not stop the fight**, a map objective marker, fast-forward (also a button on the Android
   touch pad), button glyphs that match your pad (Xbox, Nintendo, PS1) and full remapping.
 - **60 Hz by default**: the European disc runs at 50 Hz; the game's own speed-compensated 60 Hz mode is on from the
@@ -454,9 +475,6 @@ Nothing else is planned: from here on the work is hotfixes. Bugs go to the
   first.
 - **1.0**: when the hotfixes run dry and the balance holds up in play.
 - **After 1.0**: hotfixes when needed, no new features planned.
-
-The weekly and biweekly schedule announced before 0.9.3 is retired: in practice the fixes came out when they were
-ready, and that is how they will keep coming.
 
 **Issue triage:** new issues are normally reviewed within 1 to 4 days and labelled `next-release` when scheduled for the upcoming update window, or `help wanted` when I cannot resolve them on my own. Since this is a solo-maintained project, it is hard to reply across every channel — please track progress mainly through the issues and their labels.
 

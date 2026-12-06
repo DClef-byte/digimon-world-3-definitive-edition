@@ -11,7 +11,7 @@
 
 <p align="center">
   <sub><b>Kostenlos</b> · <b>ohne Emulator</b> · <b>bring deine eigene Disc mit</b> (das europäische <i>Digimon World 2003</i>) ·
-  English, Português (Brasil), Français, Deutsch, Italiano, Español · PortMaster-Release im Test</sub>
+  auf Englisch, Portugiesisch (Brasilien), Französisch, Deutsch, Italienisch und Spanisch · PortMaster-Release im Test</sub>
 </p>
 
 <p align="center">
@@ -158,8 +158,11 @@ sind hier Elementmagie. Die Techniklisten zeigen es auf einen Blick: Wo das Spie
   beendet.
 - **OVERFINISH**: Besiege einen Gegner mit einem Schlag, der eine weitere Aktion bringt, und er bleibt dafür am Boden.
   Jeder Treffer auf ihn zahlt Bits.
-- **Du eröffnest den Kampf**, es sei denn, du wirst überfallen. Ein doppelt so schneller Gegner handelt zweimal, und
-  die Zugfolge im INFO-Fenster zeigt es; deine Seite braucht das Vierfache seines Tempos, deine Extra-Aktionen kommen also von One More.
+- **Du eröffnest den Kampf**, es sei denn, du wirst überfallen, und die Züge wechseln sich ab. Ein doppelt so schneller
+  Gegner handelt zweimal, und die Zugfolge im INFO-Fenster zeigt es. Dein eigener Speed-Vorsprung gibt dir bei jeder
+  Aktion eine Chance auf eine Extra-Aktion (höchstens 25%); deine sicheren Extra-Aktionen kommen von One More.
+- **Deine Schläge gehen fast nie daneben**: 5% bei Speed 1, hinunter bis 1% bei 999, egal gegen welchen Gegner. Jeder
+  weitere Schlag eines Mehrfachangriffs verfehlt etwas häufiger.
 - **Du hörst es auch**: ein anderer Klang für eine Schwäche, einen neutralen und einen resistierten Treffer.
 
 <table>
@@ -176,7 +179,7 @@ sind hier Elementmagie. Die Techniklisten zeigen es auf einen Blick: Wo das Spie
 <p align="center"><img src="docs/images/definitive/weakness-discovery.svg" width="800" alt="INFO beginnt bei ???. Ein Fire-Treffer zeigt RESIST, ein Ice-Treffer zeigt Water + Ice WEAK, Resist Down macht neutrales Wind zur Schwäche, und Libra deckt den Rest auf."></p>
 
 **Kenne deinen Gegner.** Nichts ist verborgen, aber du musst es herausfinden. **INFO** (`L2`) zeigt die fünf
-Familien des Gegners, sobald du sie erfährst, bis dahin `???`, und wer als Nächstes handelt; **Libra** deckt alle auf
+Familien des Gegners, sobald du sie erfährst, bis dahin `???`, und wer als Nächstes handelt; **Libra** (1000 MP) deckt alle auf
 einmal auf; das **Bestiary**, ein eigener Bildschirm, auf dem sich jedes Digimon in 3D dreht, bewahrt auf, was du über
 jede Art, jedes Rare Target, jeden Super Rare und jede DRI-Linie gelernt hast, samt ihren Hunt Materials. Jede Technikliste markiert jede Technik (eine Faust oder ihr Element), und jede Beschreibung wurde danach neu geschrieben, was die Technik wirklich tut ("Feuermagie. Chance auf
 Schlaf.").
@@ -206,7 +209,15 @@ die Hälfte der gewöhnlichen Arten haben einen Kniff: eine **Wache**, die nur 3
 ins Wanken bringst, eine **rote Wache**, die nur ein Treffer auf die Schwäche durchbricht, ein **SHIFT**, der Schwäche
 (und Farben) alle paar Runden wechselt, ein **Tempo** zwei- oder dreimal so hoch wie deins, oder Resistenz gegen alles
 bei weicher Defense. INFO markiert sie mit einem `!` und zeichnet ein Bild pro Regel, unten in einfachen Worten erklärt.
-Was du über einen lernst, wird gespeichert, und beim nächsten Treffen erinnert sich INFO.
+Was du über einen lernst, wird gespeichert, und beim nächsten Treffen erinnert sich INFO. Zwei Story-Kämpfe sind
+ebenfalls Chamäleons: Oikawas VenomMyotismon (hinter einer Wache, alle 3 Runden eine neue Schwäche) und die Anführer
+des Time Room (alle 2 Runden).
+
+<p align="center"><img src="docs/images/definitive/tempered-by-fire.svg" width="800" alt="Tempered by Fire: Von Lv28 bis Lv34 skalieren gegnerische Elementtreffer auf bis zu 2.5x oder 3.1x, und Fire dämpft den Bonus linear herunter auf 1.0x bei Gegnerlevel mal 16."></p>
+
+**Tempered by Fire.** Von Gegnerlevel 28 bis 34 wachsen gegnerische Elementtreffer auf bis zu **2.5×** (**3.1×** bei
+starken Techniken), weniger, je weiter deine fünf Werte dem Gebiet entwachsen. Dein **Fire**-Wert dämpft diesen Bonus,
+bis auf null bei Gegnerlevel × 16 (448 auf Lv28, 720 auf Lv45). Der Gym-Leitfaden erklärt es.
 
 <p align="center"><img src="docs/images/definitive/shots/battle-persona.png" width="640" alt="INFO bei einem mit ! markierten Woodmon: zwei Regeln, SHIFT alle 2 Runden und eine Wache, die nur 30% durchlässt, bis er wankt."></p>
 
@@ -344,10 +355,10 @@ Der Raum **wächst mit der Geschichte**. Seine Gäste treffen nach und nach ein:
 | **Gennai** | die Blast-Quest und die Chosen Evolution |
 | **Guilmon** | verwahrt den Demon Bell, Super Hard auf Wunsch |
 | **Etemon** | am Klavier. Er hat diese Musik schon in einem anderen Spiel gehört, und er spielt deine eigenen MIDI-Dateien in Zufallskämpfen, jede in ihrer eigenen Lautstärke |
-| **Das Schwein** | ein Darsteller, den das Spiel mitlieferte und nie einsetzte, endlich auf der Bühne; verschiebt 100 Punkte von einem Wert (oder einer Affinität) eines Partners auf einen anderen, zu einem Preis, der mit jedem Tausch steigt (1.000 Bits beim ersten, 100.000 ab dem zehnten) |
+| **Das Schwein** | ein Darsteller, den das Spiel mitlieferte und nie einsetzte, endlich auf der Bühne; verschiebt 100 Punkte von einem Wert (oder einer Affinität) eines Partners auf einen anderen, zu einem Preis, der mit jedem Tausch steigt (1.000 Bits beim ersten, 10.000 beim zweiten, 100.000 ab dem dritten) |
 | **Oikawa** | hinter dem Tresen, sobald du es dir verdient hast: der Black Market |
 
-Der Raum hat sein eigenes Arrangement der Musik, und ein **Guardromon-Netzwerk** verbindet die Gasthäuser: Speichere
+Der Raum spielt sein eigenes Arrangement von *Aria of the Soul*, und ein **Guardromon-Netzwerk** verbindet die Gasthäuser: Speichere
 oder teleportiere dich von jedem Guardromon zu denen, die du getroffen hast.
 
 ## Eine Geschichte, die zuhört
@@ -386,12 +397,20 @@ dieses Wegs verdient sich ein Partner die **Chosen Evolution**: eine eigene Mega
 
 ## Super-Rare-Jagden
 
-<p align="center"><img src="docs/images/definitive/super-rare-compass.svg" width="800" alt="Super-Rare-Jagden: Ein Temperaturkompass (COLD bis BURNING) führt dich durch das Revier des Ziels bis zu seinem Punkt. Nachdem es 25% seiner Leiste verloren hat, flieht es auf eine andere Map, behält den Schaden und kehrt jedes Mal mit 20% mehr Werten zurück. 13 Jagden der Reihe nach; jeder Sieg gibt einen Kristall und einen Heldenskin."></p>
+<p align="center"><img src="docs/images/definitive/super-rare-compass.svg" width="800" alt="Super-Rare-Jagden: Ein Temperaturkompass (COLD bis BURNING) führt dich durch das Revier des Ziels bis zu seinem Punkt. Nachdem es 25% seiner Leiste verloren hat, flieht es auf eine andere Map, behält den Schaden und nimmt bei jedem neuen Treffen 10% weniger Schaden. 13 Jagden der Reihe nach; jeder Sieg gibt einen Kristall und einen Heldenskin."></p>
 
 Die Tafel des Sepikmon führt **zwölf Super-Rare**-Digimon auf (und einen Tutorial-Ogremon zum Üben), von Level 29 bis
 61, nacheinander freigeschaltet. Jedes versteckt sich auf einer zufälligen Map seines Reviers, und ein
-**Temperaturkompass** verrät dir, wann du näher kommst. Verletze es, und es rennt weg, behält den Schaden und kommt
-stärker zurück. Jedes, das du erledigst, zahlt einen Kristall und schaltet einen **Heldenskin** frei.
+**Temperaturkompass** verrät dir, wann du näher kommst. Verletze es, und es rennt weg, behält den Schaden und nimmt bei
+jedem neuen Treffen 10% weniger davon. Jedes, das du erledigst, zahlt einen Kristall und schaltet einen **Heldenskin**
+frei.
+
+**Dein Level zählt.** Auf dem empfohlenen Level einer Jagd flieht ihr Ziel nach etwa 5 bis 10 Schwächetreffern; unter
+diesem Level sinkt dein Schaden für jedes fehlende Level auf 85%, und darüber kommt nichts hinzu (eine Aktion nimmt nie
+mehr als 8% der Leiste). Jedes Ziel hat ein **Muster, das du beim ersten Treffen lernen** (ein Aufladen alle paar
+Runden, eine Heilung, ein Schlaf) und bei den nächsten nutzen kannst. Solange eine Jagd offen ist, ist ihr Revier
+belebter: Das Rare Target der Region kann schon ab zwei Siegen in Folge erscheinen, und die Flucht vor ihm gelingt in 4
+von 10 Fällen.
 
 <p align="center"><img src="docs/images/definitive/shots/super-hunt-dossier.gif" width="640" alt="Die Tafel des Sepikmon zeigt Level und Ziel jeder Jagd; eine gesperrte öffnet ein Target Dossier mit Revier, Kristallpreis und freigeschaltetem Skin."><br><sub>Die Jagdtafel und ein Target Dossier: wo das Ziel umherstreift, was sein Kristall bringt, welchen Skin es freischaltet.</sub></p>
 
@@ -406,8 +425,14 @@ und Kleidung deines Helden um.
 
 - **GUIDE**: dein aktueller Hauptquest-Schritt, die offenen Nebenmissionen und alle sechzehn Asuka-Auktionen, mit einem
   Sprung direkt zu einer offenen. Ein Banner gleitet ein, wenn sich ein Ziel ändert.
-- **Overlevel Rush**: Wenn dein stärkstes Digimon 3 oder mehr Level über jedem Gegner eines Zufallskampfs liegt, bietet
-  das Spiel an, ihn zu überspringen, während du weiterläufst, und die Belohnungen gleiten oben im Bild ein.
+- **Overlevel Rush**: Wenn dein stärkstes Digimon 3 oder mehr Level über jedem Gegner eines Zufallskampfs liegt (9 mit
+  dem Demon Bell), bietet das Spiel an, ihn zu überspringen, während du weiterläufst, und die Belohnungen gleiten oben
+  im Bild ein.
+- **Der Gym-Leitfaden**: Der Trainer eines Gyms fragt zuerst: trainieren, den Leitfaden lesen oder gehen. Neun kurze
+  Themen für Spieler, die neu im Spiel sind (Schwächen und ONE MORE, Physisch und Magie, Affinity, Speed, Tempered by
+  Fire...), jedes nach dem Lesen abgehakt und beim ersten Mal 100 BIT wert.
+- **Cyber Arenas** (standardmäßig aktiv; Launcher → Game): Die Digital-Grid-Arena wechselt durch zehn
+  Cyberpunk-Farbthemen und rendert deutlich sparsamer — flüssig auf Android und schwächeren PCs.
 - **Kampftext, der den Kampf nicht anhält**, eine Zielmarkierung auf der Karte, Vorspulen (auf Android auch als Taste im Touch-Pad), Tastensymbole passend zu
   deinem Controller (Xbox, Nintendo, PS1) und vollständige Tastenbelegung.
 - **60 Hz als Standard**: Die europäische Disc läuft mit 50 Hz; der spieleigene, geschwindigkeitskompensierte
@@ -466,9 +491,6 @@ Sonst ist nichts geplant: ab jetzt besteht die Arbeit aus Hotfixes. Fehler gehö
   größerer Fix geht zuerst über einen Release Candidate.
 - **1.0**: wenn keine Hotfixes mehr anfallen und die Balance sich im Spiel bewährt.
 - **Nach 1.0**: Hotfixes bei Bedarf, keine neuen Features geplant.
-
-Der vor 0.9.3 angekündigte Wochen- und Zweiwochenrhythmus entfällt: In der Praxis kamen die Fixes, wenn sie fertig
-waren, und so wird es bleiben.
 
 **Issue-Triage:** Neue Issues schaue ich mir normalerweise innerhalb von 1 bis 4 Tagen an und versehe sie mit `next-release` (für das nächste Update-Fenster eingeplant) oder `help wanted` (wenn ich es allein nicht lösen kann). Da das Projekt nur einen Maintainer hat, ist es schwierig, auf allen Kanälen zu antworten — orientiere dich am besten direkt an den Issues und ihren Labels.
 

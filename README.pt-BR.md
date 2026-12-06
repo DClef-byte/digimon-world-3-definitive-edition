@@ -11,7 +11,7 @@
 
 <p align="center">
   <sub><b>Grátis</b> · <b>sem emulador</b> · <b>traga o seu próprio disco</b> (o <i>Digimon World 2003</i> europeu) ·
-  English, Português (Brasil), Français, Deutsch, Italiano, Español · versão para PortMaster em testes</sub>
+  em inglês, português (Brasil), francês, alemão, italiano e espanhol · versão para PortMaster em testes</sub>
 </p>
 
 <p align="center">
@@ -155,8 +155,11 @@ golpe físico e o desenho do elemento para magia.
   o seu turno (uma vez por rodada), ou desfira qualquer outro golpe por um bônus que encerra o atordoamento.
 - **OVERFINISH**: nocauteie um inimigo com um golpe que dá mais uma ação e ele continua caído para recebê-la. Cada
   golpe nele rende Bits.
-- **Você abre a luta**, a não ser que seja emboscado. Um inimigo duas vezes mais rápido age duas vezes, e a fila de
-  turnos do painel INFO mostra isso; o seu lado precisa de quatro vezes a velocidade dele, então suas ações extras vêm do One More.
+- **Você abre a luta**, a não ser que seja emboscado, e os turnos se alternam. Um inimigo duas vezes mais rápido age
+  duas vezes, e a fila de turnos do painel INFO mostra isso. A sua vantagem de Speed dá uma chance de ação extra toda
+  vez que você age (no máximo 25%); as suas ações extras garantidas vêm do One More.
+- **Os seus golpes quase nunca erram**: 5% com Speed 1, caindo até 1% em 999, seja qual for o inimigo. Cada acerto
+  seguinte de um golpe múltiplo erra um pouco mais.
 - **Você também ouve**: um som diferente para fraqueza, para golpe neutro e para golpe resistido.
 
 <table>
@@ -173,7 +176,7 @@ golpe físico e o desenho do elemento para magia.
 <p align="center"><img src="docs/images/definitive/weakness-discovery.svg" width="800" alt="O INFO começa em ???. Um golpe de Fire mostra RESIST, um golpe de Ice mostra Water + Ice WEAK, o Resist Down transforma o Wind neutro em fraqueza, e o Libra revela o resto."></p>
 
 **Conheça o seu inimigo.** Nada fica escondido, mas você precisa descobrir. O **INFO** (`L2`) mostra as cinco
-famílias do inimigo conforme você as descobre, `???` até lá, e quem age em seguida; o **Libra** revela todas de uma
+famílias do inimigo conforme você as descobre, `???` até lá, e quem age em seguida; o **Libra** (1000 MP) revela todas de uma
 vez; o **Bestiary**, uma tela própria com cada Digimon girando em 3D, guarda o que você aprendeu sobre cada espécie,
 Rare Target, Super Rare e linha DRI, com os seus Hunt Materials. Toda lista de técnicas marca cada técnica (um soco, ou o seu elemento), e cada descrição foi reescrita a partir do que a técnica realmente faz ("Magia de fogo. Chance de
 sono.").
@@ -203,7 +206,15 @@ nível 10, cerca de metade das espécies comuns trazem uma pegadinha: uma **guar
 até você atordoá-lo, uma **guarda vermelha** que só um golpe na fraqueza atravessa, um **SHIFT** que troca a fraqueza
 (e as cores) a cada poucos turnos, uma **velocidade** de duas ou três vezes a sua, ou resistência a tudo com a Defense
 mole. O INFO marca esses inimigos com um `!` e desenha uma figura por regra, explicada em palavras simples no rodapé.
-O que você descobre de um fica salvo, e na próxima vez que o encontrar, o INFO lembra.
+O que você descobre de um fica salvo, e na próxima vez que o encontrar, o INFO lembra. Duas lutas da história também são
+camaleões: o VenomMyotismon do Oikawa (atrás de uma guarda, uma fraqueza nova a cada 3 turnos) e os líderes da Time Room
+(a cada 2).
+
+<p align="center"><img src="docs/images/definitive/tempered-by-fire.svg" width="800" alt="Moldado pelas Chamas: do nível 28 ao 34, golpes elementais inimigos sobem até 2.5x ou 3.1x, e o atributo Fire atenua o bônus linearmente até 1.0x no nível do inimigo vezes 16."></p>
+
+**Moldado pelas Chamas.** Do nível 28 ao 34 do inimigo, os golpes elementais inimigos crescem até **2.5×** (**3.1×** nas
+técnicas fortes), menos conforme os seus cinco atributos superam a área. O seu atributo **Fire** atenua esse bônus, até
+zerá-lo em nível do inimigo × 16 (448 no nível 28, 720 no nível 45). O guia das academias explica como funciona.
 
 <p align="center"><img src="docs/images/definitive/shots/battle-persona.png" width="640" alt="O INFO de um Woodmon marcado com !: duas regras, SHIFT a cada 2 turnos e uma guarda que só deixa passar 30% até ele ficar atordoado."></p>
 
@@ -340,10 +351,10 @@ A sala **cresce com a história**. Os convidados chegam um a um:
 | **Gennai** | a missão do Blast e a Chosen Evolution |
 | **Guilmon** | guarda o Demon Bell, o Super Hard sob demanda |
 | **Etemon** | ao piano. Ele já ouviu esta música em outro jogo, e toca os seus próprios arquivos MIDI nas batalhas aleatórias, cada um no seu volume |
-| **O porco** | um ator que o jogo trouxe e nunca usou, finalmente no palco; move 100 pontos de um status (ou Afinidade) de um parceiro para outro, por um preço que sobe a cada troca (1.000 Bits na primeira, 100.000 a partir da décima) |
+| **O porco** | um ator que o jogo trouxe e nunca usou, finalmente no palco; move 100 pontos de um status (ou Afinidade) de um parceiro para outro, por um preço que sobe a cada troca (1.000 Bits na primeira, 10.000 na segunda, 100.000 a partir da terceira) |
 | **Oikawa** | atrás do balcão, quando você tiver merecido: o Black Market |
 
-A sala tem o seu próprio arranjo da música, e uma **rede de Guardromons** liga as pousadas: salve ou teleporte-se
+A sala toca o seu próprio arranjo de *Aria of the Soul*, e uma **rede de Guardromons** liga as pousadas: salve ou teleporte-se
 de qualquer Guardromon para os que você já encontrou.
 
 ## Uma história que escuta
@@ -380,12 +391,19 @@ estrada, um parceiro conquista a **Chosen Evolution**: uma forma Mega só dele, 
 
 ## Caçadas Super Rare
 
-<p align="center"><img src="docs/images/definitive/super-rare-compass.svg" width="800" alt="Caçadas Super Rare: uma bússola de temperatura (COLD a BURNING) leva você pelo território do alvo até o ponto dele. Depois de perder 25% da barra, ele foge para outro mapa, mantendo o dano, e volta com 20% mais atributos a cada vez. 13 caçadas em ordem; cada vitória dá um cristal e uma skin de herói."></p>
+<p align="center"><img src="docs/images/definitive/super-rare-compass.svg" width="800" alt="Caçadas Super Rare: uma bússola de temperatura (COLD a BURNING) leva você pelo território do alvo até o ponto dele. Depois de perder 25% da barra, ele foge para outro mapa, mantendo o dano, e passa a levar 10% menos dano a cada novo encontro. 13 caçadas em ordem; cada vitória dá um cristal e uma skin de herói."></p>
 
 O quadro do Sepikmon lista **doze Digimon Super Rare** (e um Ogremon de tutorial para aprender), do nível 29 ao 61,
 liberados um depois do outro. Cada um se esconde num mapa aleatório do seu território, e uma **bússola de temperatura**
-avisa quando você está esquentando. Machuque-o e ele foge, mantendo o dano e voltando mais forte. Cada um que você
-derrota paga um cristal e desbloqueia uma **skin de herói**.
+avisa quando você está esquentando. Machuque-o e ele foge, mantendo o dano, e a cada novo encontro passa a levar 10%
+menos do seu dano. Cada um que você derrota paga um cristal e desbloqueia uma **skin de herói**.
+
+**O seu nível é o que conta.** No nível recomendado da caçada, o alvo foge depois de cerca de 5 a 10 golpes na fraqueza;
+abaixo desse nível, o seu dano cai para 85% a cada nível que faltar, e acima dele nada é somado (uma ação nunca tira mais
+de 8% da barra). Todo alvo tem um **padrão que você pode aprender** no primeiro encontro (uma carga a cada poucos
+turnos, uma cura, um sono) e aproveitar nos seguintes. Enquanto uma caçada está aberta, o território dela fica mais
+movimentado: o Rare Target da região pode aparecer já a partir de duas vitórias seguidas, e fugir dele funciona 4 vezes
+em 10.
 
 <p align="center"><img src="docs/images/definitive/shots/super-hunt-dossier.gif" width="640" alt="O quadro do Sepikmon mostra o nível e o alvo de cada caçada; uma trancada abre um Target Dossier com onde ele anda, o preço do cristal e a skin que libera."><br><sub>O quadro de caçadas e um Target Dossier: onde o alvo anda, quanto vale o cristal, a skin que ele libera.</sub></p>
 
@@ -400,7 +418,13 @@ história acompanha a troca. Treze **skins de herói** das caçadas Super Rare r
 - **GUIDE**: o passo atual da missão principal, as missões secundárias abertas e todos os dezesseis leilões da Asuka,
   com um atalho direto para um que esteja aberto. Um banner desliza na tela quando um objetivo muda.
 - **Overlevel Rush**: quando o seu Digimon mais forte está 3 ou mais níveis acima de todos os inimigos de uma batalha
-  aleatória, o jogo oferece pular a luta enquanto você continua andando, e as recompensas deslizam no alto da tela.
+  aleatória (9 com o Demon Bell), o jogo oferece pular a luta enquanto você continua andando, e as recompensas deslizam
+  no alto da tela.
+- **O guia das academias**: o treinador da academia pergunta antes se você quer treinar, ler o guia ou sair. Nove
+  tópicos curtos para quem está chegando agora (fraquezas e ONE MORE, físico e magia, afinidade, Speed, Moldado pelas
+  Chamas...), cada um marcado como lido e valendo 100 BIT na primeira vez.
+- **Cyber Arenas** (ligado por padrão; launcher → Game): a arena Digital Grid alterna entre dez temas de cores
+  cyberpunk e desenha de forma muito mais leve, rodando lisa no Android e em PCs mais modestos.
 - **Texto de batalha que não interrompe a luta**, um marcador de objetivo no mapa, avanço rápido (também um botão no
   touch pad do Android), glifos de botões que combinam com o seu controle (Xbox, Nintendo, PS1) e remapeamento completo.
 - **60 Hz por padrão**: o disco europeu roda a 50 Hz; o modo de 60 Hz do próprio jogo, com a velocidade compensada, já
@@ -459,9 +483,6 @@ Nada mais está planejado: daqui em diante o trabalho são hotfixes. Bugs vão p
   passa antes por uma release candidate.
 - **1.0**: quando os hotfixes acabarem e o balanceamento se confirmar jogando.
 - **Depois da 1.0**: hotfixes quando necessário, sem novas funcionalidades planejadas.
-
-O ritmo semanal e quinzenal anunciado antes da 0.9.3 foi aposentado: na prática as correções saíram quando ficaram
-prontas, e é assim que vão continuar saindo.
 
 **Triagem de issues:** normalmente analiso novas issues em 1 a 4 dias e marco com `next-release` quando entram na próxima janela de atualização, ou com `help wanted` quando não consigo resolver sozinho. Como o projeto tem apenas um mantenedor, é difícil responder em todos os canais — acompanhe o andamento principalmente pelas issues e suas tags.
 
