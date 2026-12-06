@@ -47,9 +47,9 @@ const int def_map_node_count = 6;
 /* Hunt 0: battle 5's second enemy, level 40, 10000 HP, sector 0 of the first server; hunt 1 sector 1; hunt 2 (a
  * tutorial's shape) only area 1 of sector 0. */
 const DefSuperRare def_super_rares[DEF_SUPER_COUNT] = {
-    { 5, 1, 40, 10000, 0, 0, -1, 301, 9000, 20, 0 },
-    { 6, 0, 50, 20000, 1, 0, -1, 400, 12000, 25, 300 },
-    { 7, 0, 3, 480, 0, 0, 1, 34, 1500, 8, 0 },
+    { 5, 1, 40, 10000, 0, 0, -1, 301, 9000, 20, 0, 0 },
+    { 6, 0, 50, 20000, 1, 0, -1, 400, 12000, 25, 300, 50 },
+    { 7, 0, 3, 480, 0, 0, 1, 34, 1500, 8, 0, 0 },
 };
 
 static int failures;
@@ -146,9 +146,8 @@ int main(void) {
     def_super_set_points(points, 3, 0, 0);
     def_super_step(map, 300, 200);
     set_up_battle();
-    check("found again: its full HP bar, the HP it has left, its stats DEF_SUPER_BUFF_PCT up",
-          records_state.enemies[0].hp == 10000 && def_super_hp_left() == 7500 &&
-              records_state.enemies[0].stat_scale == 20 * (100 + DEF_SUPER_BUFF_PCT) / 100);
+    check("found again: its full HP bar, the HP it has left, its stats as they were (the buff is on the damage it takes)",
+          records_state.enemies[0].hp == 10000 && def_super_hp_left() == 7500 && records_state.enemies[0].stat_scale == 20);
     check("it flees again after losing another DEF_SUPER_FLEE_PCT in this battle",
           !def_super_should_flee(7500 - 2499) && def_super_should_flee(7500 - 2500));
     def_super_battle_end(2, 7400); /* the party fell */
@@ -297,8 +296,8 @@ int main(void) {
     def_super_step(def_super_map(), 0, 0);
     def_super_set_points(points, 3, 20, 20);
     def_super_step(def_super_map(), 300, 200);
-    check("the tutorial's hits are whole: no percent, no cap, no level",
-          def_super_damage(0, 5000, 3, 1, 480) == 5000);
+    check("the tutorial's hits are whole, both ways: no percent, no cap, no level",
+          def_super_damage(0, 5000, 3, 1, 480) == 5000 && def_super_damage(1, 300, 1, 1, 480) == 300);
     check("tutorial Ogremon blocks player flee while target flee and precision proximity work",
           def_super_tutorial_battle() && def_hunt_flee() == 0 &&
               def_super_proximity(def_super_map(), 300, 200) == 100 &&
@@ -345,8 +344,9 @@ int main(void) {
     def_super_step(def_super_map(), 300, 200);
     set_up_battle();
     check("the battle is hunt 1's, the bar 20000 in its units", def_super_battle_ready() && def_super_hp_start(20000) == 20000);
-    check("the enemy's own blows and a missed hit are not touched", def_super_damage(1, 100, 1, 50, 20000) == 100 &&
-                                                                    def_super_damage(0, 0, 1, 50, 20000) == 0);
+    check("its own blows on the party are its atk_pct (50%), never to nothing; a missed hit is not touched",
+          def_super_damage(1, 100, 1, 50, 20000) == 50 && def_super_damage(1, 1, 1, 50, 20000) == 1 &&
+              def_super_damage(0, 0, 1, 50, 20000) == 0);
     check("its percent: 300% at the recommended level", def_super_damage(0, 100, 1, 50, 20000) == 300);
     check("above the recommended level nothing is added", def_super_damage(0, 100, 1, 99, 20000) == 300);
     check("an action takes at most DEF_SUPER_ACTION_CAP_PCT of the bar (1600 of 20000)", def_super_damage(0, 1000, 1, 50, 20000) == 1600);
@@ -364,6 +364,14 @@ int main(void) {
     def_super_blast_note();
     check("the blessed Blast keeps it from fleeing: the floor of the battle is gone, the cap of the action stays",
           def_super_damage(0, 1000, 1, 50, 13000) == 1600);
+    def_super_battle_end(0, 20000);
+    def_super_step(def_super_map(), 0, 0);
+    def_super_set_points(points, 3, 0, 0);
+    def_super_step(def_super_map(), 300, 200);
+    set_up_battle();
+    check("met again: it takes DEF_SUPER_BUFF_PCT less of the player's damage, its blows stay the same",
+          def_super_meets() == 1 && def_super_damage(0, 100, 1, 50, 20000) == 300 * 100 / (100 + DEF_SUPER_BUFF_PCT) &&
+              def_super_damage(1, 100, 1, 50, 20000) == 50);
     def_super_cancel();
 
     on = 0;

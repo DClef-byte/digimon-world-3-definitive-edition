@@ -19,7 +19,7 @@ def tables_ok():
     gen = (ROOT / "port/game/definitive_hunt_targets.c").read_text()
     body = re.search(r"def_super_rares\[DEF_SUPER_COUNT\] = \{(.*?)\};", gen, re.S).group(1)
     sup9 = [tuple(int(x) for x in m) for m in
-            re.findall(r"\{ (\d+), (\d+), (\d+), (\d+), (\d+), (\d+), (-?\d+), (\d+), (\d+), (\d+), (\d+) \}", body)]
+            re.findall(r"\{ (\d+), (\d+), (\d+), (\d+), (\d+), (\d+), (-?\d+), (\d+), (\d+), (\d+), (\d+), (\d+) \}", body)]
     sup = [x[:6] for x in sup9]
     src = (ROOT / "src/fieldstg/fieldstg_80083784.c").read_text()
     nb = int(re.search(r"FieldstgBattle fieldstg_battles\[(\d+)\]", src).group(1))
@@ -42,7 +42,7 @@ def tables_ok():
           and len({battles[b]["slots"][[x[0] for x in battles[b]["slots"]].index(k)][1] for b, k, *_ in sup}) == 13
           and all(battles[b]["slots"][[x[0] for x in battles[b]["slots"]].index(k)][1] == x[7]
                   for (b, k, *_), x in zip(sup, sup9))
-          and all(0 < x[8] <= 30000 and 0 < x[9] <= 255 and 0 <= x[10] <= 1000 for x in sup9)
+          and all(0 < x[8] <= 30000 and 0 < x[9] <= 255 and 0 <= x[10] <= 1000 and 0 <= x[11] <= 1000 for x in sup9)
           and sup9[0][2] == 3 and sup9[0][6] >= 0 and all(x[6] == -1 for x in sup9[1:])
           and not any(battles[b]["slots"][[x[0] for x in battles[b]["slots"]].index(k)][1] in {442, 466, 467}
                       for b, k, *_ in sup))

@@ -495,7 +495,6 @@ void def_super_scale(void) {
     if (t->stat_scale > 0) {
         e.stat_scale = t->stat_scale;
     }
-    e.stat_scale = (short)(e.stat_scale * (100 + DEF_SUPER_BUFF_PCT * st.meets) / 100);
     records_state.enemies[0] = e;
     /* No instant knockout and no item 0x55 (a fifth of its HP) against a Super Rare: neither goes through def_super_damage,
      * and a hunt would end in one blow. [5] also keeps the party's drain accessories from healing in these battles. */
@@ -536,13 +535,18 @@ int def_super_damage(int side, int damage, int hits, int level, int hp_now) {
     long total, room;
     int pct, factor, i;
 
-    if (side != 0 || damage <= 0 || !def_super_battle_ready() || st.active == DEF_SUPER_TUTORIAL || !def_on()) {
+    if (damage <= 0 || !def_super_battle_ready() || st.active == DEF_SUPER_TUTORIAL || !def_on()) {
         return damage;
     }
     t = &def_super_rares[st.active];
+    if (side != 0) { /* its blow on the party: its own percent, nothing else */
+        total = (long)damage * (t->atk_pct > 0 ? t->atk_pct : 100) / 100;
+        return total < 1 ? 1 : (int)total;
+    }
     hits = hits < 1 ? 1 : hits;
     pct = t->damage_pct > 0 ? t->damage_pct : 100;
     total = (long)damage * pct / 100;
+    total = total * 100 / (100 + DEF_SUPER_BUFF_PCT * st.meets); /* tougher each time it is met */
     if (level > 0 && level < t->level) {
         factor = 100;
         for (i = level; i < t->level && factor > DEF_SUPER_UNDER_FLOOR_PCT; i++) {

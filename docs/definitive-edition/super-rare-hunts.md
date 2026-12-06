@@ -18,7 +18,7 @@
   maps (graph distance) and inside a map (distance to the point). Stepping on the point starts the battle. The compass
   also shows up to 3 exits outside the territory, to lead the player there.
 - The target fights alone; losing **25% of its bar** in a fight makes it flee to another random map, **keeping the HP
-  lost**; each re-meeting gives **+10% to all stats**, stacking. Fleeing or losing keeps the hunt open. The Rush never
+  lost**; each re-meeting makes it take **10% less damage**, stacking (tougher, not deadlier). Fleeing or losing keeps the hunt open. The Rush never
   skips a Super Rare. Leaving the territory leaves the target where it was.
 - Reward: **1 crystal per hunt**, which sells high; no big Bits or XP bonus.
 - Colour: a palette swap on Super Rares and regional Rares.
@@ -48,7 +48,7 @@
 - The point: the field sends candidates (`fieldstg_super_points` in `src/fieldstg/fieldstg_80087DB0.c`: a flood fill of 8
   neighbours over the collision layer in 16 px cells, seeded at the walkable floor nearest the player, encounter tiles
   only); the chosen point is the one at 2/3 of the distance.
-- Battle: one enemy, the HP that is left, `stat_scale` +10% per re-meeting (`def_super_scale`, capped at 10 meetings), flee
+- Battle: one enemy, the HP that is left, 10% less damage taken per re-meeting (`DEF_SUPER_BUFF_PCT` in `def_super_damage`, capped at 10 meetings), flee
   after losing 25% of the bar in one fight (counted in battle units, Super Hard included); the party's flee always works.
 - Win: a crystal (cap `DEF_SUPER_CRYSTAL_CAP` 99), the hunt ends, `def_super_won_take` feeds the panel.
   `def_super_crystal_sell` returns the row's price.
@@ -56,7 +56,7 @@
 - **Pace** (the hit of the player on a Super Rare, not the tutorial's Ogremon, passes through `def_super_damage`, hooked
   after `wfightmn_cap_damage` in `fightstg_8008D3B4.c`; constants in `definitive.h`). The enemy's stats are flat
   across levels 29 to 61 (DEF ~750) while the player's grow until about level 36, so what makes the hunts last the same is
-  the target's own `damage_pct` (160% to 301% of the player's damage), not its stats; the table was calibrated to a
+  the target's own `damage_pct` (221% to 468% of the player's damage), not its stats; the table was calibrated to a
   player of the recommended level (best attack stat from the cloud saves: ~480 at level 29, ~800 at 35-37, ~900 from 46) who
   needs ~5.5 hits on a weakness to make the first target flee, up to 10 for the last. Then, in order:
   - **Level**: the damage of the striking partner under the hunt's recommended level keeps `DEF_SUPER_UNDER_LEVEL_PCT`
@@ -68,6 +68,13 @@
   - **Floor per battle**: it never goes under `DEF_SUPER_FLEE_PCT` + the cap below where the battle started (the
     flight is only checked on its turn, an extra action may come before), unless the blessed Blast keeps it from
     fleeing.
+  - **Its blows**: the game's enemy damage counts `stat_scale` twice (the technique's power and the Attack), so a high
+    scale made a target fell a partner in two blows and a low one harmless. Each target's `atk_pct` (52% to 175%) sets
+    its strongest action at ~3.5 blows to fell a typical partner of the recommended level. The meeting buff is on the
+    damage it takes, not on its stats, for the same reason (on the stats it grew its blows by its square).
+  - **The three glass cannons**: WaruMonzaemon, Kimeramon and GrapLeomon (their personas already act 3x and have their
+    Defense at 60%) take ~4 hits on a weakness to flee instead of 7.5 to 9 (`damage_pct` 367% to 468%), and their action
+    fells a partner in ~4.5 blows, three of them per turn of the party: they hit hard and often and break fast.
   - The total is always under the cap, so the s16 HP cannot wrap and heal it. Instant knockout (`blocked[4]`) and the item
     0x55 (a fifth of its HP, `blocked[5]`) are blocked by `def_super_scale`; `blocked[5]` also stops the party's drain
     accessories in these battles. Poison, counters and item damage do not pass through the hook.
