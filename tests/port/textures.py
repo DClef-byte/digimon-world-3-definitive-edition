@@ -231,7 +231,9 @@ def main():
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    env = dict(os.environ, SDL_VIDEO_DRIVER="offscreen", SDL_AUDIO_DRIVER="dummy")
+    # the exact semi-transparency path: the identity pack's check is scale 1's equality with the software VRAM, which
+    # the default fixed-function blender keeps only within a 5-bit step (psxstack render_gpu.c raster_blend)
+    env = dict(os.environ, SDL_VIDEO_DRIVER="offscreen", SDL_AUDIO_DRIVER="dummy", DW3_BLEND="shader")
 
     print("textures: the option")
     headless = ROOT / "build/port/dw2003"

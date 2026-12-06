@@ -156,7 +156,9 @@ def main():
     ap.add_argument("--lavapipe", action="store_true", help="Mesa's software Vulkan driver")
     ap.add_argument("--case", action="append", help="only this case (repeatable)")
     args = ap.parse_args()
-    env = dict(os.environ, SDL_VIDEO_DRIVER="offscreen")
+    # the exact path: by default semi-transparency goes through the fixed-function blender, whose scale 1 picture is
+    # within one 5-bit step of gpu.c's, not equal (psxstack/runtime/render_gpu.c raster_blend)
+    env = dict(os.environ, SDL_VIDEO_DRIVER="offscreen", DW3_BLEND="shader")
     if args.lavapipe:
         if not LAVAPIPE.exists():
             print(f"gpu_hw: --lavapipe: no {LAVAPIPE}")

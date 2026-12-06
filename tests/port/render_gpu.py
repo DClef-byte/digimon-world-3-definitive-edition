@@ -31,6 +31,13 @@ Builds build/port-sdl if needed (-DPSXSTACK_SDL=ON: tools/sdl3 and tools/dxc), t
     up to the battle (before the battle HUD shifts to the wide corners) and keeps the same stage/map/input progression;
     then with `field` on (its default) a field frame is 426x240 too, the middle the run's software image byte for byte
     and the sides the map (the field draws past the screen's edges, so the game's frame log differs from 4:3);
+  - with a GPU device and the disc, the fixed-function blender (psxstack render_gpu.c raster_blend, the default; every
+    check above runs the exact background-copy path, DW3_BLEND=shader): BLEND_FRAMES of first_battle_save, at internal
+    scale 2 the blender's pictures are the exact path's within BLEND_SCALE2 per channel (mode 0 rounds to the nearest
+    where the shift truncates; the first battle's translucent arena and effects in all four modes, a modulated texel
+    above 255 in mode 0), and the units' background copies a frame drop
+    from tens or hundreds to none (the heavy log's renderer line); at scale 1 within BLEND_SCALE1 per channel (the
+    blender keeps values between 5-bit steps, and dithers before the blend);
   - with the disc: SDL_Renderer's own present (a 960x720 window on the offscreen driver, read back through
     DW3_PORT_PRESENT_READBACK) must be the same reference: the two present paths agree.
 The reference is video.c's placement (video_dest: 4:3, as tall as an integer multiple of the image's lines allows,
@@ -67,6 +74,9 @@ WIDE_FIELD, WIDE_BATTLE = 15000, (19900, 20300, 20600)   # first_battle_save: th
 WIDE_MAP = (16500, 18000)   # first_battle_save: the Asuka lobby (map 0x204), the camera away from the map's edges
 WIDE_SIDES = 0.25   # measured 0.52 (NVIDIA): the arena's floor and pillars; the sky is the clear colour
 SIZES = ((960, 720), (1366, 768), (1920, 1080), (1280, 1024), (1000, 700), (300, 200))
+BLEND_FRAMES = (2000, 3000, 4000, 19900, 20000, 20300)   # first_battle_save: the intro's bands, the first battle
+BLEND_SCALE2 = 2   # scale 2, the blender against the exact path: mode 0's rounding, one step a unit (measured 1, 2)
+BLEND_SCALE1 = 8   # scale 1: at most one 5-bit step per channel (measured 6, 7)
 LAVAPIPE = Path("/usr/share/vulkan/icd.d/lvp_icd.x86_64.json")
 FAILURES = []
 
@@ -162,7 +172,8 @@ def window(sdl, env):
 def device(sdl, env, out):
     """None when a device opened (its description printed), else the reason."""
     rc, text = run([sdl, "--max-frames", "2", "--gpu-screenshot", f"2:{out / 'probe.ppm'}"], env)
-    line = next((l for l in text.splitlines() if "renderer: gpu" in l), "")
+    lines = [l for l in text.splitlines() if "renderer: gpu" in l]   # also the scale's and the blend's lines
+    line = next((l for l in lines if "for the screenshots" in l), lines[0] if lines else "")
     if rc != 0 or "for the screenshots" not in line:
         return line.split("port: ", 1)[-1] or f"exit {rc}"
     print(f"render_gpu: the device: {line.split('(', 1)[1][:-1]}")
@@ -259,6 +270,37 @@ def scaled(sdl, env, out):
             check(mean <= SCALED_BUDGET[0] and far <= SCALED_BUDGET[1],
                   f"scale {n}, vsync {f}: {W}x{H}, averaged back: mean |diff| {mean:.2f}, {100 * far:.2f} % of the "
                   f"channels off by more than 32")
+
+
+def blender(sdl, env, out):
+    print(f"render_gpu: the fixed-function blender against the exact path, {len(BLEND_FRAMES)} frames of "
+          f"first_battle_save")
+    pics, copies = {}, {}
+    for n in (2, 1):
+        for mode in ("shader", "blender"):
+            run_env = dict(env, DW3_LOG="heavy")
+            if mode == "blender":
+                run_env.pop("DW3_BLEND", None)
+            args = []
+            for f in BLEND_FRAMES:
+                args += ["--gpu-screenshot", f"{f}:{out / f'bl_{mode}{n}_{f}.ppm'}"]
+            rc, text = run([sdl, "--disc", DISC, "--script", SCRIPTS / "first_battle_save.json", "--max-frames",
+                            str(BLEND_FRAMES[-1] + 1), "--internal-scale", str(n), "--watchdog", "0", *args], run_env,
+                           timeout=1800)
+            if rc != 0:
+                check(False, f"scale {n}, {mode}: the run (exit {rc})")
+                return
+            per = [float(c) for c in re.findall(r"renderer: gpu: 1 s: .*?copies: semi ([0-9.]+)", text)]
+            copies[mode, n] = max(per) if per else -1.0
+            pics[mode, n] = [ppm(out / f"bl_{mode}{n}_{f}.ppm") for f in BLEND_FRAMES]
+        worst = max(max((abs(x - y) for x, y in zip(a[2], b[2])), default=0)
+                    for a, b in zip(pics["shader", n], pics["blender", n]))
+        limit = BLEND_SCALE2 if n == 2 else BLEND_SCALE1
+        check(worst <= limit, f"scale {n}: at most {worst} per channel from the exact path (budget {limit})")
+        # a second's mean a frame, so its peak depends on the run's speed (measured 39 to 252 on the exact path)
+        check(copies["shader", n] > 10 and 0 <= copies["blender", n] < 1,
+              f"scale {n}: the semi-transparent units' background copies a frame, at most {copies['shader', n]:.0f} "
+              f"on the exact path, {copies['blender', n]:.1f} in the blender")
 
 
 def middle(image, w):
@@ -450,7 +492,8 @@ def main():
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    env = dict(os.environ, SDL_VIDEO_DRIVER="offscreen", SDL_AUDIO_DRIVER="dummy")
+    # the exact path (scale 1 equals the software VRAM); blender() runs the default against it
+    env = dict(os.environ, SDL_VIDEO_DRIVER="offscreen", SDL_AUDIO_DRIVER="dummy", DW3_BLEND="shader")
     if args.lavapipe:
         if not LAVAPIPE.exists():
             print(f"render_gpu: --lavapipe: no {LAVAPIPE}")
@@ -469,6 +512,7 @@ def main():
             vram_checks(sdl, env)
             scaled(sdl, env, out)
             widescreen(sdl, env, out)
+            blender(sdl, env, out)
             debug_channel(sdl, env, out)
         sdl_renderer(sdl, env, out)
     print(f"render_gpu test: {'FAIL (' + str(len(FAILURES)) + ')' if FAILURES else 'pass'}")
@@ -481,7 +525,8 @@ def main_exe(args, out):
     if not exe.is_file():
         print(f"render_gpu: no binary at {args.exe}")
         return 2
-    env = dict(os.environ, SDL_VIDEO_DRIVER="offscreen", SDL_AUDIO_DRIVER="dummy")
+    # the exact path (scale 1 equals the software VRAM); blender() runs the default against it
+    env = dict(os.environ, SDL_VIDEO_DRIVER="offscreen", SDL_AUDIO_DRIVER="dummy", DW3_BLEND="shader")
     if args.wine:
         global SLOWER
         if shutil.which("wine") is None:

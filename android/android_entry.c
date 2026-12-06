@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/system_properties.h>
 #include <unistd.h>
 
 #include "touch_pad.h"
@@ -169,6 +170,18 @@ int main(int argc, char **argv) {
      * the gamepad from settings.json (input.gamepad), so pad.map on top would permute it a second time, and would
      * permute the touch pad's buttons, which are already the PS1 buttons they show. */
     setenv("DW3_LOG", log_level == 2 ? "heavy" : log_level == 1 ? "soft" : "off", 1);
+    {
+        /* Debugging over adb without a rebuild: `adb shell setprop debug.dw3.present vsync` (or mailbox, immediate)
+         * picks the swapchain's present mode (render_gpu.c); unset, the runtime's own choice */
+        char present[PROP_VALUE_MAX], blend[PROP_VALUE_MAX];
+        if (__system_property_get("debug.dw3.present", present) > 0) {
+            setenv("DW3_PRESENT", present, 1);
+        }
+        /* debug.dw3.blend shader: the rasteriser's exact semi-transparency, from background copies (render_gpu.c) */
+        if (__system_property_get("debug.dw3.blend", blend) > 0) {
+            setenv("DW3_BLEND", blend, 1);
+        }
+    }
 
     {
         char lp[640];
