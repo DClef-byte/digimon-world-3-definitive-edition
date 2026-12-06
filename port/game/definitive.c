@@ -1123,6 +1123,7 @@ void def_enemy_override(FightstgEnemyRecord *rec) {
         return;
     }
 
+    def_super_ai(rec->id, (unsigned char *)rec->actions); /* a Super Rare hunt's own AI, in its battle only */
     for (i = 0; i < def_enemy_row_count; i++) {
         if (def_enemy_rows[i].id == rec->id) {
             for (e = 0; e < 7; e++) {

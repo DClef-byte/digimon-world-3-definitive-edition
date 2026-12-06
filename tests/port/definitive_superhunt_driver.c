@@ -52,6 +52,12 @@ const DefSuperRare def_super_rares[DEF_SUPER_COUNT] = {
     { 7, 0, 3, 480, 0, 0, 1, 34, 1500, 8, 0, 0 },
 };
 
+/* Hunt 1 has its own AI: tech 3 every 3 turns, else the basic attack. */
+const DefSuperAi def_super_ai_rows[DEF_SUPER_COUNT] = {
+    [1] = { { { DEF_AI_TECH3, DEF_AI_EVERY, 3 }, { DEF_AI_BASIC, DEF_AI_ALWAYS, 0 }, { DEF_AI_BASIC, DEF_AI_ALWAYS, 0 },
+              { DEF_AI_BASIC, DEF_AI_ALWAYS, 0 } } },
+};
+
 static int failures;
 int def_super_reward(int amount) {
     return amount;
@@ -344,6 +350,38 @@ int main(void) {
     def_super_step(def_super_map(), 300, 200);
     set_up_battle();
     check("the battle is hunt 1's, the bar 20000 in its units", def_super_battle_ready() && def_super_hp_start(20000) == 20000);
+    {
+        static const unsigned char disc[16] = { 2, 1, 64, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 };
+        unsigned char rules[16], other[16];
+
+        memcpy(rules, disc, 16);
+        memcpy(other, disc, 16);
+        def_super_ai(400, rules);
+        def_super_ai(301, other);
+        check("in its battle the hunt's own AI replaces the species' rules (the fourth too); another species keeps its own",
+              rules[0] == DEF_AI_TECH3 && rules[1] == DEF_AI_EVERY && rules[2] == 3 && rules[3] == 0 &&
+                  rules[4] == DEF_AI_BASIC && rules[12] == DEF_AI_BASIC && memcmp(other, disc, 16) == 0);
+        def_super_battle_end(0, 20000);
+        def_super_ai(400, rules);
+        check("out of its battle the species' own rules come back", memcmp(rules, disc, 16) == 0);
+        def_super_step(def_super_map(), 0, 0);
+        def_super_set_points(points, 3, 0, 0);
+        def_super_step(def_super_map(), 300, 200);
+        set_up_battle();
+        def_super_hp_start(20000);
+        def_super_cancel();
+        def_super_reset();
+        memset(rec, 0, sizeof(rec));
+        rec[1] = 1;
+        def_super_record_read(rec);
+        next_value = 0;
+        def_super_start(1);
+        def_super_step(def_super_map(), 0, 0);
+        def_super_set_points(points, 3, 0, 0);
+        def_super_step(def_super_map(), 300, 200);
+        set_up_battle();
+        def_super_hp_start(20000);
+    }
     check("its own blows on the party are its atk_pct (50%), never to nothing; a missed hit is not touched",
           def_super_damage(1, 100, 1, 50, 20000) == 50 && def_super_damage(1, 1, 1, 50, 20000) == 1 &&
               def_super_damage(0, 0, 1, 50, 20000) == 0);

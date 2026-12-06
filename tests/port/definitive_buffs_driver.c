@@ -155,6 +155,7 @@ void def_hunt_savestate(struct PortState *s) { (void)s; }
 int def_hunt_active(void) { return 0; }
 int def_hunt_region_fighting(void) { return -1; }
 int def_super_fighting(void) { return -1; }
+void def_super_ai(int species, unsigned char *rules) { (void)species; (void)rules; }
 int def_dri_challenge_fighting(void) { return -1; }
 int def_dri_challenge_pending(void) { return -1; }
 int def_persona_record_known(int id, int phase) { (void)id; (void)phase; return 0; }

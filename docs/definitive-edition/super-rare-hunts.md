@@ -69,12 +69,24 @@
     flight is only checked on its turn, an extra action may come before), unless the blessed Blast keeps it from
     fleeing.
   - **Its blows**: the game's enemy damage counts `stat_scale` twice (the technique's power and the Attack), so a high
-    scale made a target fell a partner in two blows and a low one harmless. Each target's `atk_pct` (52% to 175%) sets
+    scale made a target fell a partner in two blows and a low one harmless. Each target's `atk_pct` (38% to 175%) sets
     its strongest action at ~3.5 blows to fell a typical partner of the recommended level. The meeting buff is on the
     damage it takes, not on its stats, for the same reason (on the stats it grew its blows by its square).
   - **The three glass cannons**: WaruMonzaemon, Kimeramon and GrapLeomon (their personas already act 3x and have their
     Defense at 60%) take ~4 hits on a weakness to flee instead of 7.5 to 9 (`damage_pct` 367% to 468%), and their action
     fells a partner in ~4.5 blows, three of them per turn of the party: they hit hard and often and break fast.
+  - **Their AI** (`def_super_ai_rows` in `definitive_hunt_targets.c`, applied by `def_super_ai` from `def_enemy_override`
+    in the hunt's battle only, the disc's rules back everywhere else): one readable sign per target instead of the disc's
+    coin flips. MasterTyrannomon's Master Fire every 3rd turn; Pharaohmon's Necro Mist on a partner that comes in whole
+    and every 4th turn; Knightmon charges every 3rd turn and releases Berserk Sword on the next (the disc's first rule,
+    "battle 30: basic attack", kept the hunt's battle 30 from ever charging); Whamon's Grand Wave every 2nd turn;
+    WaruMonzaemon's HeartBreakAttack and GrapLeomon's Cyclone Turbine once a salvo; BK Seraphimon's Giga Heal every
+    5th turn and Seven Heavens every 2nd; Kimeramon's Dark Elemental every second salvo (no "asleep: bomb" rule, it
+    would sleep and bomb a partner twice in one salvo); Gryphonmon's Sylph Storm every 2nd turn and every turn under a
+    quarter of its bar; Kyukimon's Blade Twister finishes a partner under 40/128 of its HP, every 3rd turn, and every
+    turn under a quarter of its bar. HiAndromon keeps the disc's: Atomic Ray (instant knockout) every 3rd turn, 4 a
+    battle, at a low `atk_pct` (40%) so that the party has time to revive. Cherrymon and BK Seraphimon heal on a lower
+    bar (17800): vampires that flee and come back.
   - The total is always under the cap, so the s16 HP cannot wrap and heal it. Instant knockout (`blocked[4]`) and the item
     0x55 (a fifth of its HP, `blocked[5]`) are blocked by `def_super_scale`; `blocked[5]` also stops the party's drain
     accessories in these battles. Poison, counters and item damage do not pass through the hook.

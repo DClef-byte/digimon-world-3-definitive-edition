@@ -83,17 +83,48 @@ const DefSuperRare def_super_rares[DEF_SUPER_COUNT] = {
     { 204, 1, 3, 480, 2, 0, 29, 34, 1500, 8, 0, 0 }, /* Ogremon */
     { 305, 1, 29, 15900, 1, 0, -1, 124, 8000, 46, 299, 60 }, /* MasterTyrannomon */
     { 305, 0, 37, 21300, 3, 0, -1, 358, 8727, 71, 299, 63 }, /* Pharaohmon */
-    { 306, 0, 40, 22200, 2, 0, -1, 425, 9454, 26, 300, 83 }, /* Cherrymon */
-    { 30, 0, 46, 19800, 4, 0, -1, 178, 10181, 21, 301, 55 }, /* Knightmon */
+    { 306, 0, 40, 17800, 2, 0, -1, 425, 9454, 26, 300, 83 }, /* Cherrymon */
+    { 30, 0, 46, 19800, 4, 0, -1, 178, 10181, 21, 301, 38 }, /* Knightmon */
     { 178, 0, 46, 23000, 4, 0, -1, 426, 10909, 29, 300, 54 }, /* Whamon */
-    { 308, 1, 47, 30000, 2, 1, -1, 70, 11636, 21, 468, 139 }, /* WaruMonzaemon */
-    { 318, 0, 47, 22200, 2, 1, -1, 447, 12363, 32, 300, 52 }, /* BK Seraphimon */
-    { 305, 2, 52, 30000, 4, 1, -1, 237, 13090, 19, 418, 68 }, /* Kimeramon */
+    { 308, 1, 47, 30000, 2, 1, -1, 70, 11636, 21, 468, 104 }, /* WaruMonzaemon */
+    { 318, 0, 47, 17800, 2, 1, -1, 447, 12363, 32, 300, 52 }, /* BK Seraphimon */
+    { 305, 2, 52, 30000, 4, 1, -1, 237, 13090, 19, 418, 51 }, /* Kimeramon */
     { 307, 0, 56, 25900, 0, 0, -1, 193, 13818, 24, 299, 56 }, /* Gryphonmon */
-    { 312, 0, 57, 30000, 1, 1, -1, 456, 14545, 24, 367, 145 }, /* GrapLeomon */
-    { 307, 2, 59, 30000, 3, 1, -1, 356, 15272, 37, 274, 121 }, /* HiAndromon */
+    { 312, 0, 57, 30000, 1, 1, -1, 456, 14545, 24, 367, 109 }, /* GrapLeomon */
+    { 307, 2, 59, 30000, 3, 1, -1, 356, 15272, 37, 274, 40 }, /* HiAndromon */
     { 310, 0, 61, 30000, 0, 1, -1, 454, 16000, 31, 221, 175 }, /* Kyukimon */
 };
+
+/* The hunts' own AI (definitive.h DefSuperAi): a readable sign per target instead of the disc's coin flips, one lesson a
+ * hunt. Empty: the disc's. Knightmon: the disc's first rule is "battle 30: basic attack", and the hunt is battle 30, so it
+ * never charged. Cherrymon and BK Seraphimon heal (drain, Giga Heal) on a lower bar: vampires that flee and come back. */
+#define R(t, c, v) { DEF_AI_##t, DEF_AI_##c, v }
+const DefSuperAi def_super_ai_rows[DEF_SUPER_COUNT] = {
+    /* MasterTyrannomon: Master Fire on its 3rd, 6th... turn (the first hunt teaches counting) */
+    [1] = { { R(TECH2, EVERY, 3), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0) } },
+    /* Pharaohmon: Necro Mist on a partner that comes in whole, and every 4th turn; the wounded take the basic attack */
+    [2] = { { R(TECH2, FOE_HP_OVER, 112), R(TECH2, EVERY, 4), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0) } },
+    /* Knightmon: charge on its 3rd, 6th... turn, release on the next */
+    [4] = { { R(TECH2, CHARGED, 0), R(TECH3, EVERY, 3), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0) } },
+    /* Whamon: Grand Wave and the basic attack in turn: swap the magic wall in for the wave */
+    [5] = { { R(TECH2, EVERY, 2), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0) } },
+    /* WaruMonzaemon (3 actions a turn): HeartBreakAttack once a salvo, at the same place */
+    [6] = { { R(TECH2, EVERY, 3), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0) } },
+    /* BK Seraphimon: Giga Heal on its 5th, 10th... turn, Seven Heavens every 2nd: B, SH, B, SH, heal */
+    [7] = { { R(TECH2, EVERY, 5), R(TECH3, EVERY, 2), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0) } },
+    /* Kimeramon (3 actions a turn): Dark Elemental every second salvo; its basic attack puts to sleep. No "asleep: bomb"
+     * rule: in one salvo it would put a partner to sleep and bomb it twice before the party could answer */
+    [8] = { { R(TECH2, EVERY, 6), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0) } },
+    /* Gryphonmon: Sylph Storm every 2nd turn, every turn once under a quarter of its bar (its last meeting) */
+    [9] = { { R(TECH2, EVERY, 2), R(TECH2, OWN_HP_UNDER, 32), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0) } },
+    /* GrapLeomon (3 actions a turn): Cyclone Turbine once a salvo */
+    [10] = { { R(TECH2, EVERY, 3), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0), R(BASIC, ALWAYS, 0) } },
+    /* HiAndromon keeps the disc's: Atomic Ray (instant knockout) every 3rd turn while its MP lasts (4 a battle) */
+    /* Kyukimon, the last: Blade Twister finishes a partner under 40/128 of its HP, comes every 3rd turn, and every turn
+     * once under a quarter of its bar */
+    [12] = { { R(TECH2, FOE_HP_UNDER, 40), R(TECH2, EVERY, 3), R(TECH2, OWN_HP_UNDER, 32), R(BASIC, ALWAYS, 0) } },
+};
+#undef R
 
 /* The sector of each world map area (0..0x2D; the second server's are the same), -1: none. */
 const signed char def_hunt_sector_of[DEF_HUNT_AREAS] = {

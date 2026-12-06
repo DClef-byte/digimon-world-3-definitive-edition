@@ -573,6 +573,35 @@ int def_super_damage(int side, int damage, int hits, int level, int hp_now) {
     return total < 1 ? 1 : (int)total;
 }
 
+/* The hunt's own AI on the species' record while its battle is fought; the disc's 16 bytes, kept at the first touch, back
+ * everywhere else. A species may be the target of only one hunt (definitive_superhunt.py checks the table). */
+void def_super_ai(int species, unsigned char *rules) {
+    static unsigned char saved[DEF_SUPER_COUNT][16];
+    static unsigned char kept[DEF_SUPER_COUNT];
+    int h, i;
+
+    for (h = 0; h < DEF_SUPER_COUNT; h++) {
+        if (def_super_rares[h].species != species || def_super_ai_rows[h].rule[0].type == 0) {
+            continue;
+        }
+        if (!kept[h]) {
+            memcpy(saved[h], rules, 16);
+            kept[h] = 1;
+        }
+        if (def_on() && def_super_fighting() == h) {
+            for (i = 0; i < 4; i++) {
+                const DefSuperAiRule *r = &def_super_ai_rows[h].rule[i];
+                rules[4 * i] = r->type;
+                rules[4 * i + 1] = r->cond;
+                memcpy(&rules[4 * i + 2], &r->value, 2); /* s16, little-endian on every port target */
+            }
+        } else {
+            memcpy(rules, saved[h], 16);
+        }
+        return;
+    }
+}
+
 int def_super_should_flee(int hp_now) {
     if (!def_super_battle_ready() || hp_now <= 0 || run.blasted) {
         return 0;
