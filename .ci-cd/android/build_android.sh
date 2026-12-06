@@ -58,8 +58,18 @@ name=$(basename "$src" .hlsl)
 cp "/work/.dumps/android-shaders/${name}.spv" "$out"
 EOF
     chmod +x "$REPO/.dumps/dxc-android-wrap.sh"
-    if [ ! -f "$REPO/.dumps/SDL3-3.4.18/CMakeLists.txt" ] && [ -f "$REPO/tools/src/SDL3-3.4.18.tar.gz" ]; then
+    # The SDL source the build compiles, with scripts/setup.sh's patches (SDL3_PATCHES there): unpacked again when the
+    # list of patches changes (the stamp holds their checksums).
+    SDL3_PATCHES="sdl3-d3d12-descriptor-overflow.patch sdl3-vulkan-bind-changed-sets.patch"
+    SDL3_STAMP=$(cd "$REPO/scripts" && cat $SDL3_PATCHES | sha256sum | cut -c1-16)
+    if [ -f "$REPO/tools/src/SDL3-3.4.18.tar.gz" ] &&
+        [ "$(cat "$REPO/.dumps/SDL3-3.4.18/.dw3-patches" 2>/dev/null)" != "$SDL3_STAMP" ]; then
+        [ -d "$REPO/.dumps/SDL3-3.4.18" ] && mv "$REPO/.dumps/SDL3-3.4.18" "$REPO/.dumps/SDL3-3.4.18.old-$(date +%s)"
         tar -xzf "$REPO/tools/src/SDL3-3.4.18.tar.gz" -C "$REPO/.dumps"
+        for p in $SDL3_PATCHES; do
+            patch -d "$REPO/.dumps/SDL3-3.4.18" -p1 --quiet < "$REPO/scripts/$p" || { echo "Error: $p does not apply" >&2; exit 1; }
+        done
+        echo "$SDL3_STAMP" > "$REPO/.dumps/SDL3-3.4.18/.dw3-patches"
     fi
     SDL3_ENV=""
     if [ -f "$REPO/.dumps/SDL3-3.4.18/CMakeLists.txt" ]; then

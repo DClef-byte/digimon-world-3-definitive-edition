@@ -1,0 +1,108 @@
+--- a/src/gpu/vulkan/SDL_gpu_vulkan.c	2026-09-21 13:30:49.000000000 -0300
++++ b/src/gpu/vulkan/SDL_gpu_vulkan.c	2026-12-06 20:53:03.358076889 -0300
+@@ -5182,6 +5182,7 @@
+     Uint32 bufferInfoCount = 0;
+     Uint32 imageInfoCount = 0;
+     Uint32 dynamicOffsetCount = 0;
++    bool newSets, newVertexOffsets, newFragmentOffsets;
+ 
+     if (
+         !commandBuffer->needVertexBufferBind &&
+@@ -5195,6 +5196,15 @@
+         return;
+     }
+ 
++    /* dw2003recomp: what changed decides what is bound (sdl3-vulkan-bind-changed-sets.patch). */
++    newSets =
++        commandBuffer->needNewVertexResourceDescriptorSet ||
++        commandBuffer->needNewVertexUniformDescriptorSet ||
++        commandBuffer->needNewFragmentResourceDescriptorSet ||
++        commandBuffer->needNewFragmentUniformDescriptorSet;
++    newVertexOffsets = commandBuffer->needNewVertexUniformOffsets;
++    newFragmentOffsets = commandBuffer->needNewFragmentUniformOffsets;
++
+     if (commandBuffer->needVertexBufferBind && commandBuffer->vertexBufferCount > 0) {
+         renderer->vkCmdBindVertexBuffers(
+             commandBuffer->commandBuffer,
+@@ -5446,12 +5456,14 @@
+         dynamicOffsetCount += 1;
+     }
+ 
+-    renderer->vkUpdateDescriptorSets(
+-        renderer->logicalDevice,
+-        writeCount,
+-        writeDescriptorSets,
+-        0,
+-        NULL);
++    if (writeCount > 0) {
++        renderer->vkUpdateDescriptorSets(
++            renderer->logicalDevice,
++            writeCount,
++            writeDescriptorSets,
++            0,
++            NULL);
++    }
+ 
+     VkDescriptorSet sets[4];
+     sets[0] = commandBuffer->vertexResourceDescriptorSet;
+@@ -5459,15 +5471,51 @@
+     sets[2] = commandBuffer->fragmentResourceDescriptorSet;
+     sets[3] = commandBuffer->fragmentUniformDescriptorSet;
+ 
+-    renderer->vkCmdBindDescriptorSets(
+-        commandBuffer->commandBuffer,
+-        VK_PIPELINE_BIND_POINT_GRAPHICS,
+-        resourceLayout->pipelineLayout,
+-        0,
+-        4,
+-        sets,
+-        dynamicOffsetCount,
+-        dynamicOffsets);
++    /* dw2003recomp: a uniform push moves only its stage's dynamic offsets. The sets bound at the last draw stay bound
++     * (a pipeline bind asks for new sets of all four), so only the uniform sets whose offsets moved are bound again,
++     * with their own offsets: a draw after each push otherwise bound all four sets, which costs a mobile driver (an
++     * Adreno 730) a third of the frame where a game pushes per draw. Nothing to bind after a vertex buffer bind alone. */
++    if (newSets) {
++        renderer->vkCmdBindDescriptorSets(
++            commandBuffer->commandBuffer,
++            VK_PIPELINE_BIND_POINT_GRAPHICS,
++            resourceLayout->pipelineLayout,
++            0,
++            4,
++            sets,
++            dynamicOffsetCount,
++            dynamicOffsets);
++    } else if (newVertexOffsets && newFragmentOffsets) {
++        renderer->vkCmdBindDescriptorSets(
++            commandBuffer->commandBuffer,
++            VK_PIPELINE_BIND_POINT_GRAPHICS,
++            resourceLayout->pipelineLayout,
++            1,
++            3,
++            &sets[1],
++            dynamicOffsetCount,
++            dynamicOffsets);
++    } else if (newVertexOffsets) {
++        renderer->vkCmdBindDescriptorSets(
++            commandBuffer->commandBuffer,
++            VK_PIPELINE_BIND_POINT_GRAPHICS,
++            resourceLayout->pipelineLayout,
++            1,
++            1,
++            &sets[1],
++            resourceLayout->vertexUniformBufferCount,
++            dynamicOffsets);
++    } else if (newFragmentOffsets) {
++        renderer->vkCmdBindDescriptorSets(
++            commandBuffer->commandBuffer,
++            VK_PIPELINE_BIND_POINT_GRAPHICS,
++            resourceLayout->pipelineLayout,
++            3,
++            1,
++            &sets[3],
++            resourceLayout->fragmentUniformBufferCount,
++            &dynamicOffsets[resourceLayout->vertexUniformBufferCount]);
++    }
+ 
+     commandBuffer->needNewVertexUniformOffsets = false;
+     commandBuffer->needNewFragmentUniformOffsets = false;

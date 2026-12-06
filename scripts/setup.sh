@@ -181,9 +181,13 @@ step_mkpsxiso() {
 # scripts/setup.sh sdl3-desktop
 SDL3_VER=3.4.18
 SDL3_SHA256=9c75cf16330322c217dedd2e0609f1124f1b54b8633e763467b4684d0f4334a3
-# scripts/sdl3-d3d12-descriptor-overflow.patch is applied to the unpacked source (a pin too: bump it with the patch, so
-# installed copies and CI caches rebuild). It fixes the D3D12 backend copying past the sampler heap (crash, issue #29).
-SDL3_PATCH_REV=1
+# The patches in SDL3_PATCHES are applied to the unpacked source (a pin too: bump SDL3_PATCH_REV with them, so
+# installed copies and CI caches rebuild). sdl3-d3d12-descriptor-overflow.patch fixes the D3D12 backend copying past
+# the sampler heap (crash, issue #29); sdl3-vulkan-bind-changed-sets.patch binds again, after a uniform push, only the
+# uniform sets whose offsets moved (the Vulkan backend bound all four sets a draw: a third of the frame on an Adreno).
+# .ci-cd/android/build_android.sh applies the same list to the source the Android build compiles.
+SDL3_PATCHES=(sdl3-d3d12-descriptor-overflow.patch sdl3-vulkan-bind-changed-sets.patch)
+SDL3_PATCH_REV=2
 # The drivers a desktop SDL must have: each one's bootstrap symbol in libSDL3.a.
 SDL3_DESKTOP_DRIVERS=(X11_bootstrap Wayland_bootstrap PIPEWIRE_bootstrap PULSEAUDIO_bootstrap ALSA_bootstrap)
 # Ubuntu 24.04's -dev packages for them and SDL's other desktop features (XInput2, Xrandr, libdecor, IBus, udev, KMSDRM).
@@ -214,8 +218,10 @@ sdl3_fetch() {
     rm -rf "$dir"
     mkdir -p "$dir"
     tar -C "$dir" --strip-components=1 -xzf "$tarball"
-    patch -d "$dir" -p1 --quiet <"$ROOT/scripts/sdl3-d3d12-descriptor-overflow.patch" ||
-        die "$name: the D3D12 descriptor patch does not apply"
+    local p
+    for p in "${SDL3_PATCHES[@]}"; do
+        patch -d "$dir" -p1 --quiet <"$ROOT/scripts/$p" || die "$name: $p does not apply"
+    done
 }
 
 # sdl3_build NAME PREFIX DESKTOP(0|1)
