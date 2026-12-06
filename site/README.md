@@ -1,6 +1,6 @@
 # Landing page
 
-The landing page of the Definitive Edition, served by Cloudflare Pages as <https://dw3-definitive.pages.dev/>. Static
+The landing page of the Definitive Edition, served by Cloudflare Pages as <https://dw3.al4x.dev/>. Static
 files, deployed as they are; the only generated files are the translated pages.
 
 | File | What it is |

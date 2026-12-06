@@ -2,7 +2,7 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <b>Italiano</b> · <a href="README.es.md">Español</a></p>
 
-<p align="center"><a href="https://dw3-definitive.pages.dev/">Sito di Digimon World 3: Definitive Edition</a></p>
+<p align="center"><a href="https://dw3.al4x.dev/">Sito di Digimon World 3: Definitive Edition</a></p>
 
 <p align="center">
   <b>Digimon World 3, come avrebbe potuto essere.</b><br>

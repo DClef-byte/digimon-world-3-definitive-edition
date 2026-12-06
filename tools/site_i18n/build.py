@@ -30,7 +30,7 @@ from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "site" / "index.html"
 DIR = Path(__file__).resolve().parent
-ORIGIN = "https://dw3-definitive.pages.dev"
+ORIGIN = "https://dw3.al4x.dev"
 
 # path segment, html lang, og:locale, JSON-LD inLanguage
 LANGS = {
