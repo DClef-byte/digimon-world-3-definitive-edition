@@ -2,7 +2,7 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Português (Brasil)</b> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.es.md">Español</a></p>
 
-<p align="center"><a href="https://dw3.al4x.dev/">Site do Digimon World 3: Definitive Edition</a></p>
+<p align="center"><a href="https://dw3.al4x.dev/">Site do Digimon World 3: Definitive Edition</a> · <a href="https://discord.gg/6wjUsySXDn">Discord</a></p>
 
 <p align="center">
   <b>Digimon World 3, como poderia ter sido.</b><br>
@@ -502,8 +502,9 @@ C equivalente. Este fork acrescenta o caminho para portáteis e a Definitive Edi
 
 ## Contribuindo e suporte
 
-Leia primeiro o [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md). Tire dúvidas no
-[issue tracker](https://github.com/al4xdev/digimon-world-3-definitive-edition/issues).
+Leia primeiro o [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md). Entre no
+[servidor do Discord](https://discord.gg/6wjUsySXDn) para tirar dúvidas ou enviar artes/contribuições (sem precisar de conta no GitHub),
+ou pergunte no [issue tracker](https://github.com/al4xdev/digimon-world-3-definitive-edition/issues).
 
 **Para relatar um bug:** no launcher abra DEBUG, ponha REGISTROS em COMPLETO, reproduza o problema e use DEBUG > ENVIAR LOGS. Ele envia os registros e o seu save (dados de RPG) e mostra um código de report; abra um [bug report](https://github.com/al4xdev/digimon-world-3-definitive-edition/issues/new?template=bug_report.yml) e digite o código (ou tire uma foto dele). O formulário exige. Detalhes: [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#reporting-issues).
 

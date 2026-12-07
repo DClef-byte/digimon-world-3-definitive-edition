@@ -2,7 +2,7 @@
 
 <p align="center"><b>English</b> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.es.md">Español</a></p>
 
-<p align="center"><a href="https://dw3.al4x.dev/">Digimon World 3: Definitive Edition website</a></p>
+<p align="center"><a href="https://dw3.al4x.dev/">Digimon World 3: Definitive Edition website</a> · <a href="https://discord.gg/6wjUsySXDn">Discord</a></p>
 
 <p align="center">
   <b>Digimon World 3, as it could have been.</b><br>
@@ -494,8 +494,9 @@ handheld path and the Definitive Edition.
 
 ## Contributing and support
 
-Read [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) first. Ask questions in the
-[issue tracker](https://github.com/al4xdev/digimon-world-3-definitive-edition/issues).
+Read [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) first. Join the
+[Discord community](https://discord.gg/6wjUsySXDn) for questions, art/asset contributions (no GitHub account needed),
+or ask in the [issue tracker](https://github.com/al4xdev/digimon-world-3-definitive-edition/issues).
 
 **To report a bug:** in the launcher open DEBUG, set LOGS to HEAVY, reproduce it, then DEBUG > SEND LOGS. It uploads the logs and your save (RPG data) and shows a report code; open a [bug report](https://github.com/al4xdev/digimon-world-3-definitive-edition/issues/new?template=bug_report.yml) and type that code (or photograph it). The form requires it. Details: [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#reporting-issues).
 

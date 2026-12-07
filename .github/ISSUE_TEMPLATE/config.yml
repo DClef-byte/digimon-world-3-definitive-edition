@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Discord community
+    url: https://discord.gg/6wjUsySXDn
+    about: Questions, community support, and art/asset contributions (no GitHub account needed).
   - name: Planned work (project board)
     url: https://github.com/users/gascarcella/projects/1
     about: What is already planned; check here before requesting a feature.
