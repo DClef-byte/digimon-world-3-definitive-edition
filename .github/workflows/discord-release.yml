@@ -1,0 +1,67 @@
+name: Notify Discord on Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to post (e.g. v0.9.6-rc3)"
+        required: true
+
+jobs:
+  notify:
+    if: ${{ secrets.DISCORD_WEBHOOK_URL != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Post release changelog to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" > release.json
+          python3 - <<'PY'
+          import json, os, pathlib, urllib.request
+
+          r = json.loads(pathlib.Path("release.json").read_text(encoding="utf-8"))
+          is_pre = bool(r.get("prerelease", False))
+          badge = "🧪 Pre-release" if is_pre else "🚀 Release"
+          color = 0xF59E0B if is_pre else 0x6366F1
+          url = r["html_url"]
+          body = (r.get("body") or "").strip()
+          max_len = 1800
+          if len(body) > max_len:
+              cut = body[:max_len]
+              nl = cut.rfind("\n")
+              if nl > max_len * 0.6:
+                  cut = cut[:nl]
+              body = cut.rstrip() + f"\n\n… [Read full release notes & downloads on GitHub]({url})"
+
+          payload = {
+              "username": "Game Updates",
+              "embeds": [{
+                  "title": f"{badge} · {r.get('name') or r['tag_name']}",
+                  "url": url,
+                  "description": body,
+                  "color": color,
+                  "timestamp": r.get("published_at") or r.get("created_at"),
+                  "footer": {"text": f"Tag: {r['tag_name']} · Digimon World 3: Definitive Edition"},
+              }],
+          }
+          if not is_pre:
+              payload["content"] = "<@&1579597925867061329>"
+
+          req = urllib.request.Request(
+              os.environ["DISCORD_WEBHOOK_URL"],
+              data=json.dumps(payload).encode("utf-8"),
+              headers={
+                  "Content-Type": "application/json",
+                  "User-Agent": "dw2003-release-notifier (https://dw3.al4x.dev, 1.0)",
+              },
+              method="POST",
+          )
+          with urllib.request.urlopen(req) as resp:
+              resp.read()
+          PY
