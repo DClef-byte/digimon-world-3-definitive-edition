@@ -608,6 +608,11 @@ static PortMod game_mod_table[] = {
       .option_count = (int)(sizeof(bt_options) / sizeof(bt_options[0])), .start = bt_frame, .frame = bt_frame },
 };
 
+/* The data mods the runtime hands over (psxstack docs/LAUNCHER.md "Data mods"): sprite packs, "sprites". */
+int game_data_mod(const char *id, const char *dir, const struct PortJson *manifest) {
+    return port_sprite_packs_data_mod(id, dir, manifest);
+}
+
 int game_mod_count(void) {
     return (int)(sizeof(game_mod_table) / sizeof(game_mod_table[0]));
 }

@@ -1317,6 +1317,7 @@ static void gp_apply(u32 i, u8 *data) {
     if (gp_files[i].to_kaili) {
         gp_file(data, gp_files[i].id, gp_files[i].table, &gp_junior, &gp_ref_junior, &gp_ref_kaili, gp_j2k,
                 gp_files[i].whole ? gp_src_kaili : NULL, 0xA8);
+        port_sprite_packs_apply(gp_files[i].id, data, 1); /* over the repaint, before the skin */
     } else {
         gp_file(data, gp_files[i].id, gp_files[i].table, &gp_kaili, &gp_ref_kaili, &gp_ref_junior, gp_k2j,
                 gp_files[i].whole ? gp_src_junior : NULL, 0xCA);
@@ -1412,6 +1413,7 @@ void port_girls_reskin(void) {
 void port_girls_loaded(s32 id, u8 *data) {
     u32 i;
 
+    port_sprite_packs_patch(); /* a sprite pack's files grow: their sizes raised before they are read */
     for (i = 0; i < sizeof(gp_files) / sizeof(gp_files[0]); i++) {
         if (gp_files[i].id == id) {
             break;

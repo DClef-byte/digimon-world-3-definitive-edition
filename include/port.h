@@ -672,6 +672,16 @@ extern s32 port_field_slots[3][3];
  * painted the other way are dropped, so they load again. Off under a replay script; DW3_GIRLS=0/1 forces it. */
 void port_girls_loaded(s32 id, u8 *data);
 void port_girls_refresh(void);
+
+/* Sprite packs (port/game/sprite_packs.c, docs/definitive-edition/sprite-packs.md): hand-drawn field sprite frames from
+ * a data mod ("sprites") or DW3_SPRITE_PACK. port_sprite_packs_patch raises the sizes of the files the pack grows
+ * (before cdload reads them; port_girls_loaded calls it for every file); port_sprite_packs_apply changes a file just
+ * read (kaili: Girls Power has repainted it, for a pack made for her); port_sprite_packs_data_mod is game_data_mod's. */
+struct PortJson;
+void port_sprite_packs_patch(void);
+void port_sprite_packs_apply(s32 id, u8 *data, int kaili);
+int port_sprite_packs_load(const char *path);
+int port_sprite_packs_data_mod(const char *id, const char *dir, const struct PortJson *manifest);
 int port_girls_on(void); /* 1: Kaili is the hero (the story's Kaili-mode lines, definitive_story.c) */
 void port_girls_reskin(void); /* the hero's skin worn changed (definitive_skins.c): the files in memory repainted */
 struct PortState;

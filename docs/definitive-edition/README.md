@@ -18,6 +18,7 @@ The decompilation and the port's own internals (formats, matching, performance, 
 | [Super Rare hunts, recolour and hero skins](super-rare-hunts.md) | the 12 Super Rares and the tutorial, territories, the temperature compass, the palette swap of rare foes, the 14 hero skins |
 | [Blast, Purify and Chosen Evolution](blast.md) | the Blast Gauge, overheat, the boost, the DV Plug, the Purify quest, the Chosen Evolution |
 | [Girls Power](girls-power.md) | playable Kail: sprite repaint, hand-drawn frames, the story text swap, the tools |
+| [Sprite packs](sprite-packs.md) | hand-drawn field sprite frames from a data mod: the `.dwsp` format, files that grow |
 | [Comfort, battle HUD and launcher options](interface.md) | the comfort and PC features list, the direct-button battle HUD, launcher design rules |
 | [Texts and translation](texts-and-translation.md) | text overrides, fonts, PT-BR as a 6th language, FR/DE/ES/IT |
 | [Save format](save-format.md) | the memory card records the edition adds |
