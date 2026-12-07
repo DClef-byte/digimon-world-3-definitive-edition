@@ -2,9 +2,22 @@
 
 [Technical reference index](README.md) · [Player README](../../README.md)
 
-`port/game/sprite_packs.c`. Hand-drawn field sprite frames from outside the game: the art never lives in this
-repository (issue #41). An artist exports the animations, [dw3-sprite-kit](../../tools/sprite-kit) validates them and
-builds a **pack** (`.dwsp`), and the game reads it from a data mod.
+`port/game/sprite_packs.c`. Hand-drawn field sprite frames: an artist draws or exports the animations,
+[dw3-sprite-kit](../../tools/sprite-kit) validates them and builds a **pack** (`.dwsp`), and the game applies it. The
+game ships one (below); others come as data mods.
+
+## The built-in pack
+
+`port/sprites/ivy_fiore.dwsp`: **Ivy's own drawings, by Fiore**, for running, stopping, the kick, the ladders, the
+jumps, fishing and talking, in place of Girls Power's head swap in those animations. It is part of the game, not an
+extra: `port/CMakeLists.txt` embeds it as a C array at configure time (psxstack's `cmake/embed.cmake`, into the
+gitignored `port/game/sprite_packs_builtin.inc`), and it applies whenever Kaili is the hero. Fiore, who offered the
+drawings in issue #40, agreed to them living in this repository and shipping with the game.
+
+To change it: `dw3-sprite-kit new P --disc iso/dw2003.cue --name Ivy`, `dw3-sprite-kit import-pack P
+port/sprites/ivy_fiore.dwsp`, edit (`serve`), `build`, and copy `P/build/<id>/sprites.dwsp` over it.
+`tests/port/sprite_packs.py` checks that the game uses it by default; `DW3_SPRITE_PACK=none` runs without it (the
+tests that compare Girls Power's repaint with its prototype).
 
 ## How a player gets one
 
@@ -20,8 +33,8 @@ A data mod (psxstack `docs/LAUNCHER.md` "Data mods") whose `mod.json` names the 
 
 It sits in the settings directory's `mods/<id>/` with the pack beside it, and the launcher's Mods screen turns it on
 (`mods.<id>.enabled`; off until then). Data mods are the SDL build's only; any build also takes
-`DW3_SPRITE_PACK=FILE`, which comes first (the tests, the kit's previews). One pack is used: the first by priority, the
-others are logged and ignored.
+`DW3_SPRITE_PACK=FILE`, which comes first (the tests, the kit's previews). One pack is used: the first by priority
+(`DW3_SPRITE_PACK`, the data mods, the built-in one), the others are logged and ignored.
 
 ## Bundled packs
 
@@ -57,7 +70,9 @@ ten steps), where an artist draws a pose per step. New frames need room: the pac
 `filetable_sectors` entry when it is read (before the file is), so cdload's heap buffer is bigger; once read, the
 offset table gets the new entries, everything after it moves down by as much (and every offset with it), and the new
 TIMs go after the file's old end. Frames keep their indices, so tables and scripts stay right. A file read at its old
-size (a state saved without the pack) is left as it is.
+size (a state saved without the pack) is left as it is. The sizes are raised only while the pack applies (a pack for
+Kaili: while she is the hero; `port_girls_refresh` sets them again when the hero changes), so a game with Junior, and
+every replay checked against the emulator, reads the disc's sizes and keeps the original heap.
 
 ## Tests
 

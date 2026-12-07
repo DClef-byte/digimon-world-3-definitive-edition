@@ -51,6 +51,9 @@ frames** instead of pointing the actor at her file.
   paste. Her hair falling on her back (below the chin with body on both sides) is not removed (it would leave a hole):
   it becomes Junior's clothes.
 - **Clothes:** recoloured with a 16-index table and the CLUT becomes the other's. **Unchanged:** animations, timings and scripts stay the game's, so kick, fishing and all cutscenes work without animation translation.
+- **Ivy's own drawings:** over the repaint, the built-in sprite pack (`port/sprites/ivy_fiore.dwsp`, by Fiore;
+  `sprite-packs.md`) gives her a pose per step in running, stopping, the kick, the ladders, the jumps, fishing and
+  talking, where the head swap did worst. Before the skin, so the skins recolour it too.
 - **References:** heads come from the original standing frames read straight from the disc (`port_disc_read_user` in
   `psxstack/runtime/disc.c`). **Menu screens:** `tim_load_all` (`src/main/tim.c`) calls `port_girls_tim` before each
   upload; the page with Junior's frame 85 and CLUT receives Kail's (animation 1, direction 0) and her CLUT, recognised

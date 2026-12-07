@@ -1,8 +1,9 @@
 /* Sprite packs: hand-drawn field sprite frames from outside the game, as a data mod (docs/definitive-edition/
- * sprite-packs.md). The art never lives in this repository: a pack is made from an artist's export by dw3-sprite-kit
- * (tools/sprite-kit) and reaches the game as `"sprites": { "pack": "FILE" }` in a data mod's mod.json (the SDL build's
- * --mods-dir, the launcher's Mods screen), or as DW3_SPRITE_PACK=FILE (any build: the tests and the kit's own
- * previews). One pack is used: the first, DW3_SPRITE_PACK before the data mods, the data mods by priority.
+ * sprite-packs.md). A pack is made from an artist's drawings by dw3-sprite-kit (tools/sprite-kit). The game has one
+ * built in (port/sprites/ivy_fiore.dwsp: Ivy's own drawings, by Fiore, embedded at configure time); another reaches it
+ * as `"sprites": { "pack": "FILE" }` in a data mod's mod.json (the SDL build's --mods-dir, the launcher's Mods
+ * screen), or as DW3_SPRITE_PACK=FILE (any build: the tests and the kit's own previews). One pack is used: the first,
+ * DW3_SPRITE_PACK before the data mods, the data mods by priority, then the built-in one. DW3_SPRITE_PACK=none: none.
  *
  * The pack ("DWSP", u32 version 1, u32 flags, u32 count, then records {u8 type, u8 0, u16 file, ...}) names the field's
  * actor sprite files (docs/FORMATS.md "Actor sprites") and changes them as cdload reads them:
@@ -16,7 +17,9 @@
  * so a file with new frames grows: its filetable_sectors entry is raised when the pack is read, before the file is,
  * so cdload's heap buffer (sectors << 11) has room; once read, the offset table gets the new entries (the data after
  * it moves down, every offset with it) and the new TIMs go after the file's old end. Scripts and tables name frames by
- * index, which the old frames keep. A buffer read at the old size (a state saved without the pack) is left alone. */
+ * index, which the old frames keep. A buffer read at the old size (a state saved without the pack) is left alone.
+ * The sizes are raised only while the pack applies (a Kaili pack: while she is the hero), so a Junior game, and every
+ * replay against the emulator, reads the disc's sizes and keeps the original heap. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,6 +28,7 @@
 
 #include "filetable.h"
 #include "json.h"
+#include "port.h"
 #include "port_harness.h"
 
 #define SP_KAILI 1
@@ -35,7 +39,10 @@
 
 static u8 *sp_pack;
 static s32 sp_len, sp_state; /* sp_state: 0 not looked for yet, 1 a pack, -1 none */
+static s32 sp_off, sp_builtin_tried; /* sp_off: DW3_SPRITE_PACK=none */
 static u32 sp_flags, sp_count;
+
+#include "sprite_packs_builtin.inc" /* sp_builtin_pack: port/sprites/ivy_fiore.dwsp (port/CMakeLists.txt) */
 static struct {
     s32 id;
     s32 sectors; /* the file's own size */
@@ -45,6 +52,7 @@ static struct {
 static s32 sp_nfiles;
 
 int port_sprite_packs_load(const char *path);
+static int sp_take(const char *name, u8 *data, long len);
 
 static u32 sp_u16(const u8 *p) {
     return (u32)(p[0] | p[1] << 8);
@@ -69,49 +77,79 @@ static s32 sp_size(const u8 *p, const u8 *end) {
     return n > 0 && p + n <= end ? n : 0;
 }
 
-/* Raises the grown files' sizes (again after a state load put the table's old values back). */
-void port_sprite_packs_patch(void) {
-    s32 i;
-
+/* DW3_SPRITE_PACK, once: a pack's path, or "none" (no pack at all: the tests that check the disc's frames). */
+static void sp_env(void) {
     if (sp_state == 0) {
         const char *env = getenv("DW3_SPRITE_PACK");
 
         sp_state = -1;
-        if (env != NULL && env[0] != '\0') {
+        if (env != NULL && strcmp(env, "none") == 0) {
+            sp_off = 1;
+        } else if (env != NULL && env[0] != '\0') {
             port_sprite_packs_load(env);
         }
     }
+}
+
+/* Raises the grown files' sizes while the pack applies, the disc's otherwise (again after a state load put the
+ * table's old values back, and when the hero changes: port_girls_refresh). Called as files load, so after every data
+ * mod had its turn (they start before the game): the built-in pack comes in here when none of them gave one. */
+void port_sprite_packs_patch(void) {
+    s32 i, on;
+
+    sp_env();
+    if (sp_state != 1 && !sp_off && !sp_builtin_tried) {
+        u8 *copy = (u8 *)malloc(sizeof(sp_builtin_pack));
+
+        sp_builtin_tried = 1;
+        if (copy != NULL) {
+            memcpy(copy, sp_builtin_pack, sizeof(sp_builtin_pack));
+            sp_take("the built-in pack (Ivy, by Fiore)", copy, (long)sizeof(sp_builtin_pack));
+        }
+    }
+    on = sp_state == 1 && (!(sp_flags & SP_KAILI) || port_girls_on());
     for (i = 0; i < sp_nfiles; i++) {
-        filetable_sectors[sp_files[i].id] = (u16)sp_files[i].grown;
+        filetable_sectors[sp_files[i].id] = (u16)(on ? sp_files[i].grown : sp_files[i].sectors);
     }
 }
 
 /* Reads a pack and raises its files' sizes; 1 when it is the pack now used. */
 int port_sprite_packs_load(const char *path) {
-    const u8 *p, *end;
     FILE *f;
     long len;
-    u32 r;
-    s32 i, bytes[SP_FILES] = { 0 };
     u8 *data = NULL;
 
-    if (sp_state == 1) {
-        port_log("sprite packs: %s ignored: one pack at a time, and one was read first", path);
+    if (sp_state == 1 || sp_off) {
+        port_log("sprite packs: %s ignored: %s", path,
+                 sp_off ? "DW3_SPRITE_PACK=none" : "one pack at a time, and one was read first");
         return 0;
     }
     if ((f = fopen(path, "rb")) == NULL) {
         port_log("sprite packs: %s: not found", path);
         return 0;
     }
-    if (fseek(f, 0, SEEK_END) != 0 || (len = ftell(f)) < 16 || fseek(f, 0, SEEK_SET) != 0 ||
-        (data = (u8 *)malloc((size_t)len)) == NULL || fread(data, 1, (size_t)len, f) != (size_t)len ||
-        memcmp(data, "DWSP", 4) != 0 || sp_u32(data + 4) != 1) {
+    if (fseek(f, 0, SEEK_END) != 0 || (len = ftell(f)) < 0 || fseek(f, 0, SEEK_SET) != 0 ||
+        (data = (u8 *)malloc((size_t)len + 1)) == NULL || fread(data, 1, (size_t)len, f) != (size_t)len) {
         fclose(f);
+        free(data);
+        port_log("sprite packs: %s: could not be read; ignored", path);
+        return 0;
+    }
+    fclose(f);
+    return sp_take(path, data, len);
+}
+
+/* A pack's bytes (malloc'd; kept when taken, freed when not): checked, its files' growth worked out. */
+static int sp_take(const char *path, u8 *data, long len) {
+    const u8 *p, *end;
+    u32 r;
+    s32 i, bytes[SP_FILES] = { 0 };
+
+    if (len < 16 || memcmp(data, "DWSP", 4) != 0 || sp_u32(data + 4) != 1) {
         free(data);
         port_log("sprite packs: %s: not a DWSP version 1 pack; ignored", path);
         return 0;
     }
-    fclose(f);
     end = data + len;
     for (p = data + 16, r = 0; r < sp_u32(data + 12); r++) {
         s32 n = sp_size(p, end), id = (s32)sp_u16(p + 2);
@@ -170,9 +208,7 @@ int port_sprite_packs_data_mod(const char *id, const char *dir, const PortJson *
         port_log("sprite packs: %s: \"sprites\" needs \"pack\", a file name in its directory", id);
         return 0;
     }
-    if (sp_state == 0) {
-        port_sprite_packs_patch(); /* DW3_SPRITE_PACK first */
-    }
+    sp_env(); /* DW3_SPRITE_PACK first */
     snprintf(path, sizeof(path), "%s/%s", dir, pack->string);
     return port_sprite_packs_load(path);
 }
@@ -237,7 +273,8 @@ static int sp_grow(u8 *data, s32 id) {
 
         if (p[0] == SP_REC_NEW && (s32)sp_u16(p + 2) == id) {
             off[n + j] = pos;
-            if (pos + 64 + w / 2 * h > cap || (s32)sp_u16(p + 4) >= n || !sp_tim(data, (s32)sp_u16(p + 4), &tcb, &tib)) {
+            if (pos + 64 + w / 2 * h > cap || (s32)sp_u16(p + 4) >= n ||
+                !sp_tim(data, (s32)sp_u16(p + 4), &tcb, &tib)) {
                 port_log("sprite packs: file 0x%X: new frame %d does not fit or has no template", (unsigned)id, j);
                 return 0;
             }

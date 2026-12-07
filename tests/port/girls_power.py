@@ -60,7 +60,8 @@ def tim(d, f):
 
 
 def run(env, args, timeout=300):
-    e = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", **env)
+    # DW3_SPRITE_PACK=none: the repaint alone, without the built-in sprite pack over it (tests/port/sprite_packs.py)
+    e = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", DW3_SPRITE_PACK="none", **env)
     return subprocess.run([str(BINARY), "--disc", str(DISC), *args], env=e, capture_output=True, text=True,
                           timeout=timeout, cwd=str(ROOT))
 

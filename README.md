@@ -514,6 +514,10 @@ The Velvet Room is a homage to Atlus's *Persona* series, and the hunts (Rare Tar
 Capcom's *Monster Hunter*. *Digimon* belongs to Bandai / Bandai Namco, *Persona* to Atlus and *Monster Hunter* to
 Capcom; this fan project is not affiliated with or endorsed by any of them.
 
+Ivy's hand-drawn field animations (running, the kick, the ladders, the jumps, fishing and talking, as Kaili the
+hero) are by **Fiore**, made for this project and shipped with it: [`port/sprites/`](port/sprites/), editable with
+[dw3-sprite-kit](https://github.com/al4xdev/dw3-sprite-kit).
+
 The music that is not the game's own comes from two community MIDI arrangements, converted by the port into the PS1's
 own sequence format and played on the disc's instruments:
 

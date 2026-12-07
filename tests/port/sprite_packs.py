@@ -6,7 +6,9 @@ Girls Power writes with DW3_GIRLS_DUMP are checked against what the pack asks:
   - ENTRY: a script entry shows that frame at the pack's offsets;
   - PAINT: an existing frame takes the pack's pixels and colours;
   - everything else is what the same run without the pack writes.
-Also: a malformed pack is logged and ignored. Needs the built port (build/port/dw2003) and the disc (iso/dw2003.cue)."""
+Also: a malformed pack is logged and ignored; without DW3_SPRITE_PACK the built-in pack (port/sprites/ivy_fiore.dwsp)
+is used, the files growing as it says; DW3_SPRITE_PACK=none uses none. Needs the built port (build/port/dw2003) and the
+disc (iso/dw2003.cue)."""
 import os
 import struct
 import subprocess
@@ -95,7 +97,7 @@ def main():
         bare, packed = Path(tmp) / "bare", Path(tmp) / "packed"
         bare.mkdir()
         packed.mkdir()
-        r0 = run({}, str(bare))
+        r0 = run({"DW3_SPRITE_PACK": "none"}, str(bare))
         r1 = run({"DW3_SPRITE_PACK": str(pack)}, str(packed))
         if r0.returncode != 0 or r1.returncode != 0:
             print(f"FAIL the runs: {r0.returncode}, {r1.returncode}\n{r1.stderr[-2000:]}")
@@ -135,6 +137,25 @@ def main():
         r2 = run({"DW3_SPRITE_PACK": str(bad)}, str(Path(tmp)))
         good = r2.returncode == 0 and "malformed; ignored" in r2.stderr
         print(f"{'ok' if good else 'FAIL'} a malformed pack is logged and ignored")
+        ok &= good
+        # The built-in pack: used when nothing else is given, the files it grows read at their new size
+        builtin = Path(tmp) / "builtin"
+        builtin.mkdir()
+        r3 = run({}, str(builtin))
+        bp = (ROOT / "port/sprites/ivy_fiore.dwsp").read_bytes()
+        news, p = {}, 16
+        for _ in range(struct.unpack_from("<I", bp, 12)[0]):
+            kind, _, fid = struct.unpack_from("<BBH", bp, p)
+            if kind == 1:
+                news[fid] = news.get(fid, 0) + 1
+            p += 14 if kind == 3 else 40 + bp[p + 6] * bp[p + 7]
+        grown = {f: sub((builtin / f"{f:03X}.bin").read_bytes(), 0) // 4 - sub(disc_files.read(f), 0) // 4
+                 for f in news}
+        good = r3.returncode == 0 and "the built-in pack (Ivy, by Fiore)" in r3.stderr and grown == news
+        print(f"{'ok' if good else 'FAIL'} the built-in pack by default: new frames per file {grown} (the pack: {news})")
+        ok &= good
+        good = "built-in" not in r0.stderr and "built-in" not in r1.stderr
+        print(f"{'ok' if good else 'FAIL'} not with DW3_SPRITE_PACK=none, nor with another pack")
         ok &= good
     print("sprite packs:", "pass" if ok else "FAIL")
     return 0 if ok else 1

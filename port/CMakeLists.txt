@@ -106,6 +106,18 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/game/definitive_adventure_music.inc")
     set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/game/definitive_adventure_music.c" PROPERTIES
                                 OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/game/definitive_adventure_music.inc")
 endif()
+# The game's built-in sprite pack (docs/definitive-edition/sprite-packs.md "The built-in pack"): Ivy's own drawings,
+# by Fiore, committed in port/sprites/ and embedded as a C array (psxstack's embed.cmake). The .inc is gitignored.
+execute_process(COMMAND "${CMAKE_COMMAND}" -DIN=${CMAKE_CURRENT_SOURCE_DIR}/sprites/ivy_fiore.dwsp
+                        -DOUT=${CMAKE_CURRENT_SOURCE_DIR}/game/sprite_packs_builtin.inc -DNAME=sp_builtin_pack
+                        -P "${PSXSTACK_DIR}/cmake/embed.cmake"
+                RESULT_VARIABLE sp_builtin_r ERROR_VARIABLE sp_builtin_out)
+if(NOT sp_builtin_r EQUAL 0)
+    message(FATAL_ERROR "embedding port/sprites/ivy_fiore.dwsp failed:\n${sp_builtin_out}")
+endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/sprites/ivy_fiore.dwsp")
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/game/sprite_packs.c" PROPERTIES
+                            OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/game/sprite_packs_builtin.inc")
 file(GLOB DW3_CONFIG_DEPS "${DW3_ROOT}/config/*.symbols.txt" "${DW3_ROOT}/config/wstag/*.symbols.txt")
 file(GLOB DW3_ADAPTER_SRCS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/game/*.c")
 # Vendored (docs/THIRD_PARTY.md): cJSON, the expansion save's JSON (game/definitive_expansion.c). Built as the adapter is,

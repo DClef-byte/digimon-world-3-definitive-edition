@@ -105,6 +105,8 @@ android/app/.cxx/
 /port/game/definitive_velvet_music.inc
 # Digimon Adventure ("Butter-Fly") score: generated from port/music's MIDI by tools/gen_adventure_music.py at configure time
 /port/game/definitive_adventure_music.inc
+# The built-in sprite pack: port/sprites/ivy_fiore.dwsp as a C array, written at configure time
+/port/game/sprite_packs_builtin.inc
 
 # wrangler (Cloudflare Pages deploys of site/)
 .wrangler/

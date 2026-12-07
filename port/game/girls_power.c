@@ -152,6 +152,7 @@ void port_girls_refresh(void) {
     }
     gp_painted = on;
     gp_skinned = def_skin_worn();
+    port_sprite_packs_patch(); /* the files about to load again: the sizes for this hero */
     port_log("girls power: the hero is %s, skin %d", on ? "Kaili" : "Junior", gp_skinned);
 }
 
