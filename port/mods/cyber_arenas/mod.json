@@ -6,6 +6,6 @@
   "kind": "builtin",
   "applies": "restart",
   "requires_port": 1,
-  "description": "Adds 10 cyberpunk color themes to the Digital Grid battle arena and streamlines its heavy transparent layers for smoother performance. Turn off for the original PS1 arena.",
+  "description": "Adds 10 cyberpunk color themes to the Digital Grid battle arena. Turn off for the original PS1 arena.",
   "options": []
 }

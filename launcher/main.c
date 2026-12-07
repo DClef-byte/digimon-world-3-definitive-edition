@@ -515,7 +515,7 @@ static void draw_game(void) {
         "Dialogue boxes close on their own.",
         "Battle moves play without their animation.", "Keep the hit flinch while animations are skipped.",
         "SKIP: battle text hidden. ASYNC: queued in the HUD without pausing.",
-        "10 cyberpunk color themes for the Digital Grid arena with smoother performance. OFF: original PS1 arena.",
+        "10 cyberpunk color themes for the Digital Grid arena. OFF: original PS1 arena.",
         "Pick or change your .cue / .bin disc file."};
     /* The chord that turns fast-forward on and off in the game (cfg.c writes it as the runtime's toggle binding), in the
      * player's buttons and glyphs; the PC's TAB toggles it too. */

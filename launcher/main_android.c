@@ -710,7 +710,7 @@ static void draw_game(void) {
         "Battle moves play without their animation.",
         "Keep the hit flinch while animations are skipped.",
         "SKIP: battle text hidden. ASYNC: queued in the HUD without pausing.",
-        "10 cyberpunk color themes for the Digital Grid arena with smoother performance. OFF: original PS1 arena.",
+        "10 cyberpunk color themes for the Digital Grid arena. OFF: original PS1 arena.",
         "On-screen floating touch controls during gameplay.",
         "Pick or change your .cue / .bin disc file."
     };
