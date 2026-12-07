@@ -155,6 +155,9 @@ for L in $LAYERS; do
             "$PY" "$ROOT/tests/port/definitive_form_floor.py" # Perfect and Mega wait for the Digimon's own level (definitive progression)
             "$PY" "$ROOT/tests/port/girls_power.py"      # Kaili the hero: the repainted sprite files against the disc's
             "$PY" "$ROOT/tests/port/sprite_packs.py"     # sprite packs: a pack made from the disc's frames grows, paints, moves
+            if command -v uv >/dev/null && [[ -f "$ROOT/tools/sprite-kit/pyproject.toml" ]]; then   # the artists' kit (its own env)
+                uv run --quiet --project "$ROOT/tools/sprite-kit" python "$ROOT/tools/sprite-kit/tests/test_kit.py" --disc "$ROOT/iso/dw2003.cue"
+            fi
             "$PY" "$ROOT/tests/port/vram.py"       # the first battle's textures in VRAM against the emulator's
             "$PY" "$ROOT/tests/port/subpixel_jitter.py" run   # the GTE shadow in the first battle (sub-pixel precision, ~40 s)
             "$PY" "$ROOT/tests/port/debug.py"      # the debug channel (--debug) and tools/mcp's offline self-test

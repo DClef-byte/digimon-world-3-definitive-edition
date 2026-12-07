@@ -63,6 +63,7 @@ submodule, git worktrees, and the extract, build and test commands.
 | `config/` | splat YAML per link unit, `symbol_addrs.txt` (EXE names), `<overlay>.symbols.txt` (overlay names), `*.sha1` |
 | `port/` | The PC port's game side: the adapter, `game.json`, the mods ([`port/README.md`](../port/README.md)) |
 | `psxstack/` | Submodule: the runtime and the Psy-Q shim |
+| `tools/sprite-kit/` | Submodule ([dw3-sprite-kit](https://github.com/al4xdev/dw3-sprite-kit)): the artists' editor, importers and MCP server that build sprite packs ([`docs/definitive-edition/sprite-packs.md`](definitive-edition/sprite-packs.md)); no art in either repository |
 | `tests/` | The reference tests ([`tests/README.md`](../tests/README.md)); they never touch `src/` |
 | `scripts/`, `tools/` | Setup, build and test scripts; the Python tools. `tools/` also receives the built toolchain (untracked) |
 | `launcher/` | The C99 console launcher `dw3-launcher` (PortMaster, Android, a standalone PC build) |

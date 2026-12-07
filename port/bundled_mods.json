@@ -1,0 +1,4 @@
+{
+  "_doc": "Data mods a release ships whose files live outside this repository (art: issue #41). Each: id (its directory under mods/), url (a zip with mod.json at its top), sha256 of the zip. port/CMakeLists.txt fetches them with -DDW3_BUNDLED_MODS=ON; docs/definitive-edition/sprite-packs.md \"Bundled packs\".",
+  "mods": []
+}

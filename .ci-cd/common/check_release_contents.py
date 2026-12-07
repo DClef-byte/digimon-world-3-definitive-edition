@@ -6,8 +6,9 @@ The player supplies the disc. A CI runner with the maintainers' data checkout ha
 in extracted/ while it builds, so a packaging mistake (a glob too wide, a mod that ships a file made from the disc)
 could put game data on a public release page. Every file of a package must match the list below, so a new kind of
 file fails here until someone decides it belongs in a release; a mod's directory may hold only its mod.json (a text
-pack or texture made from the disc is game data). The size cap catches a disc track or an extracted movie under an
-allowed name.
+pack or texture made from the disc is game data), except a bundled data mod's (port/bundled_mods.json: files from
+outside this repository, fetched by URL and SHA-256 at build time; its directory may hold any plain file name). The
+size cap catches a disc track or an extracted movie under an allowed name.
 
 Usage: .ci-cd/common/check_release_contents.py appimage DIR        an AppDir, or an extracted AppImage (squashfs-root)
        .ci-cd/common/check_release_contents.py windows ZIP [SYMBOLS_ZIP]
@@ -16,6 +17,7 @@ Usage: .ci-cd/common/check_release_contents.py appimage DIR        an AppDir, or
        .ci-cd/common/check_release_contents.py dist DIR            the release's assets: their names and all zips' contents
 Exit 0 when every file is allowed, 1 otherwise (each offending path printed).
 """
+import json
 import re
 import sys
 import zipfile
@@ -23,7 +25,9 @@ from pathlib import Path
 
 # A program, a manifest or a licence is a few MB; the smallest disc track or movie is far larger.
 MAX_FILE = 64 * 1024 * 1024
-MOD = r"mods/[a-z0-9_]+/mod\.json"
+_BUNDLED = Path(__file__).resolve().parents[2] / "port/bundled_mods.json"
+BUNDLED = [m["id"] for m in json.loads(_BUNDLED.read_text())["mods"]] if _BUNDLED.exists() else []
+MOD = r"mods/(?:[a-z0-9_]+/mod\.json" + "".join(rf"|{re.escape(i)}/[A-Za-z0-9._-]+" for i in BUNDLED) + ")"
 LICENCE = r"LICENSES/[A-Za-z0-9._-]+\.txt"
 APPIMAGE = [r"AppRun", r"recomplauncher\.json", r"\.DirIcon", r"dw2003recomp\.desktop", r"dw2003recomp\.svg", r"usr/bin/dw2003",
             r"usr/bin/dw2003-launcher", r"usr/bin/dw2003-updater", r"usr/bin/" + MOD, r"usr/share/applications/dw2003recomp\.desktop",

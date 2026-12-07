@@ -4,3 +4,8 @@
 	# repositories read as one project: dw3 (the port) and dw3-psxstack (the runtime it runs on).
 	url = https://github.com/al4xdev/dw3-psxstack.git
 	branch = dw3-handheld
+[submodule "tools/sprite-kit"]
+	path = tools/sprite-kit
+	# The artists' tool for sprite packs (docs/definitive-edition/sprite-packs.md): its own public repository, since
+	# it is a tool for the tool and art never comes into either one.
+	url = https://github.com/al4xdev/dw3-sprite-kit.git

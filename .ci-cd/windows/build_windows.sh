@@ -59,7 +59,7 @@ mkdir -p "$ROOT/build"   # a fresh checkout has none: the logs below go beside t
 port_dir="$ROOT/build/port-win"
 log "game: configuring $port_dir"
 cmake -S "$ROOT/port" -B "$port_dir" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$toolchain" -DCMAKE_BUILD_TYPE=Release \
-    -DPSXSTACK_SDL=ON -DPSXSTACK_TOOLS_DIR="$PSXSTACK_TOOLS_DIR" >"$port_dir.configure.log" 2>&1 ||
+    -DPSXSTACK_SDL=ON -DPSXSTACK_TOOLS_DIR="$PSXSTACK_TOOLS_DIR" -DDW3_BUNDLED_MODS=ON >"$port_dir.configure.log" 2>&1 ||
     { tail -30 "$port_dir.configure.log" >&2; die "game: configure failed (see $port_dir.configure.log)"; }
 if [[ $configure_only -eq 0 ]]; then
     log "game: building every object with $JOBS jobs (ninja -k 0; log: $port_dir.build.log)"

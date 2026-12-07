@@ -29,6 +29,48 @@ endif()
 set(PSXSTACK_VERSION_ROOT "${DW3_ROOT}" CACHE PATH "" FORCE)   # the game's tags name the build
 include("${PSXSTACK_DIR}/cmake/psxstack.cmake")
 
+# Data mods that ship with a release but whose files are not in this repository (art, issue #41;
+# docs/definitive-edition/sprite-packs.md "Bundled packs"): port/bundled_mods.json lists them by URL and SHA-256. With
+# DW3_BUNDLED_MODS (the release's builds) they are fetched, checked and unpacked beside the game (mods/<id>/), where the
+# game and the launcher find them, off until the player switches one on. DW3_BUNDLED_MODS_DIR adds a local directory
+# of data mods (<id>/mod.json) instead, to try a pack in a build before it is published.
+option(DW3_BUNDLED_MODS "Fetch port/bundled_mods.json's data mods into the build" OFF)
+set(DW3_BUNDLED_MODS_DIR "" CACHE PATH "A directory of data mods (<id>/mod.json) to put beside the game")
+set(DW3_EXTRA_MODS_DIRS "")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/bundled_mods.json")
+if(DW3_BUNDLED_MODS)
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/bundled_mods.json" _bm)
+    string(JSON _bm_n LENGTH "${_bm}" mods)
+    set(_bm_out "${CMAKE_BINARY_DIR}/bundled")
+    file(REMOVE_RECURSE "${_bm_out}/mods")
+    if(_bm_n GREATER 0)
+        math(EXPR _bm_last "${_bm_n} - 1")
+        foreach(i RANGE ${_bm_last})
+            string(JSON _id GET "${_bm}" mods ${i} id)
+            string(JSON _url GET "${_bm}" mods ${i} url)
+            string(JSON _sha GET "${_bm}" mods ${i} sha256)
+            set(_zip "${_bm_out}/${_id}-${_sha}.zip")
+            if(NOT EXISTS "${_zip}")
+                file(DOWNLOAD "${_url}" "${_zip}.part" EXPECTED_HASH SHA256=${_sha} STATUS _st TLS_VERIFY ON)
+                list(GET _st 0 _code)
+                if(NOT _code EQUAL 0)
+                    message(FATAL_ERROR "bundled mod ${_id}: ${_url}: ${_st}")
+                endif()
+                file(RENAME "${_zip}.part" "${_zip}")
+            endif()
+            file(ARCHIVE_EXTRACT INPUT "${_zip}" DESTINATION "${_bm_out}/mods/${_id}")
+            if(NOT EXISTS "${_bm_out}/mods/${_id}/mod.json")
+                message(FATAL_ERROR "bundled mod ${_id}: ${_url} has no mod.json at its top")
+            endif()
+        endforeach()
+        list(APPEND DW3_EXTRA_MODS_DIRS "${_bm_out}/mods")
+    endif()
+    message(STATUS "bundled data mods: ${_bm_n}")
+endif()
+if(DW3_BUNDLED_MODS_DIR)
+    list(APPEND DW3_EXTRA_MODS_DIRS "${DW3_BUNDLED_MODS_DIR}")
+endif()
+
 # ---- The build inputs (tools/port_inputs.py), regenerated when their sources change.
 set(DW3_INPUTS "${CMAKE_BINARY_DIR}/gen/inputs")
 execute_process(COMMAND "${PSXSTACK_PYTHON}" "${DW3_ROOT}/tools/port_inputs.py" --out "${DW3_INPUTS}"
@@ -92,7 +134,7 @@ if(ANDROID)
         GTEMAC "${DW3_ROOT}/include/psyq/gtemac.h"
         INCLUDE_DIRS "${DW3_ROOT}/include" "${DW3_ROOT}"
         ADAPTER ${DW3_ADAPTER_SRCS}
-        MODS_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/mods"
+        MODS_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/mods" ${DW3_EXTRA_MODS_DIRS}
         DEFINES NON_MATCHING
         CONFIGURE_DEPENDS "${DW3_ROOT}/tools/port_inputs.py" "${DW3_ROOT}/config/wstag.txt" "${DW3_ROOT}/config/wstag_c.txt"
                           "${DW3_ROOT}/src/main/overlay.c" "${DW3_ROOT}/src/fieldstg/fieldstg_80087DB0.c"
@@ -143,7 +185,7 @@ else()
         GTEMAC "${DW3_ROOT}/include/psyq/gtemac.h"
         INCLUDE_DIRS "${DW3_ROOT}/include" "${DW3_ROOT}"
         ADAPTER ${DW3_ADAPTER_SRCS}
-        MODS_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/mods"
+        MODS_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/mods" ${DW3_EXTRA_MODS_DIRS}
         DEFINES NON_MATCHING
         CONFIGURE_DEPENDS "${DW3_ROOT}/tools/port_inputs.py" "${DW3_ROOT}/config/wstag.txt" "${DW3_ROOT}/config/wstag_c.txt"
                           "${DW3_ROOT}/src/main/overlay.c" "${DW3_ROOT}/src/fieldstg/fieldstg_80087DB0.c"

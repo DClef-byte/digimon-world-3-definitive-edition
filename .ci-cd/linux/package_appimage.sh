@@ -92,7 +92,8 @@ quiet() { # quiet LOG CMD...: the command's output into LOG, its end shown when 
 rm -f "$work/port-sdl.log" "$work/launcher.log"
 log "building the game (SDL)"
 quiet "$work/port-sdl.log" cmake -S "$ROOT/port" -B "$work/port-sdl" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-    -DPSXSTACK_SDL=ON -DSDL3_DIR="$sdl/lib/cmake/SDL3" -DPSXSTACK_TOOLS_DIR="$ROOT/tools"
+    -DPSXSTACK_SDL=ON -DSDL3_DIR="$sdl/lib/cmake/SDL3" -DPSXSTACK_TOOLS_DIR="$ROOT/tools" \
+    -DDW3_BUNDLED_MODS=ON   # port/bundled_mods.json's data mods beside the game (off until the player switches one on)
 quiet "$work/port-sdl.log" cmake --build "$work/port-sdl" -j "$JOBS"
 log "building the launcher"
 quiet "$work/launcher.log" cmake -S "$ROOT/launcher" -B "$work/launcher" -G Ninja -DCMAKE_BUILD_TYPE=Release \

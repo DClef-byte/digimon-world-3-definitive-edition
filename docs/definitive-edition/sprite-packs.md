@@ -23,6 +23,21 @@ It sits in the settings directory's `mods/<id>/` with the pack beside it, and th
 `DW3_SPRITE_PACK=FILE`, which comes first (the tests, the kit's previews). One pack is used: the first by priority, the
 others are logged and ignored.
 
+## Bundled packs
+
+A release can ship a pack as a data mod beside the game (`mods/<id>/`, which the game and the launcher scan as they
+scan the settings directory's), off until the player switches it on, without its files ever entering this repository:
+`port/bundled_mods.json` lists each by `id`, `url` (a zip with `mod.json` and the pack at its top, hosted outside
+this repository) and the zip's `sha256`. The release's builds (`.ci-cd/linux/package_appimage.sh`,
+`.ci-cd/windows/build_windows.sh`) configure with `-DDW3_BUNDLED_MODS=ON`: `port/CMakeLists.txt` fetches each zip,
+checks its hash (a mismatch stops the build), and unpacks it into the build's `mods/`.
+`.ci-cd/common/check_release_contents.py` lets a listed mod's directory hold its files (any other mod's, only its
+`mod.json`). To try a pack in a build before it is published: `-DDW3_BUNDLED_MODS_DIR=DIR` (a directory of
+`<id>/mod.json`).
+
+Publishing one: build it with the kit (`dw3-sprite-kit build`), zip `build/<id>/` with the artist's credit and terms,
+upload the zip, then add its URL and SHA-256 to `port/bundled_mods.json`.
+
 ## What a pack does
 
 It names the field's actor sprite files (`docs/FORMATS.md` "Actor sprites": P-files of 4-bit TIM frames, animation
