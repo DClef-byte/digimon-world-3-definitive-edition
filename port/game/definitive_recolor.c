@@ -38,8 +38,9 @@ extern void port_log(const char *fmt, ...);
 
 /* The turn of the colour wheel, in degrees, per kind: the regional Rare's and the Super Rare's. An
  * enemy persona with its own colours (definitive_persona.h HUES) is DEF_RECOLOR_PERSONA, turned rc_persona_deg. */
-static const int rc_degrees[DEF_RECOLOR_KINDS] = { 0, 120, 200, 0, 0, 0, 0, 0, 0 };
+static const int rc_degrees[DEF_RECOLOR_KINDS] = { 0, 120, 200, 0, 0, 0, 0, 0 };
 static int rc_persona_deg;
+/* The Cyber Arenas' stage theme (removed in 0.9.6): never set now, kept only so a save state keeps its blocks. */
 static const void *rc_stage_model;
 static int rc_stage_deg;
 
@@ -122,15 +123,7 @@ void def_recolor_set_model(const void *model, int kind, int degrees) {
     }
 }
 
-void def_recolor_set_stage(const void *model, int degrees) {
-    rc_stage_model = (model != NULL && degrees != 0) ? model : NULL;
-    rc_stage_deg = degrees;
-}
-
 int def_recolor_of(const void *model) {
-    if (model != NULL && model == rc_stage_model) {
-        return DEF_RECOLOR_STAGE;
-    }
     if (model != NULL && model == rc_party_model) {
         return rc_party_kind;
     }
@@ -271,7 +264,6 @@ const unsigned short *def_recolor_clut(const unsigned short *src, int n, int kin
         return out;
     }
     a = (kind == DEF_RECOLOR_PERSONA ? rc_persona_deg
-         : kind == DEF_RECOLOR_STAGE ? rc_stage_deg
          : rc_degrees[kind]) * 3.14159265358979 / 180.0;
     cs = cos(a);
     sn = sin(a);

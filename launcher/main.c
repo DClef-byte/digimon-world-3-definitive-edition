@@ -125,7 +125,9 @@ static int home_step(void) {
     return home_n > 8 ? 34 : home_n > 7 ? 38 : 44;
 }
 
-static int game_n(void) { return is_portmaster ? 8 : 9; }
+/* The GAME screen's rows; the last is the disc image, which PortMaster does not show. */
+enum { GAME_DISC_ROW = 7 };
+static int game_n(void) { return is_portmaster ? GAME_DISC_ROW : GAME_DISC_ROW + 1; }
 static int game_step(void) { return is_portmaster ? 27 : 24; }
 
 static int home_index(int id) {
@@ -497,25 +499,24 @@ static void draw_game(void) {
         const char *b = path_last_sep(disc_path);
         disc_lbl = b ? b + 1 : disc_path;
     }
-    const char *v[9] = {lang_label[c.lang < 0 || c.lang > 6 ? 0 : c.lang], ff_label[c.ff], load_label[c.load],
+    const char *v[GAME_DISC_ROW + 1] = {lang_label[c.lang < 0 || c.lang > 6 ? 0 : c.lang], ff_label[c.ff], load_label[c.load],
                         c.skip ? "ON" : "OFF", c.battles ? "ON" : "OFF", c.battles ? (c.hit ? "ON" : "OFF") : "-",
-                        bt_label[c.btext < 0 || c.btext > 2 ? 1 : c.btext], c.cyber_arenas ? "ON" : "OFF", disc_lbl};
-    const char *lab[9] = {"LANGUAGE", "FAST-FORWARD", "FAST LOAD", "SKIP DIALOGUES", "SKIP BATTLE ANIMS",
-                          "   HIT REACTION", "BATTLE TEXT", "CYBER ARENAS", "DISC IMAGE"};
+                        bt_label[c.btext < 0 || c.btext > 2 ? 1 : c.btext], disc_lbl};
+    const char *lab[GAME_DISC_ROW + 1] = {"LANGUAGE", "FAST-FORWARD", "FAST LOAD", "SKIP DIALOGUES", "SKIP BATTLE ANIMS",
+                          "   HIT REACTION", "BATTLE TEXT", "DISC IMAGE"};
     int n = game_n(), st = game_step();
     int gy = (int)(cur_y >= 0 && cur_screen == S_GAME ? cur_y : row_target_y(S_GAME, sel));
     draw_focus(40, gy, W - 80, st < 30 ? 28 : 34, 8, 0);
     for (int i = 0; i < n; i++) {
-        int on = (i == 8) ? (disc_path[0] != 0) : (strcmp(v[i], "OFF") && strcmp(v[i], "-"));
+        int on = (i == GAME_DISC_ROW) ? (disc_path[0] != 0) : (strcmp(v[i], "OFF") && strcmp(v[i], "-"));
         row(90 + i * st, lab[i], v[i], i == sel, 0, on, 0);
     }
-    static const char *desc[9] = {"Game text language (English, Portuguese BR, French, German, Italian, Spanish).",
+    static const char *desc[GAME_DISC_ROW + 1] = {"Game text language (English, Portuguese BR, French, German, Italian, Spanish).",
         NULL, /* the fast-forward row: its chord, below */
         "Reads the game's files faster. Movies keep normal speed. OFF, 2X, 4X, 8X or INSTANT.",
         "Dialogue boxes close on their own.",
         "Battle moves play without their animation.", "Keep the hit flinch while animations are skipped.",
         "SKIP: battle text hidden. ASYNC: queued in the HUD without pausing.",
-        "10 cyberpunk color themes for the Digital Grid arena. OFF: original PS1 arena.",
         "Pick or change your .cue / .bin disc file."};
     /* The chord that turns fast-forward on and off in the game (cfg.c writes it as the runtime's toggle binding), in the
      * player's buttons and glyphs; the PC's TAB toggles it too. */
@@ -2122,12 +2123,11 @@ static void on_press(int code) {
             case 4: c.battles = !c.battles; if (!c.battles) c.hit = 0; break;
             case 5: if (c.battles) c.hit = !c.hit; break;
             case 6: c.btext = c.btext == 2 ? 1 : 2; break; /* SKIP <-> ASYNC: the original boxes are gone */
-            case 7: c.cyber_arenas = !c.cyber_arenas; break;
-            case 8:
+            case GAME_DISC_ROW:
                 if (ok) {
                     browse_start_dir(b_dir, sizeof(b_dir));
                     browse_load(b_dir);
-                    go(S_BROWSE, 0, 1, 90 + 8 * game_step() + 14);
+                    go(S_BROWSE, 0, 1, 90 + GAME_DISC_ROW * game_step() + 14);
                 }
                 break;
             }
@@ -2475,12 +2475,12 @@ static void on_press(int code) {
                 snprintf(next, sizeof(next), "%s/..", b_dir);
                 browse_load(next);
             } else {
-                go(S_GAME, 8, -1, 90 + 8 * game_step() + 14);
+                go(S_GAME, GAME_DISC_ROW, -1, 90 + GAME_DISC_ROW * game_step() + 14);
             }
         } else if (code == c.pad[A_TRIANGLE].code && is_pc) {
             if (browse_disc() == 0) {
                 cfg_save(&c);
-                go(S_GAME, 8, -1, 90 + 8 * game_step() + 14);
+                go(S_GAME, GAME_DISC_ROW, -1, 90 + GAME_DISC_ROW * game_step() + 14);
             }
         } else if (ok && b_count > 0) {
             char next[1500];
@@ -2490,7 +2490,7 @@ static void on_press(int code) {
             } else {
                 snprintf(disc_path, sizeof(disc_path), "%.1199s", next);
                 cfg_save(&c);
-                go(S_GAME, 8, -1, 90 + 8 * game_step() + 14);
+                go(S_GAME, GAME_DISC_ROW, -1, 90 + GAME_DISC_ROW * game_step() + 14);
             }
         }
         break;
@@ -3004,7 +3004,7 @@ static int self_test(const char *root) {
         check(g.hz == 60 && cfg_fight_place(&g) == 0, "schema: an old tui.state takes 60 Hz and Fight at the bottom");
         {
             char *t = slurp(tp);
-            check(t && strstr(t, "schema=2") && !strstr(t, "bm_v") && strstr(t, "hz=60"), "schema: tui.state stamped schema=2");
+            check(t && strstr(t, "schema=3") && !strstr(t, "bm_v") && strstr(t, "hz=60"), "schema: tui.state stamped schema=3");
             free(t);
         }
         snprintf(tp, sizeof(tp), "%s/tui.state.v0.bak", game_dir);
@@ -3014,7 +3014,7 @@ static int self_test(const char *root) {
             free(t);
         }
         snprintf(tp, sizeof(tp), "%s/tui.state", game_dir);
-        write_text(tp, "schema=2\nhz=50\nbm_fight=east\nbm_tag=south\n");
+        write_text(tp, "schema=3\nhz=50\nbm_fight=east\nbm_tag=south\n");
         cfg_load(&g);
         {
             char *t = slurp(tp); /* settings.json's refresh wins over tui.state's hz on a read, so the file is what shows */
@@ -3024,11 +3024,19 @@ static int self_test(const char *root) {
         {
             char *u = strdup("schema=1\nlang=6\n"), *jp = strdup("schema=1\nlang=7\n");
             int fu = -1, fjp = -1;
-            check(migrate_tui_text(&u, &fu) == MIGRATE_DONE && fu == 1 && strstr(u, "lang=0") && strstr(u, "schema=2"),
+            check(migrate_tui_text(&u, &fu) == MIGRATE_DONE && fu == 1 && strstr(u, "lang=0") && strstr(u, "schema=3"),
                   "schema: dropped USA lang (6) migrates to english (0)");
-            check(migrate_tui_text(&jp, &fjp) == MIGRATE_DONE && fjp == 1 && strstr(jp, "lang=6") && strstr(jp, "schema=2"),
+            check(migrate_tui_text(&jp, &fjp) == MIGRATE_DONE && fjp == 1 && strstr(jp, "lang=6") && strstr(jp, "schema=3"),
                   "schema: japanese lang (7) shifts to 6");
             free(u); free(jp);
+        }
+        {
+            char *ca = strdup("schema=2\nbtext=1\ncyber_arenas=1\nsaveany=1\n");
+            int fca = -1;
+            check(migrate_tui_text(&ca, &fca) == MIGRATE_DONE && fca == 2 && !strstr(ca, "cyber_arenas") &&
+                      strstr(ca, "btext=1") && strstr(ca, "saveany=1") && strstr(ca, "schema=3"),
+                  "schema: the Cyber Arenas switch is dropped");
+            free(ca);
         }
         write_text(tp, "schema=9\nhz=50\n");
         cfg_load(&g);
@@ -3045,7 +3053,7 @@ static int self_test(const char *root) {
             char *crlf = strdup("hz=50\r\nbm_fight=east\r\nbm_tag=south\r\nff=1"); /* CRLF, and no newline at the end */
             int from = -1;
             check(migrate_tui_text(&crlf, &from) == MIGRATE_DONE && from == 0 && strstr(crlf, "hz=60") &&
-                      strstr(crlf, "bm_fight=south") && strstr(crlf, "schema=2") && strstr(crlf, "ff=1"),
+                      strstr(crlf, "bm_fight=south") && strstr(crlf, "schema=3") && strstr(crlf, "ff=1"),
                   "schema: a tui.state with CRLF lines and no last newline migrates");
             free(crlf);
         }

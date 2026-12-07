@@ -427,8 +427,6 @@ segue lo scambio. Tredici **skin da eroe** delle cacce Super Rare ricolorano i c
 - **La guida delle palestre**: l'allenatore di una palestra chiede prima: allenarti, leggere la guida o uscire. Nove
   brevi argomenti per chi è nuovo al gioco (debolezze e ONE MORE, fisico e magia, affinity, Speed, Tempered by Fire...),
   ciascuno spuntato una volta letto e del valore di 100 BIT la prima volta.
-- **Cyber Arenas** (attivo di default; launcher → Game): l'arena Digital Grid ruota fra dieci temi cromatici cyberpunk e
-  richiede molte meno risorse per il disegno, risultando fluida su Android e PC di fascia bassa.
 - **Testo di battaglia che non ferma lo scontro**, un indicatore di obiettivo sulla mappa, avanzamento rapido (anche un tasto sul pad touch di Android), glifi dei
   tasti che corrispondono al tuo pad (Xbox, Nintendo, PS1) e rimappatura completa.
 - **60 Hz di default**: il disco europeo gira a 50 Hz; la modalità a 60 Hz del gioco stesso, con velocità compensata, è

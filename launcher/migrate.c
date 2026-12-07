@@ -95,7 +95,13 @@ static int tui_1_to_2(char **text) {
     return 0;
 }
 
-static const MigrateStep tui_steps[] = {tui_0_to_1, tui_1_to_2}; /* tui_steps[N] takes version N to N + 1 */
+/* 2 -> 3. The Cyber Arenas mod is gone (0.9.6): its switch goes with it. The game's settings.json is rewritten whole
+ * on the next save, and until then the game logs its old "cyber_arenas" entry as an unknown mod and ignores it. */
+static int tui_2_to_3(char **text) {
+    return kv_set(text, "cyber_arenas", NULL);
+}
+
+static const MigrateStep tui_steps[] = {tui_0_to_1, tui_1_to_2, tui_2_to_3}; /* tui_steps[N] takes version N to N + 1 */
 
 int migrate_tui_text(char **text, int *from_out) {
     int v = kv_int(*text, "schema", 0), from = v;

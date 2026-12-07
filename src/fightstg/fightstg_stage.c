@@ -57,9 +57,6 @@ void fightstg_stage_update(FightstgStage *obj, FightstgModel **data) {
             obj->params.layers[0].edges = 0;
             *data = fightstg_model_create(recs[obj->stage].model_file, recs[obj->stage].anim_file,
                                            pos, &obj->params);
-#ifdef PC_PORT
-            def_stage_lite_model(obj->stage, *data);
-#endif
             if (recs[obj->stage].sound != -1) {
                 obj->sound_key = sound_module.play(fightstg_stage_sounds[recs[obj->stage].sound]);
             }

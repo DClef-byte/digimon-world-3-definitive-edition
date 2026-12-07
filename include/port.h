@@ -685,10 +685,6 @@ int def_recolor_of(const void *model);
 void def_recolor_texture_loaded(const void *model, int x, int y);
 void def_recolor_mesh_clut(int x, int y, int cx, int cy, int tp);
 const unsigned short *def_recolor_clut(const unsigned short *src, int n, int kind);
-/* Cyber Arenas (port/game/definitive_stage_lite.c): fightstg_stage_update, once it has created the model of stage
- * record `stage`, gives a themed stage one of the ten colour themes. */
-extern int port_mod_cyber_arenas;
-void def_stage_lite_model(int stage, const void *model);
 
 #endif /* PC_PORT */
 

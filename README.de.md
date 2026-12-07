@@ -431,8 +431,6 @@ und Kleidung deines Helden um.
 - **Der Gym-Leitfaden**: Der Trainer eines Gyms fragt zuerst: trainieren, den Leitfaden lesen oder gehen. Neun kurze
   Themen für Spieler, die neu im Spiel sind (Schwächen und ONE MORE, Physisch und Magie, Affinity, Speed, Tempered by
   Fire...), jedes nach dem Lesen abgehakt und beim ersten Mal 100 BIT wert.
-- **Cyber Arenas** (standardmäßig aktiv; Launcher → Game): Die Digital-Grid-Arena wechselt durch zehn
-  Cyberpunk-Farbthemen und rendert deutlich sparsamer — flüssig auf Android und schwächeren PCs.
 - **Kampftext, der den Kampf nicht anhält**, eine Zielmarkierung auf der Karte, Vorspulen (auf Android auch als Taste im Touch-Pad), Tastensymbole passend zu
   deinem Controller (Xbox, Nintendo, PS1) und vollständige Tastenbelegung.
 - **60 Hz als Standard**: Die europäische Disc läuft mit 50 Hz; der spieleigene, geschwindigkeitskompensierte

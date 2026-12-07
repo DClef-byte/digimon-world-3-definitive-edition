@@ -416,8 +416,6 @@ swap. Thirteen **hero skins** from the Super Rare hunts recolour your hero's hai
 - **The gyms' guide**: a gym's trainer asks first: train, read the guide, or leave. Nine short topics for a player new
   to the game (weaknesses and ONE MORE, physical and magic, affinity, Speed, Tempered by Fire...), each ticked once
   read and worth 100 BIT the first time.
-- **Cyber Arenas** (on by default; launcher → Game): the Digital Grid arena rotates through ten cyberpunk colour
-  themes and draws far more cheaply, smooth on Android and low-end PCs.
 - **Battle text that does not stop the fight**, a map objective marker, fast-forward (also a button on the Android
   touch pad), button glyphs that match your pad (Xbox, Nintendo, PS1) and full remapping.
 - **60 Hz by default**: the European disc runs at 50 Hz; the game's own speed-compensated 60 Hz mode is on from the

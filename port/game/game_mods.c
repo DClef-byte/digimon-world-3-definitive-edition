@@ -591,13 +591,6 @@ void port_battle_text_log(const u8 *text) {
     port_log("battle text: frame %ld: %s", port_frames, out);
 }
 
-int port_mod_cyber_arenas;
-
-static void ca_start(PortMod *mod) {
-    (void)mod;
-    port_mod_cyber_arenas = 1;
-}
-
 static PortMod game_mod_table[] = {
     { .id = "skip_dialogues", .version = "0.1", .options = sd_options,
       .option_count = (int)(sizeof(sd_options) / sizeof(sd_options[0])), .start = sd_start, .frame = sd_frame,
@@ -613,7 +606,6 @@ static PortMod game_mod_table[] = {
     { .id = "battle_menu", .version = "0.1", .options = bm_options, .option_count = BM_OPTIONS, .start = bm_start },
     { .id = "battle_text", .version = "0.1", .options = bt_options,
       .option_count = (int)(sizeof(bt_options) / sizeof(bt_options[0])), .start = bt_frame, .frame = bt_frame },
-    { .id = "cyber_arenas", .version = "0.1", .start = ca_start },
 };
 
 int game_mod_count(void) {

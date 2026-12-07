@@ -150,7 +150,6 @@ void cfg_defaults(Cfg *c) {
     c->ff = 3;
     c->load = 3; /* faster loading on at 8x */
     c->btext = 1; /* skip: default */
-    c->cyber_arenas = 1;
     c->ff_n = 2; /* turbo: SELECT + R1, toggled */
     c->ff_btns[0] = K_SELECT;
     c->ff_btns[1] = K_R1;
@@ -471,7 +470,6 @@ static void cfg_read_settings(Cfg *c, const char *j) {
     c->battles = j_bool(j, "mods/battle_animations/enabled", c->battles);
     c->hit = c->battles && j_bool(j, "mods/battle_animations/hit_reaction", c->hit);
     if (j_str(j, "mods/battle_text/mode", s, sizeof(s))) c->btext = idx_of(btext_names, 3, s, c->btext) == 2 ? 2 : 1; /* "off" reads as skip */
-    c->cyber_arenas = j_bool(j, "mods/cyber_arenas/enabled", c->cyber_arenas);
     if (j_bool(j, "mods/preset_language/enabled", 1) && j_str(j, "mods/preset_language/language", s, sizeof(s)))
         c->lang = !strcmp(s, "usa") ? 0 : idx_of(lang_names, 7, s, c->lang);
     if (j_str(j, "debug/logs", s, sizeof(s))) c->logs = idx_of(log_names, 3, s, c->logs);
@@ -544,7 +542,6 @@ void cfg_load(Cfg *c) {
         else if (!strcmp(line, "battles")) c->battles = n != 0;
         else if (!strcmp(line, "hit")) c->hit = n != 0;
         else if (!strcmp(line, "btext")) c->btext = n == 2 ? 2 : 1;
-        else if (!strcmp(line, "cyber_arenas")) c->cyber_arenas = n != 0;
         else if (!strcmp(line, "bmem")) c->bmem = n != 0;
         else if (!strcmp(line, "bbuf")) c->bbuf = n < 0 ? 0 : n > 2 ? 2 : n;
         else if (!strcmp(line, "logs")) c->logs = n < 0 ? 0 : n > 2 ? 2 : n;
@@ -732,7 +729,6 @@ static int write_settings(const Cfg *c) {
         "    \"skip_dialogues\": { \"enabled\": %s, \"fast_forward_waits\": false },\n"
         "    \"battle_animations\": { \"enabled\": %s, \"hit_reaction\": %s },\n"
         "    \"battle_text\": { \"enabled\": true, \"mode\": \"%s\" },\n"
-        "    \"cyber_arenas\": { \"enabled\": %s },\n"
         "    \"preset_language\": { \"enabled\": true, \"language\": \"%s\" },\n"
         "    \"widescreen\": { \"enabled\": %s },\n"
         "    \"battle_menu\": { \"enabled\": true, \"fight\": \"%s\", \"tech\": \"%s\", \"digivolve\": \"%s\", \"tag\": \"%s\", "
@@ -748,7 +744,6 @@ static int write_settings(const Cfg *c) {
         c->load ? "true" : "false", load_names[c->load ? c->load : 3],
         c->skip ? "true" : "false", c->battles ? "true" : "false", c->battles && c->hit ? "true" : "false",
         btext_names[c->btext == 2 ? 2 : 1],
-        c->cyber_arenas ? "true" : "false",
         lang_names[c->lang < 0 || c->lang > 6 ? 0 : c->lang], vw ? "true" : "false",
         hud_name(c->hud[H_FIGHT]), hud_name(c->hud[H_TECH]), hud_name(c->hud[H_DV]),
         hud_name(c->hud[H_TAG]), hud_name(c->hud[H_ITEM]), hud_name(c->hud[H_RUN]), hud_name(c->hud[H_INSPECT]), hud_name(c->hud[H_BLAST]),
@@ -797,9 +792,9 @@ int cfg_save(const Cfg *c) {
     char ff_pad_str[64] = "none";
     if (c->ff_n == 1) snprintf(ff_pad_str, sizeof(ff_pad_str), "%s", code_name(c->ff_btns[0]));
     else if (c->ff_n == 2) snprintf(ff_pad_str, sizeof(ff_pad_str), "%s+%s", code_name(c->ff_btns[0]), code_name(c->ff_btns[1]));
-    snprintf(text, sizeof(text), "hz=%d\nff=%d\nff_speed=%s\nff_pad=%s\nload=%d\nskip=%d\nbattles=%d\nhit=%d\nbtext=%d\ncyber_arenas=%d\nsaveany=1\nbmenu=1\nschema=%d\n"
+    snprintf(text, sizeof(text), "hz=%d\nff=%d\nff_speed=%s\nff_pad=%s\nload=%d\nskip=%d\nbattles=%d\nhit=%d\nbtext=%d\nsaveany=1\nbmenu=1\nschema=%d\n"
              "bmem=%d\nbbuf=%d\nwidescreen=%d\nfullscreen=%d\ntouch_pad=%d\nfill=%d\nhh_video=%d\nfmv_autocrop=%d\nscale=%d\nrenderer_pc=%d\nfilter=%d\niscale=%d\nsubpixel=%d\n",
-             c->hz, c->ff ? 1 : 0, ff_names[c->ff ? c->ff : 3], ff_pad_str, c->load, c->skip, c->battles, c->hit, c->btext, c->cyber_arenas, SCHEMA_TUI_STATE,
+             c->hz, c->ff ? 1 : 0, ff_names[c->ff ? c->ff : 3], ff_pad_str, c->load, c->skip, c->battles, c->hit, c->btext, SCHEMA_TUI_STATE,
              c->bmem, c->bbuf, c->widescreen, c->fullscreen, c->touch_pad, c->fill, c->hh_video, c->fmv_autocrop, c->scale, c->renderer_pc, c->filter, c->iscale, c->subpixel);
     if (disc_path[0]) {
         snprintf(line, sizeof(line), "disc=%s\n", disc_path);

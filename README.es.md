@@ -426,8 +426,6 @@ ropa de tu héroe.
 - **La guía de los gimnasios**: el entrenador del gimnasio pregunta primero si quieres entrenar, leer la guía o salir.
   Nueve temas cortos para quien empieza en el juego (debilidades y ONE MORE, físico y magia, affinity, Speed, Tempered
   by Fire...), cada uno marcado al leerlo y con 100 BIT la primera vez.
-- **Cyber Arenas** (activado por defecto; launcher → Game): la arena Digital Grid rota entre diez temas de color
-  cyberpunk y se dibuja mucho más ligero, fluido en Android y PCs modestos.
 - **Texto de combate que no detiene la pelea**, un marcador de objetivo en el mapa, avance rápido (también un botón en el mando táctil de Android), glifos de botones
   que coinciden con tu mando (Xbox, Nintendo, PS1) y reasignación completa.
 - **60 Hz por defecto**: el disco europeo va a 50 Hz; el modo de 60 Hz del propio juego, con la velocidad compensada,

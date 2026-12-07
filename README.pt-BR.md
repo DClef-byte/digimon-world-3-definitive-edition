@@ -423,8 +423,6 @@ história acompanha a troca. Treze **skins de herói** das caçadas Super Rare r
 - **O guia das academias**: o treinador da academia pergunta antes se você quer treinar, ler o guia ou sair. Nove
   tópicos curtos para quem está chegando agora (fraquezas e ONE MORE, físico e magia, afinidade, Speed, Moldado pelas
   Chamas...), cada um marcado como lido e valendo 100 BIT na primeira vez.
-- **Cyber Arenas** (ligado por padrão; launcher → Game): a arena Digital Grid alterna entre dez temas de cores
-  cyberpunk e desenha de forma muito mais leve, rodando lisa no Android e em PCs mais modestos.
 - **Texto de batalha que não interrompe a luta**, um marcador de objetivo no mapa, avanço rápido (também um botão no
   touch pad do Android), glifos de botões que combinam com o seu controle (Xbox, Nintendo, PS1) e remapeamento completo.
 - **60 Hz por padrão**: o disco europeu roda a 50 Hz; o modo de 60 Hz do próprio jogo, com a velocidade compensada, já

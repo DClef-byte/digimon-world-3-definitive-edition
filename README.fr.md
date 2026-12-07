@@ -434,8 +434,6 @@ cheveux et les vêtements de votre héros.
 - **Le guide des salles d'entraînement** : l'entraîneur de la salle demande d'abord : s'entraîner, lire le guide ou
   partir. Neuf courts sujets pour découvrir le jeu (faiblesses et ONE MORE, physique et magie, affinity, Speed,
   Tempered by Fire...), cochés une fois lus et valant chacun 100 BIT la première fois.
-- **Cyber Arenas** (activé par défaut ; launcher → Game) : l'arène Digital Grid alterne entre dix palettes cyberpunk
-  et demande bien moins de ressources, pour rester fluide sur Android et les PC modestes.
 - **Un texte de combat qui n'interrompt pas le combat**, un marqueur d'objectif sur la carte, l'avance rapide (aussi un bouton sur la manette tactile Android), des
   glyphes de boutons adaptés à votre manette (Xbox, Nintendo, PS1) et un remappage complet.
 - **60 Hz par défaut** : le disque européen tourne à 50 Hz ; le mode 60 Hz du jeu lui-même, à vitesse compensée, est
