@@ -918,7 +918,7 @@ DMG600:29 7: <7><9><7>Qué buena noticia,<1>Kenny. De verdad.<2,2>
 DMG600:29 8: <7>Kenny<7>Ven a conocer a<1>nuestro líder.<2,2><3>Puede que sepa algo<1>que te ayude. Ven,<1>por aquí.<2,2>
 DMG600:29 9: <7><9><7>Gracias, Kenny.<2,2>
 DMG700:0 1: <7>Junior<7>¡Qué retraso! Veinte<1>minutos y ni señal.<2,2><3>¿Qué estarán tramando<1>Teddy e Ivy?<2,2><3>Cada minuto es tiempo<1>perdido.<2,2><3>¡A este paso ni<1>jugamos hoy!<2,2>
-DMG700:0 2: <7>Junior<7>Yo ni quería meter a<1>Ivy en este plan.<2,2><3>Pero Teddy se fue de<1>la lengua.<2,2><3>Debieron coger un<1>pase de entrada antes.<2,2><3>Ahora toca hacer cola<1>con todo el mundo.<2,2>
+DMG700:0 2: <7>Junior<7>Yo ni quería meter a<1>Ivy en este plan.<2,2><3>Pero Teddy se fue de<1>lengua.<2,2><3>Debieron coger un<1>pase de entrada antes.<2,2><3>Ahora toca hacer cola<1>con todo el mundo.<2,2>
 DMG700:0 3: ...Noticias de última hora.<2,2><3>La Policía Internacional y la S.A.P.<1>localizaron la sede europea del<1>grupo criminal A.o.A.<2,2><3>Junto al ejército, asaltaron el<1>complejo a medianoche...<2,2><3>...y detuvieron a los líderes que<1>se hallaban dentro.<2,2><3>Según las autoridades, los arrestos<1>ligan la ola de terrorismo en la red<1>con la A.o.A.<2,2><3>El alcance total del grupo, admiten,<1>sigue siendo desconocido.<2,2>
 DMG700:0 4: <7>Junior<7>A.o.A... El grupo que<1>hizo cosas horribles<1>con los Digimon.<2,2><3>No lo entiendo. Un<1>Digimon es tu<1>compañero.<2,2><3>¿Cómo puede alguien<1>hacer que dañe a<1>otros?<2,2>
 DMG700:0 5: <7>Ivy<7>Junior. ¿Con quién<1>hablas?<2,2><3>...Qué mal rollo.<2,2>
@@ -967,12 +967,12 @@ DMG700:12 4: <7><9><7>¿!<2,2>
 DMG700:12 5: <7>Caballero Fuego<7>¡Arde en mi cosmos!<1>¡Siente a mi Digimon!<1>¡Fuegooooooo!<2,2>
 DMG700:13 1: <7>Caballero Fuego<7>¡Ja! Perdí. Esta vez<1>te llevas la victoria.<2,2><3>Al menos pude quemar<1>energía. ¡Repetimos<1>otro día!<2,2>
 DMG700:13 2: <7>Caballero Fuego<7>La Mazmorra Oscura<1>está más adelante.<1>Ten cuidado.<2,2>
-DMG700:14 1: <7>Caball. Negro<7>¡Ja! Tienes agallas,<1>¿eh?<2,2><3>Esta es la Mazmorra<1>Oscura, la más dura<1>del Servidor Asuka.<2,2><3>Y yo soy el jefe:<1>¡el Caballero Oscuro!<2,2>
+DMG700:14 1: <7>Caballero Negro<7>¡Ja! Tienes agallas,<1>¿eh?<2,2><3>Esta es la Mazmorra<1>Oscura, la más dura<1>del Servidor Asuka.<2,2><3>Y yo soy el jefe:<1>¡el Caballero Oscuro!<2,2>
 DMG700:14 2: <7><9><7>Soy <8,1><5,1>.<1>Con permiso, estás<1>cortando el paso.<2,2>
-DMG700:14 3: <7>Caball. Negro<7>¿...Qué? ¡Oye, joven!<1>¡Eso no estaba en el<1>guion!<2,2><3>No puedo abrirte la<1>puerta sin más.<2,2><3>¿Quieres pasar? Antes<1>tendrás que ganarme.<2,2><3>Si es que puedes...<2,2>
+DMG700:14 3: <7>Caballero Negro<7>¿...Qué? ¡Oye, joven!<1>¡Eso no estaba en el<1>guion!<2,2><3>No puedo abrirte la<1>puerta sin más.<2,2><3>¿Quieres pasar? Antes<1>tendrás que ganarme.<2,2><3>Si es que puedes...<2,2>
 DMG700:14 4: <7><9><7>¿!<2,2>
-DMG700:15 1: <7>Caball. Negro<7>Nunca había visto<1>golpes como esos.<2,2>
-DMG700:15 2: <7>Caball. Negro<7>Ve. Tienes madera<1>de leyenda.<2,2>
+DMG700:15 1: <7>Caballero Negro<7>Nunca había visto<1>golpes como esos.<2,2>
+DMG700:15 2: <7>Caballero Negro<7>Ve. Tienes madera<1>de leyenda.<2,2>
 DMG700:15 3: <7><9><7>Gracias.<2,2>
 DMG700:16 1: <7>Líder Genbu<7>¿Hm? ¿Alguien viene a<1>retarme a estas horas?<2,2>
 DMG700:16 2: <7><9><7>Líder Genbu, tengo un<1>favor que pedirte.<2,2><3>¿Podrías darme tu<1>pin?<2,2><3>Lo necesito para<1>llegar al Mundo Real.<2,2>
@@ -1033,7 +1033,7 @@ DMG700:36 5: <7>Ivy<7>¿Por qué hablas sin<1>nadie delante?<2,2><3>Da mal rollo
 DMG700:36 6: <7>Teddy<7>¡<8,1><5,1>!<1>¿Ya estás aquí?<2,2>
 DMG700:36 7: <7><9><7>Has tardado.<2,2>
 DMG700:36 8: <7><9><7>Llevo aquí esperando<1>más de diez minutos.<2,2>
-DMG700:36 9: <7>Ivy<7>¿Y qué culpa tengo yo?<2,2><3>¡Tú llegaste al<1>amanecer!<2,2><3>Si tanta prisa tenías,<1>¡haber ido por<1>delante!<2,2>
+DMG700:36 9: <7>Ivy<7>¿Y qué culpa tengo yo?<2,2><3>¡Tú llegaste al<1>amanecer!<2,2><3>Si tanta prisa tenías,<1>¡hubieses ido por<1>delante!<2,2>
 DMG700:36 10: <7>Teddy<7>Eh, eh...<1>¡<8,1><5,1>, Ivy!<2,2><3>¡Bajad los humos!<1>¡Al Centro Online!<2,2>
 DMG800:0 1: <7><9><7>Otro botón.<2,2><3>No sé qué hace.<1>Solo hay una forma de<1>averiguarlo.<2,2>
 DMG800:0 2: <7><9><7>Nada. Vale. Entonces<1>buscaré a la A.o.A<1>por mi cuenta.<2,2>
