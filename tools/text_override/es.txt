@@ -4,13 +4,13 @@ $Ice: Hielo
 $Wind: Viento
 $Thunder: Rayo
 $Machine: Máquina
-$Dark: Oscur.
-$Weak: Weak
-$Resist: Resist
+$Dark: Oscuro
+$Weak: Débil
+$Resist: Resistencia
 $Neutral: -
 $Unknown: ???
 $BlastTempt: Blast llama...
-$BlastNoGauge: Llena la barra Blast primero<1>(debilidades,<1>One More, OVERFINISH).
+$BlastNoGauge: Llena la barra Blast primero<1>(debilidades,<1>UNO MÁS, REMATAR).
 $BlastOverheated: Demasiado sobrecalentado<1>para usar Blast ahora.
 $BlastNoTp: Blast requiere 10 TP.
 $ChosenNoRookie: Debes estar en tu forma<1>Rookie (base) para activar<1>la Evolución Elegida.
@@ -20,14 +20,14 @@ $ChosenNoLevel: La Evolución Elegida<1>requiere NV 45.
 $ChosenUsed: La Evolución Elegida ya<1>se usó en esta batalla.
 $PlugRevive: Revive: forma Rookie, 1 PV y 1 PM
 $PlugLastStand: ¡DV Plug activado! Revivido<1>con 1 PV / 1 PM y barra<1>Blast llena.
-$TomNews: <7>Repeating Tom<7>¿Lo has oído? ¿Lo has<1>oído? ¡El Líder de<1>Seiryu se ha ido!<2,2><3>Salió anoche de la<1>ciudad y nunca<1>volvió.<2,2><3>Nadie sabe adónde.<1>¡Nadie! ¿Lo has oído?<2,2>
+$TomNews: <7>Tom, el repetidor<7>¿Lo has oído? ¿Lo has<1>oído? ¡El Líder de<1>Seiryu se ha ido!<2,2><3>Salió anoche de la<1>ciudad y nunca<1>volvió.<2,2><3>Nadie sabe adónde.<1>¡Nadie! ¿Lo has oído?<2,2>
 TALK01 178: <7><9><7>¿Se fue...?<2,2><3>Mi compañero<1>tiembla. Algo va<1>mal aquí.<2,2><3>Como un viento frío<1>tras una puerta que<1>nunca abrí...<2,2><3>...¡Ahí! En las<1>escaleras. Una puerta<1>azul que no estaba.<2,2>
-$TomGone: <7>Repeating Tom<7>¡El Líder de Seiryu<1>se ha ido! ¡Se fue,<1>os digo!<2,2><3>¿Y esa puerta azul<1>de las escaleras?<1>¡Antes no estaba!<2,2>
-TALK05 17: <7>Sepikmon<7>Así que, Domador.<1>También lo sentiste:<1>el frío del viento.<2,2><3>Soy Sepikmon, el<1>maestro de caza.<1>Los sectores vibran.<2,2><3>Tu Líder salió tras<1>una sombra. Empezó<1>pequeña.<2,2><3>Ogremon acosa el<1>Central Park, en la<1>ciudad Asuka. Cázalo.<2,2><3>La brújula indica lo<1>caliente que está el<1>rastro. Luego vuelve.<2,2>
-TALK05 16: <7>Sepikmon<7>Ogremon está domado.<1>El frío del viento<1>se fue.<2,2><3>¿Y tu Líder? Mis<1>rastreadores en las<1>Ruinas del Protocolo.<2,2><3>Persiguió la misma<1>sombra y se quedó a<1>entrenar. ¡Ve con él!<2,2>
+$TomGone: <7>Tom, el repetidor<7>¡El Líder de Seiryu<1>se ha ido! ¡Se fue,<1>os digo!<2,2><3>¿Y esa puerta azul<1>de las escaleras?<1>¡Antes no estaba!<2,2>
+TALK05 17: <7>Sepikmon<7>Así que, Domador.<1>También lo sentiste:<1>el frío del viento.<2,2><3>Soy Sepikmon, el<1>maestro de caza.<1>Los sectores vibran.<2,2><3>Tu Líder salió tras<1>una sombra. Empezó<1>pequeña.<2,2><3>Ogremon acosa el<1>Parque Central, en la<1>ciudad Asuka. Cázalo.<2,2><3>La brújula indica lo<1>caliente que está el<1>rastro. Luego vuelve.<2,2>
+TALK05 16: <7>Sepikmon<7>Ogremon está domado.<1>El frío del viento<1>se fue.<2,2><3>¿Y tu Líder? Mis<1>rastreadores en las<1>Ruinas Protocolo.<2,2><3>Persiguió la misma<1>sombra y se quedó a<1>entrenar. ¡Ve con él!<2,2>
 TALK05 18: <7>Igor<7>Ah... bienvenido,<1>invitado. No temas.<1>Tu cuerpo te espera.<2,2><3>Esta es la Velvet<1>Room, entre el hilo<1>y un sueño.<2,2><3>Soy Igor. Atiendo a<1>quien llega a una<1>encrucijada. Como tú.<2,2><3>Tres paquetes, y amas<1>a cada Digimon de<1>ellos. Bello dilema.<2,2><3>Sabe esto: ningún lazo<1>se pierde jamás.<1>Dos formas se funden.<2,2><3>Toma esta llave.<2,2><3>Cuando llegue la hora<1>se abrirá una puerta<1>azul.<2,2><3>Ahora ve. Tus amigos<1>se impacientan. Nos<1>veremos de nuevo...<2,2>
 TALK05 19: <7>Igor<7>Bienvenido de nuevo,<1>invitado. Tus lazos<1>aún son débiles.<2,2>
-TALK05 20: <7>Igor<7>Bienvenido de nuevo,<1>invitado. Sí, también<1>sentiste el frío.<2,2><3>La llave que te di<1>ha hallado su puerta.<1>La sala es tuya.<2,2><3>De ahora en adelante<1>crecerá con tu camino.<1>Vendrán invitados.<2,2><3>Un regalo más: un DV<1>Plug. Ahí fuera es un<1>catalizador maldito.<2,2><3>Este está limpio. No<1>te cuesta TP, y arde<1>con más fuerza.<2,2><3>Úsalo en el Ogremon<1>cuando se te haga<1>demasiado.<2,2><3>Cada invitado llega<1>cuando tu historia lo<1>pide. Uno ya espera.<2,2><3>Sabe adónde fue tu<1>Líder. Escúchalo<1>bien...<2,2>
+TALK05 20: <7>Igor<7>Bienvenido de nuevo,<1>invitado. Sí, también<1>sentiste el frío.<2,2><3>La llave que te di<1>ha hallado su puerta.<1>La sala es tuya.<2,2><3>De ahora en adelante<1>crecerá con tu camino.<1>Vendrán invitados.<2,2><3>Un regalo más: un DV<1>Plug. Ahí fuera es un<1>catalizador maldito.<2,2><3>Este está limpio. No<1>te cuesta TP, y arde<1>con más fuerza.<2,2><3>Úsalo en Ogremon<1>cuando se te haga<1>demasiado.<2,2><3>Cada invitado llega<1>cuando tu historia lo<1>pide. Uno ya espera.<2,2><3>Sabe adónde fue tu<1>Líder. Escúchalo<1>bien...<2,2>
 $OpenIvy1: <7>Ivy:<7>¿Junior? ¡Junior!<1>¿Hay alguien?<1>¡Junior!<2,2>
 $OpenTeddy: <7>Teddy<7>Se quedó de pie ahí,<1>con los ojos abiertos,<1>¡un minuto entero!<2,2><3>Ni pestañeaba.<1>Qué escalofrío...<2,2>
 $OpenJunior: <7>Junior:<7>¿Eh? Estaba... en una<1>sala azul. Había un<1>hombre de traje.<2,2><3>Me dio una llave...<2,2>
@@ -46,13 +46,13 @@ $IgorEnd: <2,2>
 $IgorBye: <3>El resto del camino<1>es tuyo, mi invitado.<2,2>
 $DrIgor: <7>Igor<7>
 $Dr1Ask: Ah... el Game Master<1>señaló a un culpable,<1>y todos aplaudieron.<2,2><3>Los ojos ven a menudo<1>solo la sombra en la<1>pared.<2,2><3>No toda máscara<1>pertenece al verdadero<1>culpable.<2,2><3>Mira más allá de lo<1>que te mandan odiar.<2,2><3>...Aun así veo que<1>seguirás igual.<1>Dime.<2,2>
-$Dr1Op1: Iré tras Lucky Mouse.
+$Dr1Op1: Iré tras Ratón Suerte.
 $Dr1Op2: Que demuestre que es limpio.
 $Dr1Op3: ...(Callar y seguir.)
 $Dr1Re1: Pues ve. La caza<1>también enseña... a los<1>que soportan perder.<2,2><3>Al caer la máscara,<1>recuerda esta sala.<2,2>
 $Dr1Re2: Pruebas... Sí. Pero<1>cuidado con quien te<1>la dé ya hecha.<2,2><3>Ve. La puerta queda<1>abierta para ti.<2,2>
 $Dr1Re3: El silencio también es<1>una respuesta. Ve...<2,2><3>Algún día lo que hoy<1>no quisiste oír<1>hablará más alto.<2,2>
-$Dr2Ask: Cruzaste el puente<1>entre los servidores.<1>El aire es pesado.<2,2><3>Aquí, quienes antes<1>jugaron vagan ahora<1>como Oinkmon, sin voz.<2,2><3>Tras este umbral<1>no hay vuelta fácil<1>atrás.<2,2><3>La ruina de un mundo<1>entero recae sobre<1>los hombros de un<2,2><3>solo niño...<2,2><3>¿Eliges cargar con<1>esta carga por tu<1>propia voluntad?<2,2>
+$Dr2Ask: Cruzaste el puente<1>entre los servidores.<1>El aire es pesado.<2,2><3>Aquí, quienes antes<1>jugaron vagan ahora<1>como Oinkmon, sin voz.<2,2><3>Tras este umbral<1>no hay vuelta<1>atrás.<2,2><3>La ruina de un mundo<1>entero recae sobre<1>los hombros de un<2,2><3>solo niño...<2,2><3>¿Eliges cargar con<1>esta carga por tu<1>propia voluntad?<2,2>
 $Dr2Op1: Sí. Por mi propia voluntad.
 $Dr2Op2: No elegí. Iré igual.
 $Dr2Op3: Tengo miedo... pero iré.
@@ -65,11 +65,11 @@ $Dr3Rc3: ¿Lo recuerdas? Dijiste<1>que tenías miedo y<1>aun así fuiste.<2,2>
 $Dr3Ask: Incluso la esperanza<1>más brillante puede<1>flaquear ante el fin.<2,2><3>El destino parece<1>sellado sobre las<1>estrellas.<2,2><3>Dime, joven<1>viajero: ¿aceptarás<1>la derrota y<2,2><3>te detendrás aquí... o<1>forjarás un milagro<1>al borde del abismo?<2,2>
 $Dr3Op1: Forjar un milagro.
 $Dr3Op2: No me rendiré ahora.
-$Dr3Op3: ...Ya no lo sé.
+$Dr3Op3: ...Yo, no lo sé.
 $Dr3Re1: Sea. Un milagro<1>no cae del cielo:<1>se forja.<2,2><3>Ya forjaste uno en la<1>Sala del Tiempo.<1>Fórjalo una vez más.<2,2>
 $Dr3Re2: Testarudez... La misma<1>testarudez que te trajo<1>a mi puerta.<2,2><3>Te llevó por la<1>Sala del Tiempo. Que<1>te lleve ahora.<2,2>
 $Dr3Re3: No saber es donde<1>empieza toda elección.<1>Aun así sigues en pie.<2,2><3>La Sala del Tiempo te<1>conocía antes de que<1>te conocieras. Confía.<2,2>
-$Dr4Rc1: ¿Lo recuerdas? Te dijeron<1>que cazaras a Lucky<1>Mouse.<2,2><3>Lo hiciste. Mira dónde<1>cayó la máscara.<2,2>
+$Dr4Rc1: ¿Lo recuerdas? Te dijeron<1>que cazaras a Ratón<1>Suerte.<2,2><3>Lo hiciste. Mira dónde<1>cayó la máscara.<2,2>
 $Dr4Rc2: ¿Lo recuerdas? Pediste<1>pruebas una vez.<1>Aquí están.<2,2><3>Están escritas en<1>todos los rostros<1>salvo el tuyo.<2,2>
 $Dr4Rc3: ¿Lo recuerdas? Callaste<1>y seguiste<1>adelante.<2,2><3>El silencio se ha<1>vuelto muy ruidoso.<2,2>
 $Dr4Ask: Quienes iban contigo<1>ahora echan raíces<1>en el barro: Oinkmon.<2,2><3>Tus amigos. Los<1>domadores que reían<1>en las plazas.<2,2><3>Todos ellos, sin<1>nombre ni voz.<2,2><3>Solo tú conservaste<1>tu forma. La soledad<1>es un extraño don.<2,2><3>Muestra en qué se apoya<1>alguien cuando nadie<1>lo mira.<2,2><3>Dime, mi invitado.<1>Sin nadie, ¿qué te<1>sostiene ahora?<2,2>
@@ -80,7 +80,7 @@ $Dr4Re1: Entonces caminas por<1>quienes no pueden.<1>Pesado, pero firme.<2,2><3>
 $Dr4Re2: Un lazo no necesita<1>multitud. Mantén cerca<1>a tus compañeros.<2,2><3>Ellos te sujetan<1>igual de fuerte. Nunca<1>lo olvides.<2,2>
 $Dr4Re3: Seguir sin nada<1>es fuerza propia.<1>Una fuerza solitaria.<2,2><3>Pero nadie sentado<1>en esta sala está<1>de verdad solo.<2,2><3>Recuérdalo.<2,2>
 $IgorBlank: <3>Los destinos de tus<1>compañeros siguen<1>en blanco. Vuelve.<2,2>
-$BatonPass: Baton Pass
+$BatonPass: Toque de Pase
 STATUS 92: Tolerancia al Fuego +<5,1>.
 STATUS 93: Tolerancia al Agua +<5,1>.
 STATUS 94: Tolerancia al Hielo +<5,1>.
@@ -93,36 +93,36 @@ TRAINI 30: Tolerancia Agua
 TRAINI 31: Tolerancia Hielo
 TRAINI 32: Tolerancia Viento
 TRAINI 33: Tolerancia Rayo
-TRAINI 34: Tolerancia Máq.
-TRAINI 35: Tolerancia Oscur.
+TRAINI 34: Tolerancia Máquina
+TRAINI 35: Tolerancia Oscuridad
 TRAINI 36: S Tolera. Fuego
 TRAINI 37: S Tolera. Agua
 TRAINI 38: S Tolera. Hielo
 TRAINI 39: S Tolera. Viento
 TRAINI 40: S Tolera. Rayo
-TRAINI 41: S Tolera. Máq.
-TRAINI 42: S Tolera. Oscur.
+TRAINI 41: S Tolera. Máquina
+TRAINI 42: S Tolera. Oscuridad
 TRAINI 85: Tolerancia Fuego
 TRAINI 86: Tolerancia Agua
 TRAINI 87: Tolerancia Hielo
 TRAINI 88: Tolerancia Viento
 TRAINI 89: Tolerancia Rayo
 TRAINI 90: Tolerancia Máquina
-TRAINI 91: Tolerancia Oscur.
+TRAINI 91: Tolerancia Oscuridad
 TRAINI 99: Resultado:<1>¡Tolerancia Fuego<1>sube en <5,1>!<2,2>
 TRAINI 100: Resultado:<1>¡Tolerancia Agua<1>sube en <5,1>!<2,2>
 TRAINI 101: Resultado:<1>¡Tolerancia Hielo<1>sube en <5,1>!<2,2>
 TRAINI 102: Resultado:<1>¡Tolerancia Viento<1>sube en <5,1>!<2,2>
 TRAINI 103: Resultado:<1>¡Tolerancia Rayo<1>sube en <5,1>!<2,2>
 TRAINI 104: Resultado:<1>¡Tolerancia Máquina<1>sube en <5,1>!<2,2>
-TRAINI 105: Resultado:<1>¡Tolerancia Oscur.<1>sube en <5,1>!<2,2>
+TRAINI 105: Resultado:<1>¡Tolerancia Oscuridad<1>sube en <5,1>!<2,2>
 TRAINI 106: Resultado:<2,2><3>¡Tolerancia Fuego<1>sube en <5,1>!<1>PM máx. sube en <5,2>!<2,2>
 TRAINI 107: Resultado:<1>¡Tolerancia Agua<1>sube en <5,1>!<2,2>
 TRAINI 108: Resultado:<1>¡Tolerancia Hielo<1>sube en <5,1>!<2,2>
 TRAINI 109: Resultado:<1>¡Tolerancia Viento<1>sube en <5,1>!<2,2>
 TRAINI 110: Resultado:<1>¡Tolerancia Rayo<1>sube en <5,1>!<2,2>
 TRAINI 111: Resultado:<2,2><3>¡Tolerancia Máquina<1>sube en <5,1>!<1>PV máx. sube en <5,2>!<2,2>
-TRAINI 112: Resultado:<1>¡Tolerancia Oscur.<1>sube en <5,1>!<2,2>
+TRAINI 112: Resultado:<1>¡Tolerancia Oscuridad<1>sube en <5,1>!<2,2>
 SKLNAM 131: Armor Pierce
 SKLNAM 132: Suppress Shot
 SKLNAM 134: Siege Salvo
@@ -632,7 +632,7 @@ $Q2T: Habla con la señora del Servicio Tamer<1>en el mostrador del Vestíbulo P
 $Q3: Primeros pasos
 $Q3T: Sal del vestíbulo. El Tamer Genji quiere<1>una batalla Digimon afuera.
 $Q4: La Insignia de Seiryu
-$Q4T: Entrena cerca de Asuka, luego ve al este por<1>el Bosque Cable y la Pradera Viento hasta<1>Seiryu. Su Líder entrena en las Ruinas del<1>Protocolo y solo lucha contra quien venció<1>a MasterTyrannomon (Valle Tyranno).
+$Q4T: Entrena cerca de Asuka, luego ve al este por<1>el Bosque Cable y la Pradera Viento hasta<1>Seiryu. Su Líder entrena en las Ruinas<1>Protocolo y solo lucha contra quien venció<1>a MasterTyrannomon (Valle Tyranno).
 $Q4s: El Líder desaparecido
 $Q4sT: Tom Repetitivo dice que el Líder de Seiryu<1>se fue, y una puerta azul apareció en las<1>escaleras de la posada. Atraviésala a la<1>Velvet Room y pregunta al Sepikmon. Caza<1>lo que nombre y vuelve con él.
 $Q4a: El Líder de Seiryu
@@ -658,7 +658,7 @@ $Q6hT: Resiste contra el Digimon que cayó<1>sobre la vía de la góndola. Derr�
 $Q7: La Tumba de la Selva
 $Q7T: Desde la Estación Sur cruza el Pantano Bulk<1>y el Puente Bulk. Descansa en la posada<1>del Pantano y luego ve al sur, a la Tumba.
 $Q8: Máscara Sepikmon
-$Q8T: Zanbamon es invencible. Habla con Gatomon<1>en la posada del Pantano y luego con<1>Sepikmon, en la Casa del Chamán: busca su<1>máscara. Pista: Kail en el Pantano Bulk,<1>Seiryu, Baronmon (Ruinas del Protocolo),<1>Asuka, su puente y el Lago Divermon.
+$Q8T: Zanbamon es invencible. Habla con Gatomon<1>en la posada del Pantano y luego con<1>Sepikmon, en la Casa del Chamán: busca su<1>máscara. Pista: Kail en el Pantano Bulk,<1>Seiryu, Baronmon (Ruinas Protocolo),<1>Asuka, su puente y el Lago Divermon.
 $Q9: El ladrón
 $Q9T: Etemon tiene la máscara. Espera junto al<1>árbol del nivel bajo de Asuka: persíguelo<1>por el Camino Subterráneo hasta las<1>Alcantarillas de Asuka.
 $Q9b: Devuelve la máscara
@@ -674,7 +674,7 @@ $Q12bT: Encuentra a Kail arriba de la escalera del<1>Camino Subterráneo.
 $Q13: Buscando a Teddy
 $Q13T: Con disfraz de Agumon, entra al Centro<1>Admin. desde el Vestíbulo Principal. Kail<1>está en el segundo piso, junto a la Sala<1>Master.
 $Q14: El Digi-Huevo de la Sinceridad
-$Q14T: Submarimon llega al Sector Oeste.<1>Nami vio un emblema tras el santuario<1>del Pantano Bios. Para romper su muro,<1>pide ayuda a Sepikmon y lleva una Bola<1>TNT (Triceramon, Valle Tyranno) a<1>Baronmon en las Ruinas del Protocolo.
+$Q14T: Submarimon llega al Sector Oeste.<1>Nami vio un emblema tras el santuario<1>del Pantano Bios. Para romper su muro,<1>pide ayuda a Sepikmon y lleva una Bola<1>TNT (Triceramon, Valle Tyranno) a<1>Baronmon en las Ruinas Protocolo.
 $Q14b: Tras el santuario
 $Q14bT: Usa el Chip TNT tras el santuario del<1>Pantano Bios y toma el Digi-Huevo<1>del interior.
 $Q15: La Insignia de Byakko
@@ -685,8 +685,8 @@ $Q17: Fábrica Dum Dum
 $Q17T: Al noroeste del Valle Bala está la<1>Fábrica Dum Dum. Persigue a Numemon por las<1>salas de ductos y enfrenta a HiAndromon en<1>la sala de operaciones.
 $Q18: Bajo las escaleras
 $Q18T: Sigue a Numemon por la Escalera Secreta<1>y por las alcantarillas.
-$Q19: Lucky Mouse
-$Q19T: Escucha a Lucky Mouse en la Sala Secreta<1>y aguanta a los A.o.A.
+$Q19: Ratón Suerte
+$Q19T: Escucha a Ratón Suerte en la Sala Secreta<1>y aguanta a los A.o.A.
 $Q20: El Pase de Personal
 $Q20T: Las puertas de Asuka están cerradas. Desde<1>el muelle del Puente Asuka, Submarimon lleva<1>a las alcantarillas: vence a Datamon en la<1>Sala de Control. Pide un Pase de Personal:<1>ve con Kurt y luego busca a Keith y Nick en<1>el Lago UG de Suzaku (muelle de Suzaku).
 $Q21: Abre la puerta
@@ -718,17 +718,17 @@ $Q32T: Detén al Juggernaut en Magasta. Un Soldado<1>Mech custodia el panel al f
 $Q33: Informa a Lisa
 $Q33T: El Juggernaut fue lanzado. Avisa a Lisa<1>en la Sala Master de la ciudad Asuka.
 $Q34: La Resistencia
-$Q34T: El agujero al oeste de Central Park lleva<1>a la Tumba de la Selva de Amaterasu. Halla<1>a la Resistencia en la Torre Espejismo del<1>Sector Oeste. La ciudad Bai Hu está<1>cerrada: pide ayuda a Lisa y luego vence<1>a su Jefe.
+$Q34T: El agujero al oeste del Parque Central lleva<1>a la Tumba de la Selva de Amaterasu. Halla<1>a la Resistencia en la Torre Espejismo del<1>Sector Oeste. La ciudad Bai Hu está<1>cerrada: pide ayuda a Lisa y luego vence<1>a su Jefe.
 $Q35: El último Pase ID
 $Q35T: Toma a Submarimon desde Badland Norte E<1>hasta Cabo Plug, y luego Digmon al norte.<1>El Jefe de la ciudad Xuan Wu espera en<1>la Puerta de Batalla.
 $Q36: La puerta principal
-$Q36T: Con los cuatro Pases ID, cruza el puente de<1>Central Park hacia la ciudad Amaterasu.
+$Q36T: Con los cuatro Pases ID, cruza el puente del<1>Parque Central hacia la ciudad Amaterasu.
 $Q37: La Sede
 $Q37T: Abre camino por el Centro Admin. de<1>Amaterasu hasta la Sala Master y vence al<1>Presidente de MAGAMI.
 $Q38: Oinkmon por todas partes
 $Q38T: Lisa y Nick esperan junto al puente. Keith,<1>en la Torre Qing Long, necesita más viento:<1>despierta a Airdramon en la Torre Vendaval<1>de Seiryu, junto al agujero del Bosque<1>Patada. Luego ve a Kurt en la Sala de Login<1>y mira la Sala Master de Asuka.
 $Q39: Vemmon
-$Q39T: Kail está en el puente de Central Park.<1>Abastécete y entra a la Sede desde la Sala<1>Master de la ciudad Amaterasu.
+$Q39T: Kail está en el puente del Parque Central.<1>Abastécete y entra a la Sede desde la Sala<1>Master de la ciudad Amaterasu.
 $Q40: Sin vuelta atrás
 $Q40T: Lord Megadeath espera en Gunslinger.<1>Guarda y abastécete antes de entrar a la<1>puerta warp: nadie regresa.
 $Q40a: Sala del Tiempo
@@ -748,7 +748,7 @@ $M1T: Divermon, en el Yellow Cruiser (el techo<1>amarillo del nivel bajo de Asuk
 $M2: Botas Árbol
 $M2T: Soccer Kid Hide, en Cabo Plug, perdió su<1>carta de Gabumon: está en los estantes del<1>sótano de la posada Asuka. Luego pregunta<1>a Debbie en el Lamb Chop y halla a Veemon<1>al extremo este de la Pradera Viento.
 $M3: Caña de pescar
-$M3T: Tai Kong Wang, en Playa Concha, hace una<1>con una Lanza Brisa (Armería Asuka), una<1>Telaraña (Dokugumon, Bosque del Protocolo) y<1>el Pargo Rojo atrapado en el Divermon del<1>Lago Divermon.
+$M3T: Tai Kong Wang, en Playa Concha, hace una<1>con una Lanza Brisa (Armería Asuka), una<1>Telaraña (Dokugumon, Bosque Protocolo) y<1>el Pargo Rojo atrapado en el Divermon del<1>Lago Divermon.
 TALK05 81: <7>Gennai<7>Hm hm... Formas que<1>llama un Blast.<1>Déjame verlas.<2,2>
 TALK05 82: <7>Etemon<7>¡Je je je! Esta<1>melodía... ¡La oí en<1>otro juego!<2,2><3>¡No se lo digas<1>a nadie!<2,2>
 TALK05 47: <7>Igor<7>Bienvenido a la Sala<1>del Tiempo. Aquí el<1>reloj duerme.<2,2><3>Dijiste que cargas<1>esto por tu voluntad.<2,2><3>Pues pesémosla. Tras<1>la puerta de arriba<1>aguardan tres pruebas.<2,2><3>Oikawa, el Sepikmon<1>y el viejo. Uno tras<1>otro.<2,2><3>Da media vuelta o<1>cae, y el tiempo<1>retrocede al inicio.<2,2><3>No hay premio. Solo<1>la verdad de lo que<1>te has vuelto.<2,2>
@@ -773,7 +773,7 @@ TALK05 65: <7>Gennai<7>Hm... Bastante fuerte.<1>Por ahora.<2,2><3>Cuida a tus<1>
 TALK06 5: <7>Hooded Man<7>Bulbmon era una<1>palanca. La bajaste<1>por mí. Gracias.<2,2><3>Llevo mucho tiempo<1>buscando una puerta<1>por estos servidores.<2,2><3>La encontraste con<1>facilidad. ¿Una azul,<1>verdad?<2,2><3>Veamos qué te hace<1>merecer esa puerta.<2,2>
 TALK06 6: <7>Hooded Man<7>¿Ya de vuelta? Bien.<1>Perder es un hábito<1>que conozco muy bien.<2,2><3>Vamos de nuevo.<2,2>
 TALK06 7: <7>Hooded Man<7>...Así que eso es<1>lo que hace falta.<1>Ahora lo veo.<2,2><3>Me llamo Oikawa.<1>Tengo algo que vender<1>y no tengo tienda.<2,2><3>Quizá tu puerta azul.<1>Nos veremos tras ella.<2,2>
-TALK06 8: <7>???<7>...Una voz resuena en<1>ti. Entra primero a<1>una sala azul y vence<2,2><3>a Ogremon en Central<1>Park antes de entrar<1>al Bosque Protocol.<2,2>
+TALK06 8: <7>???<7>...Una voz resuena en<1>ti. Entra primero a<1>una sala azul y vence<2,2><3>a Ogremon en el Parque<1>Central antes de entrar<1>al Bosque Protocol.<2,2>
 TALK05 99: <7>Oikawa<7>Viniste. Igor me dejó<1>tener un mostrador.<1>Dice que te debo algo.<2,2><3>Lo que vendo, el juego<1>nunca pensó dar.<1>Cristales raros.<2,2><3>Bits por adelantado.<1>Sin preguntas ni<1>devoluciones.<2,2>
 TALK03 311: <7>Igor<7>Alto, mi invitado.<1>Tras esa puerta no hay<1>camino de vuelta.<2,2><3>Tus compañeros siguen<1>malditos, y el camino<1>de Gennai no terminó.<2,2><3>Recórrelo primero...<1>o demuestra que tu<1>poder basta.<2,2><3>La puerta azul a tu<1>izquierda abre la<1>Sala del Tiempo.<2,2>
 TALK03 312: <7>Igor<7>Alto, mi invitado.<1>Tras esa puerta no hay<1>camino de vuelta.<2,2><3>Antes de cruzarla,<1>deja que el tiempo<1>se pare un rato.<2,2><3>La puerta azul a tu<1>izquierda abre la<1>Sala del Tiempo.<2,2><3>Supera sus pruebas<1>y la puerta será tuya.<2,2>
@@ -820,7 +820,7 @@ $PfStory3: Pero creo que eres DigiDestined.<1>Mi simulador puede purificar a tus
 $PfStory4: Las diez formas están purificadas. Cada una<1>dejó su fuerza en tus compañeros. Y<1>el TP que robó la maldición volvió.
 $PfStory5: El Blast se fue. En su lugar, la Evolución<1>Elegida. Un compañero en forma Rookie<1>y NV 45 se vuelve su Mega. Una vez por<1>batalla. Luego vuelve a verme.
 $VelvetTitle2: SERVIDOR
-TALK05 14: <7>Sepikmon<7>¡Por fin un Domador!<1>Soy Sepikmon, maestro<1>de caza.<2,2><3>Digimon fuertes<1>recorren los sectores.<2,2><3>Yo los rastreo;<1>tú los cazas.<2,2><3>Empieza poco a poco:<1>Ogremon acosa el<1>Central Park de Asuka.<2,2><3>En el camino, una<1>brújula marca lo<1>caliente del rastro.<2,2><3>¡Vamos!<2,2>
+TALK05 14: <7>Sepikmon<7>¡Por fin un Domador!<1>Soy Sepikmon, maestro<1>de caza.<2,2><3>Digimon fuertes<1>recorren los sectores.<2,2><3>Yo los rastreo;<1>tú los cazas.<2,2><3>Empieza poco a poco:<1>Ogremon acosa el<1>Parque Central de Asuka.<2,2><3>En el camino, una<1>brújula marca lo<1>caliente del rastro.<2,2><3>¡Vamos!<2,2>
 TALK05 15: <7>Sepikmon<7>El rastro está fresco.<1>¿Qué presa hoy?<2,2>
 $SupTitle: Cacerías de Sepikmon
 $SupNew: NUEVA
@@ -837,7 +837,7 @@ $SupSec3: el Sector Oeste
 $SupSec4: el Sector Sur
 $SupSrv0: Servidor Asuka
 $SupSrv1: Servidor Amaterasu
-$SupTutWhere: En Central Park, junto a Asuka
+$SupTutWhere: En el Parque Central, junto a Asuka
 $SupHp: "PV "
 $SupSlash: " de "
 $SupFled: "   Huyó "
@@ -1004,7 +1004,7 @@ $GymSlash: /
 $GymT0: Debilidades y ONE MORE!
 $GymT0P0: Cada enemigo es DÉBIL a algunos<1>elementos. Hay 7, en 5 pares:<1>☆ Fuego   ★● Agua y Hielo   ◆ Viento<1>■▲ Trueno y Máquina   ▼ Oscuridad<1>Los dos de un par van juntos:<1>débil a ★ Agua = débil a ● Hielo.
 $GymT0P1: La MAGIA es una técnica con<1>elemento. ¿Aciertas una debilidad<1>con magia? Sale WEAK!: el enemigo<1>queda aturdido (en WEAK!) y ganas<1>ONE MORE!: vuelves a actuar, ya.
-$GymT0P2: Con el enemigo en WEAK!:<1>- otra debilidad: otro ONE MORE!<1>- cualquier golpe pega más fuerte<1>- TAG (cambiar de Digimon) no gasta<1>  el turno: es el Baton Pass<1>Consejo: el botón INFO del combate<1>muestra las debilidades halladas.
+$GymT0P2: Con el enemigo en WEAK!:<1>- otra debilidad: otro ONE MORE!<1>- cualquier golpe pega más fuerte<1>- TAG (cambiar de Digimon) no gasta<1> el turno con el Toque de Pase<1>Consejo: el botón INFO del combate<1>muestra las debilidades halladas.
 $GymT1: Daño físico
 $GymT1P0: El puño ℃ es el icono de la Fuerza.<1>Un golpe FÍSICO: el ataque básico y<1>las técnicas que muestran el ℃.<1>Más ℃ Fuerza tuya y menos ￥ Defensa<1>del enemigo: más daño.
 $GymT1P1: Un golpe físico no tiene elemento:<1>no da WEAK!, pero nada lo resiste.<1>Consejo: algunos enemigos resisten<1>todos los elementos. En ellos INFO<1>dice "Recibe más daño": golpéalos<1>con golpes físicos.
